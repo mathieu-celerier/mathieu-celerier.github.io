@@ -254,3 +254,35 @@ test('a visitor pushing down can insert the part, and cannot push it through the
   }
   assert.ok(off.x[2] - PEG_LENGTH > HOLE.top - 0.02, `${off.x[2] - PEG_LENGTH}`)
 })
+
+test('a hand that follows the pointer can insert the part, starting from either side', () => {
+  for (const attempts of [0, 1]) {
+    const b = new Behaviour()
+    b.enter('partner')
+    b.attempts = attempts
+    b.setSolo(true)
+    run(b, 3)
+    // As in the page: a spring toward the pointer, limited and eased in, aimed at the hole once the
+    // part is roughly above it, and updated only a few times a second. The hand holds the part
+    // below the tool, so it aims the point it holds.
+    let force = [0, 0, 0]
+    const held = () => [b.x[0] + 0.02, b.x[1], b.x[2] - 0.06]
+    let aim = held()
+    let time = 0
+    for (; b.inserted < 0.9 && time < 6; time += 1 / 240) {
+      if (Math.round(time * 240) % 48 === 0) {
+        const over = Math.hypot(b.x[0] - HOLE.x, b.x[1] - HOLE.y) < 0.02
+        aim = [HOLE.x, HOLE.y, over ? 0.12 : b.x[2]]
+      }
+      const point = held()
+      const pull = aim.map((v, i) => 150 * (v - point[i]))
+      const size = Math.max(1, norm(pull) / 34)
+      force = force.map((f, i) => f + 0.06 * (pull[i] / size - f))
+      b.tick([{ point, link: 6, force }])
+    }
+    assert.ok(
+      b.inserted >= 0.9,
+      `side ${attempts}: ${b.inserted.toFixed(2)} after ${time.toFixed(1)} s`
+    )
+  }
+})

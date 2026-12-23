@@ -53,6 +53,8 @@ const YIELD_AT = /** @type {Vec3} */ ([0.46, 0, 0.45])
 export const HOLE = { x: 0.5, y: 0, top: 0.14, clearance: 0.007 }
 export const PEG_LENGTH = 0.15
 const HOVER = 0.42
+const VIRTUAL_MASS = 3
+const RIGID = directionalCompliance([1, 0, 0], 0, 0)
 const SEATED = 0.19
 const DOOR_ARC = {
   hinge: /** @type {[number, number]} */ ([0.46, 0.36]),
@@ -354,12 +356,15 @@ export class Behaviour {
       if (norm(sub(this.target, this.x)) < 0.02) this.restart()
       return { acceleration, gamma, applied: [] }
     }
-    // The visitor moves the part; the arm adds a pull toward the hole and otherwise floats.
+    // The visitor moves the part; the arm adds a pull toward the hole and otherwise floats. The tool
+    // answers like a mass that is equal in every direction: with the arm's own inertia, pressing down
+    // would also slide the part sideways, off the hole.
     const inside = depth > 0.002 && lateral < HOLE.clearance * 3
-    this.helper = clampNorm(scale(off, 90), 12)
+    const hand = pushes.reduce((sum, p) => add(sum, p.force), BASE)
+    this.helper = clampNorm(scale(off, lateral < 0.06 ? 320 : 120), 14)
     /** @type {Vec3} */
     let acceleration = add(
-      scale(this.helper, pushed || inside ? 0.45 : 0.12),
+      add(scale(hand, 1 / VIRTUAL_MASS), scale(this.helper, pushed || inside ? 0.45 : 0.12)),
       scale(this.velocity, -7)
     )
     if (!pushed && !inside) acceleration = add(acceleration, [0, 0, 5 * (HOVER - 0.06 - this.x[2])])
@@ -376,7 +381,7 @@ export class Behaviour {
       acceleration = add(acceleration, [0, 0, 2500 * bottom - 60 * Math.min(0, this.velocity[2])])
     this.waited = this.inserted > 0.9 ? this.waited + DT : 0
     if (this.waited > 1.1) this.go(3)
-    return { acceleration, gamma, applied: pushes }
+    return { acceleration, gamma: RIGID, applied: pushes }
   }
 
   /** @param {number} phase */
