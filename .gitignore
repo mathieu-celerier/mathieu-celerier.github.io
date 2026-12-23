@@ -51,3 +51,7 @@ bunfig.toml
 # Projects are generated from the GitHub API + data/projects.yaml by `npm run
 # gen`; do not hand-edit (see scripts/fetch-projects.mjs).
 /src/data/projects.generated.json
+
+# Unpublished drafts: a separate private repository (website-private) cloned here.
+# Never track it in this public repository (checked by scripts/private-drafts.test.mjs).
+/private/

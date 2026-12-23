@@ -1,12 +1,12 @@
 ---
 import { getCollection } from 'astro:content'
-import { labSnapshot, openQuestions, researchTracks } from '@/data/lab-home'
+import { researchTracks } from '@/data/lab-home'
 import { loadCV } from '@/lib/cv-data-loader'
 import { homeSelection } from '@/lib/home-selection'
 
 import PageLayout from '@/layouts/BaseLayout.astro'
-import ResearchHero from '@/components/ResearchHero.astro'
 import ComplianceLab from '@/components/ComplianceLab.astro'
+import ResearchHero from '@/components/ResearchHero.astro'
 import Tex from '@/components/Tex.astro'
 
 const cv = loadCV()
@@ -24,19 +24,6 @@ const news = (await getCollection('news'))
 <PageLayout meta={{ title: 'Home', ogImage: '/og/home.png' }}>
   <main>
     <ResearchHero />
-
-    <section class='now' id='now' aria-labelledby='now-title' data-reveal>
-      <div class='now-index'>
-        <span class='pulse'></span><span>NOW</span><time datetime='2026-09'
-          >{labSnapshot.updated}</time
-        >
-      </div>
-      <div class='now-copy'>
-        <p class='eyebrow'>Currently investigating</p>
-        <h2 id='now-title'>{labSnapshot.inquiry}</h2>
-      </div>
-      <p class='now-note'>{labSnapshot.note}</p>
-    </section>
 
     <section class='atlas' aria-labelledby='atlas-title'>
       <header class='atlas-header'>
@@ -136,7 +123,8 @@ const news = (await getCollection('news'))
           <h2 id='experiment-title'>From compliance to virtual dynamics.</h2>
         </div>
         <p>
-          <Tex text={String.raw`In my compliance framework $\Gamma_k$ is not a stiffness knob: it sets the inertia a task shows to a push. Generalised, the same mechanism lets the arm render an object that is not there.`}
+          <Tex
+            text={String.raw`In my compliance framework $\Gamma_k$ is not a stiffness knob: it sets the inertia a task shows to a push. Generalised, the same mechanism lets the arm render an object that is not there.`}
           />
         </p>
       </header>
@@ -176,27 +164,6 @@ const news = (await getCollection('news'))
           ))
         }
       </div>
-    </section>
-
-    <section class='questions' aria-labelledby='questions-title'>
-      <div class='questions-intro'>
-        <p class='eyebrow'>Current postdoctoral questions</p>
-        <h2 id='questions-title'>Prediction in<br /><em>physical collaboration.</em></h2>
-        <p>Working hypotheses for the benchmark and predictive models now under development.</p>
-      </div>
-      <ol>
-        {
-          openQuestions.map((question, index) => (
-            <li data-reveal>
-              <>
-                <span>Q{index + 1}</span>
-                <p>{question}</p>
-                <i aria-hidden='true'>→</i>
-              </>
-            </li>
-          ))
-        }
-      </ol>
     </section>
 
     <section class='log' aria-labelledby='log-title'>
@@ -239,8 +206,8 @@ const news = (await getCollection('news'))
         <p class='contact-availability'>Worth an email:</p>
         <ul>
           <li>
-            Predictive and world models for collaboration, where the environment is another
-            adaptive agent rather than a passive scene.
+            Predictive and world models for collaboration, where the environment is another adaptive
+            agent rather than a passive scene.
           </li>
           <li>
             Compliant, safety-constrained torque control — particularly on platforms other than the
@@ -291,38 +258,6 @@ const news = (await getCollection('news'))
     border-radius: 50%;
     background: hsl(var(--signal));
     box-shadow: 0 0 10px hsl(var(--signal));
-  }
-
-  .now {
-    display: grid;
-    grid-template-columns: 8rem minmax(0, 1.5fr) minmax(15rem, 0.7fr);
-    gap: 2rem;
-    align-items: start;
-    padding: 8rem 0;
-    border-bottom: 1px solid hsl(var(--border));
-  }
-  .now-index {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.3rem 0.6rem;
-    align-items: center;
-    font: 0.66rem/1.4 monospace;
-    letter-spacing: 0.08em;
-  }
-  .now-index time {
-    grid-column: 2;
-    color: hsl(var(--muted-foreground));
-  }
-  .now-copy h2 {
-    max-width: 43rem;
-    font-size: clamp(2.1rem, 4.6vw, 4.5rem);
-  }
-  .now-note {
-    margin: 2rem 0 0;
-    padding-left: 1.25rem;
-    border-left: 1px solid hsl(var(--signal));
-    color: hsl(var(--muted-foreground));
-    font-size: 0.9rem;
   }
 
   .atlas {
@@ -550,46 +485,6 @@ const news = (await getCollection('news'))
     font-size: 1.3rem;
   }
 
-  .questions {
-    display: grid;
-    grid-template-columns: minmax(16rem, 0.7fr) minmax(0, 1.3fr);
-    gap: 5rem;
-    padding: 7rem 3rem;
-    border-radius: 12px;
-    background: hsl(var(--muted));
-  }
-  .questions-intro > p:last-child {
-    max-width: 25rem;
-    color: hsl(var(--muted-foreground));
-  }
-  .questions ol {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid hsl(var(--border));
-  }
-  .questions li {
-    display: grid;
-    grid-template-columns: 3rem 1fr auto;
-    gap: 1rem;
-    align-items: center;
-    min-height: 7rem;
-    border-bottom: 1px solid hsl(var(--border));
-  }
-  .questions li span {
-    font: 0.65rem monospace;
-    color: hsl(var(--primary));
-  }
-  .questions li p {
-    margin: 0;
-    font-size: clamp(1.05rem, 2vw, 1.4rem);
-    line-height: 1.35;
-  }
-  .questions li i {
-    color: hsl(var(--signal));
-    font-style: normal;
-  }
-
   .log {
     display: grid;
     grid-template-columns: 0.65fr 1.35fr;
@@ -668,13 +563,6 @@ const news = (await getCollection('news'))
   }
 
   @media (max-width: 800px) {
-    .now {
-      grid-template-columns: 7rem 1fr;
-      padding: 6rem 0;
-    }
-    .now-note {
-      grid-column: 2;
-    }
     .atlas-header,
     .experiment-header {
       grid-template-columns: 1fr;
@@ -687,21 +575,8 @@ const news = (await getCollection('news'))
       grid-column: 2;
       border-left: 0;
     }
-    .questions {
-      grid-template-columns: 1fr;
-      gap: 3rem;
-      padding: 4rem 2rem;
-    }
   }
   @media (max-width: 600px) {
-    .now {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-    }
-    .now-note {
-      grid-column: 1;
-      margin-top: 0;
-    }
     .atlas {
       padding: 6rem 0;
     }
@@ -735,17 +610,6 @@ const news = (await getCollection('news'))
     }
     .publication:hover {
       padding-inline: 0;
-    }
-    .questions {
-      width: 100vw;
-      margin-left: 50%;
-      padding: 4rem 1rem;
-      transform: translateX(-50%);
-      box-sizing: border-box;
-      border-radius: 0;
-    }
-    .questions li {
-      grid-template-columns: 2rem 1fr auto;
     }
     .log {
       grid-template-columns: 1fr;

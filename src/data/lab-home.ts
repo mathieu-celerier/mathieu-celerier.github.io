@@ -4,12 +4,10 @@
  * is independent from any single project or method.
  */
 export const labSnapshot = {
-  updated: 'SEPTEMBER 2026',
-  inquiry: 'Can a robot learn to take over one partner’s role in collaborative insertion?',
-  note: 'Current postdoctoral project: learning a relative intent action from causal robot state, interaction history, and online partner estimates in a simulation-first insertion benchmark.',
-  heroTitle: 'Learning collaborative insertion',
-  heroNote:
-    'A living simulation-to-robot study of role observability, action representation, closed-loop learning, and the failures between them.'
+  inquiry: 'Can a robot take over one person’s role in a two-person task?',
+  note: 'I am teaching a robot arm to replace one of two people who insert a part together, by learning from how they move and push.',
+  heroTitle: 'Learning to work with a partner',
+  heroNote: 'Teaching a robot arm to take over one person’s role in a two-person insertion task.'
 } as const
 
 export const researchTracks = [
@@ -41,12 +39,6 @@ export const researchTracks = [
     title: 'Learning collaborative roles',
     question: 'Learning relative intent from causal interaction history.',
     detail:
-      'A policy replaces one partner in collaborative insertion using robot state, force history, online partner estimates, and an intent action expressed relative to its own hand.'
+      'My current project: a robot arm learns by imitation to replace one of two people who insert a part together, while the other person keeps working with it.'
   }
-] as const
-
-export const openQuestions = [
-  'Can a learned partner lead reliably across both soft and stiff interaction regimes?',
-  'Which causal interaction statistics are sufficient to distinguish a collaborator’s role?',
-  'Which simulation gains survive deterministic serving and physical transfer?'
 ] as const

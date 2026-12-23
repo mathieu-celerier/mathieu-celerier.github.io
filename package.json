@@ -8,6 +8,7 @@
   "scripts": {
     "gen": "node scripts/gen-all.mjs",
     "dev": "npm run gen && astro dev",
+    "dev:private": "SHOW_PRIVATE=1 npm run dev",
     "dev:check": "npm run gen && astro check --watch & astro dev",
     "build": "npm run gen && astro-pure check && astro check && astro build",
     "preview": "astro preview",

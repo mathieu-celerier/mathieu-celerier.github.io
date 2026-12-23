@@ -1,6 +1,6 @@
 export const explicitCompliance = {
-  updated: 'September 2026',
-  status: 'Manuscript in revision · venue undecided',
+  updated: 'December 2026',
+  status: 'Manuscript in revision',
   question:
     'How can a torque-controlled robot remain precise where a task demands it, yield where contact demands it, and keep hard limits active in both cases?',
   complianceCases: [
@@ -26,76 +26,53 @@ export const explicitCompliance = {
     }
   ],
   limits: [
-    'The experiments characterize control behavior and physical response; they are not a study of the participant’s subjective experience.',
-    'The force-estimation architecture has assumptions and delay; it is not presented as a novel estimator.',
-    'Compliance, stiffness, and apparent inertia are distinct quantities even when they alter the felt interaction together.',
-    'The virtual-door experiment currently uses a scripted operator wrench; hardware validation remains an open item.'
+    'The experiments measure how the robot behaves and responds. They do not study how the interaction feels to a person.',
+    'Contact forces are estimated, so the response depends on how accurate and how fast that estimate is. The estimator itself is not a contribution of this work.',
+    'Compliance, stiffness, and apparent inertia are different quantities, even when they change the feel of the interaction together.',
+    'The virtual door on this page is a simplified simulation, not an experiment on the robot.'
   ]
 } as const
 
 export const collaborativeInsertion = {
-  updated: '9 September 2026',
-  status: 'Simulation-first · physical data collection paused',
+  status: 'Ongoing postdoctoral project',
   question:
-    "Can a policy replace one person's contribution while continuing to collaborate with the other?",
+    'Two people use one robot arm to insert a part together. Can the robot learn to do one person’s share of the work?',
+  summary:
+    'My current project teaches a robot arm to take over one person’s role in a two-person insertion task. It learns by imitation from how two partners move and push together.',
   roles: [
     {
       name: 'Partner A',
-      role: 'Demonstrator',
-      action: 'Acts upstream of the wrist force/torque sensor',
-      signal: 'Joint-torque residual',
-      replacement: 'Target behavior for the learned policy'
+      role: 'The role the robot learns',
+      action: 'Guides the robot by its arm',
+      signal: 'Torques at the robot’s joints',
+      replacement: 'Replaced by the learned policy'
     },
     {
       name: 'Partner B',
-      role: 'Collaborator',
-      action: 'Acts on the shared tool downstream of the sensor',
-      signal: 'Measured tool wrench',
-      replacement: 'Remains in the loop with the robot'
-    }
-  ],
-  snapshot: [
-    {
-      value: '85.6%',
-      label: 'insertions seated, closed loop in simulation',
-      note: 'Overall rate across six interaction regimes, from a paired evaluation with verified policy serving.'
-    },
-    {
-      value: '1236',
-      label: 'training episodes',
-      note: 'Collected from two structurally different simulated partners across the regime matrix.'
-    },
-    {
-      value: '0.00%',
-      label: 'starved policy ticks',
-      note: 'Serving health is measured per episode and reported with every result, not assumed.'
+      role: 'The person who stays',
+      action: 'Holds the part at the end of the arm',
+      signal: 'Force sensor at the wrist',
+      replacement: 'Keeps working with the robot'
     }
   ],
   stages: [
     [
       '01',
       'Separate the roles',
-      'Log the two physical contributions through distinct sensing channels.'
+      'Measure what each person contributes through a different sensor.'
     ],
     [
       '02',
-      'Build the dyad',
-      'Use two structurally different simulated partners and a controlled insertion scene.'
+      'Simulate the pair',
+      'Recreate the two-person task in simulation, where conditions can be controlled.'
     ],
-    [
-      '03',
-      'Learn the contribution',
-      'Predict Partner A’s intent relative to its own hand state from causal history.'
-    ],
+    ['03', 'Learn one role', 'Train a policy by imitation to supply Partner A’s contribution.'],
     [
       '04',
-      'Close the loop',
-      'Serve the policy asynchronously inside the real-time controller and measure failures.'
+      'Work with a partner',
+      'Run the policy inside the robot’s real-time controller while Partner B keeps interacting.'
     ]
-  ],
-  currentLimit:
-    'Every figure here comes from a paired evaluation in which policy serving was verified healthy, because an earlier set of results was silently invalidated by a serving slowdown that no status line reported. Serving health is now measured per episode and published alongside the result. Physical demonstrations remain paused for a separate reason: one joint reports identically zero torque under load, and because the whole-arm force estimate consumes joint torques directly, that single channel corrupts the estimate the demonstrator is observed through.',
-  next: 'Four rounds of targeted data aggregation moved the hardest regime by 4.4 points at p = 0.63 — inside the noise — so the method is treated as spent rather than repeated. The open options are a different expert, a loss that penalizes commanded stretch directly, or writing up the current result and its ceiling.'
+  ]
 } as const
 
 export const thesis = {

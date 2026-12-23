@@ -72,7 +72,8 @@ const software = projects[0]?.links ?? []
       <p class='section-label'>02 / Compliance and safety · Doctoral work</p>
       <h2>Making compliance explicit inside constrained torque control.</h2>
       <p>
-        <Tex text={String.raw`Compensating an estimated external force makes acceleration tracking precise under contact, but it also makes the robot stiff by default. The compliance matrix $\Gamma_k$ deliberately restores the selected part of the force-induced motion, per task and per direction.`}
+        <Tex
+          text={String.raw`Compensating an estimated external force makes acceleration tracking precise under contact, but it also makes the robot stiff by default. The compliance matrix $\Gamma_k$ deliberately restores the selected part of the force-induced motion, per task and per direction.`}
         />
       </p>
       <p>
@@ -96,20 +97,16 @@ const software = projects[0]?.links ?? []
       <p class='section-label'>03 / Collaborative learning · Current postdoctoral work</p>
       <h2>Learning what one partner contributes to a shared manipulation task.</h2>
       <p>
-        In the current collaborative-insertion project, two people act on opposite sides of a
-        force/torque sensor. Their physical contributions are observed through separate channels.
-        The learning objective is to replace one partner with a policy while the other continues to
-        interact with the tool.
+        In my current project, two people insert a part together through one robot arm. Each
+        person’s contribution is measured by a different sensor. The robot learns by imitation to
+        replace one of them while the other keeps working with it.
       </p>
       <p>
-        A simulation-first benchmark supports controlled variation of roles and effort, imitation
-        learning, and evaluation before transferring the method to a physical manipulator. The
-        broader question is how interaction history can make a partner's role observable to a robot.
+        The broader question is how a robot can work out its partner’s role from the way they have
+        moved and pushed so far.
       </p>
       <div class='chapter-links'>
-        <a class='text-action' href='/research/collaborative-insertion'
-          >Open the evolving project →</a
-        >
+        <a class='text-action' href='/research/collaborative-insertion'>About the project →</a>
         <a
           class='text-action'
           href='https://github.com/mathieu-celerier/collaborative_peg_in_hole_controller'
@@ -123,7 +120,7 @@ const software = projects[0]?.links ?? []
 
   <section class='current-question' data-reveal>
     <div>
-      <p class='section-label'>Current question · {labSnapshot.updated}</p>
+      <p class='section-label'>Current question</p>
       <h2>{labSnapshot.inquiry}</h2>
     </div>
     <div>

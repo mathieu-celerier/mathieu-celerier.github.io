@@ -1,0 +1,62 @@
+---
+import { loadPrivateDraft } from '@/lib/private-drafts.js'
+
+interface Props {
+  name: string
+}
+
+const draft = loadPrivateDraft(Astro.props.name, { dev: import.meta.env.DEV })
+---
+
+{
+  draft ? (
+    <section class='private-draft' aria-label='Private draft'>
+      <p class='private-flag'>Private draft · visible only on this computer · {draft.updated}</p>
+      <h2>{draft.title}</h2>
+      {draft.sections.map((section) => (
+        <div>
+          <h3>{section.heading}</h3>
+          {section.source ? <p class='private-source'>{section.source}</p> : null}
+          <ul>
+            {section.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+  ) : null
+}
+
+<style>
+  .private-draft {
+    margin: 4rem 0;
+    padding: 2rem;
+    border: 2px dashed hsl(var(--signal));
+  }
+  .private-flag {
+    margin: 0;
+    color: hsl(var(--signal));
+    font-weight: 700;
+  }
+  h2 {
+    margin: 0.5rem 0 1rem;
+    font-size: 1.8rem;
+    font-weight: 500;
+  }
+  h3 {
+    margin: 1.5rem 0 0.25rem;
+    font-size: 1.15rem;
+    font-weight: 500;
+  }
+  .private-source {
+    margin: 0;
+    color: hsl(var(--muted-foreground));
+    font-size: 0.85rem;
+  }
+  ul {
+    margin: 0.5rem 0 0;
+    padding-left: 1.2rem;
+    list-style: disc;
+  }
+</style>
