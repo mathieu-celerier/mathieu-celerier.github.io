@@ -38,17 +38,21 @@ const scholarlyMeta = {
   <a class='back-link' href='/research'>← Research overview</a>
   <PageIntro kicker='Doctoral thesis' title={thesis.title} copy={thesis.subtitle} />
 
-  <div class='thesis-meta'>
-    <div><span>Defense</span><strong>{thesis.defended}</strong></div>
-    <div><span>Institution</span><strong>{thesis.institution}</strong></div>
-    <div><span>Supervision</span><strong>{thesis.advisors.join(' · ')}</strong></div>
+  <div class='fact-strip thesis-meta'>
+    <div><span class='section-label'>Defense</span><strong>{thesis.defended}</strong></div>
+    <div><span class='section-label'>Institution</span><strong>{thesis.institution}</strong></div>
+    <div>
+      <span class='section-label'>Supervision</span><strong>{thesis.advisors.join(' · ')}</strong>
+    </div>
   </div>
 
   <section class='thesis-opening' data-reveal>
     <div class='thesis-mark' aria-hidden='true'><span>PhD</span><small>2021—2025</small></div>
     <div>
       <p class='section-label'>Abstract</p>
-      <h2>Motion and control for interaction that does not stop at first contact.</h2>
+      <h2 class='section-title'>
+        Motion and control for interaction that does not stop at first contact.
+      </h2>
       <p>{thesis.abstract}</p>
     </div>
   </section>
@@ -56,7 +60,9 @@ const scholarlyMeta = {
   <section class='throughline' data-reveal>
     <header>
       <p class='section-label'>Research throughline</p>
-      <h2>From a disturbed trajectory to a safe physical response.</h2>
+      <h2 class='section-title section-title-minor'>
+        From a disturbed trajectory to a safe physical response.
+      </h2>
     </header>
     <ResearchPlate mode='system' label='Thesis system view' />
   </section>
@@ -64,7 +70,7 @@ const scholarlyMeta = {
   <section class='contributions'>
     <header class='section-heading' data-reveal>
       <p class='section-label'>Three contributions</p>
-      <h2>The thesis responds at three connected levels.</h2>
+      <h2 class='section-title'>The thesis responds at three connected levels.</h2>
     </header>
     <ol>
       <li data-reveal>
@@ -97,7 +103,7 @@ const scholarlyMeta = {
   <section class='chapter-map'>
     <header class='section-heading' data-reveal>
       <p class='section-label'>Structure</p>
-      <h2>Five chapters, one narrowing argument.</h2>
+      <h2 class='section-title'>Five chapters, one narrowing argument.</h2>
     </header>
     <ol>
       {
@@ -115,19 +121,27 @@ const scholarlyMeta = {
   </section>
 
   <section class='people' data-reveal>
-    <div><p class='section-label'>Supervision</p><h2>{thesis.advisors.join(' & ')}</h2></div>
     <div>
-      <p class='section-label'>Manuscript reviewers</p><h2>{thesis.reviewers.join(' & ')}</h2>
+      <p class='section-label'>Supervision</p><h2 class='section-title section-title-minor'>
+        {thesis.advisors.join(' & ')}
+      </h2>
+    </div>
+    <div>
+      <p class='section-label'>Manuscript reviewers</p><h2
+        class='section-title section-title-minor'
+      >
+        {thesis.reviewers.join(' & ')}
+      </h2>
     </div>
   </section>
 
   <section class='availability' data-reveal>
     <div>
       <p class='section-label'>Read the thesis</p>
-      <h2>The full manuscript is available online.</h2>
+      <h2 class='section-title'>The full manuscript is available online.</h2>
       <p>The final version is openly available on HAL, the French national open archive.</p>
     </div>
-    <nav aria-label='Thesis resources'>
+    <nav class='link-list' aria-label='Thesis resources'>
       <a href={thesis.manuscript} target='_blank' rel='noreferrer'
         ><span>Read the manuscript on HAL</span><i>↗</i></a
       >
@@ -143,49 +157,13 @@ const scholarlyMeta = {
 </PageLayout>
 
 <style>
-  .back-link {
-    display: inline-block;
-    margin: 1.5rem 0 2rem;
-    color: hsl(var(--primary));
-    font-size: 0.86rem;
-  }
-  .section-label,
-  .thesis-meta span {
-    margin: 0;
-    color: hsl(var(--primary));
-    font: 0.75rem/1.5 monospace;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
   .thesis-meta {
-    display: grid;
-    grid-template-columns: 0.6fr 1.2fr 1fr;
-    margin: 2.5rem 0 7rem;
-    border-block: 1px solid hsl(var(--border));
-  }
-  .thesis-meta div {
-    display: grid;
-    gap: 0.35rem;
-    padding: 1rem;
-  }
-  .thesis-meta div + div {
-    border-left: 1px solid hsl(var(--border));
-  }
-  .thesis-meta strong {
-    font-size: 0.84rem;
-    font-weight: 500;
-  }
-  h2 {
-    margin: 0.7rem 0 1.2rem;
-    font-size: clamp(2.2rem, 4vw, 4rem);
-    font-weight: 500;
-    line-height: 1;
-    letter-spacing: -0.05em;
+    --columns: 0.6fr 1.2fr 1fr;
   }
   .thesis-opening {
     display: grid;
-    grid-template-columns: 12rem 1fr;
-    gap: 4rem;
+    grid-template-columns: 11rem 1fr;
+    gap: 2rem;
     align-items: start;
   }
   .thesis-mark {
@@ -202,13 +180,13 @@ const scholarlyMeta = {
   }
   .thesis-mark small {
     color: hsl(var(--muted-foreground));
-    font: 0.75rem monospace;
+    font: var(--text-label) monospace;
   }
   .thesis-opening p:last-child,
   .availability p {
     max-width: 50rem;
     color: hsl(var(--muted-foreground));
-    font-size: 1.05rem;
+    font-size: var(--text-body);
     line-height: 1.8;
   }
   .throughline {
@@ -217,18 +195,6 @@ const scholarlyMeta = {
     gap: 4rem;
     align-items: end;
     padding: 8rem 0;
-  }
-  .throughline h2 {
-    font-size: clamp(2rem, 3.6vw, 3.4rem);
-  }
-  .section-heading {
-    display: grid;
-    grid-template-columns: 12rem 1fr;
-    gap: 4rem;
-    margin-bottom: 2rem;
-  }
-  .section-heading h2 {
-    margin-top: 0;
   }
   .contributions > ol,
   .chapter-map > ol {
@@ -247,12 +213,12 @@ const scholarlyMeta = {
   .contributions li > span,
   .chapter-map li > span {
     color: hsl(var(--primary));
-    font: 0.75rem monospace;
+    font: var(--text-label) monospace;
   }
   .contributions h3,
   .chapter-map h3 {
     margin: 0;
-    font-size: 1.45rem;
+    font-size: var(--text-title);
     font-weight: 500;
     letter-spacing: -0.025em;
   }
@@ -285,46 +251,20 @@ const scholarlyMeta = {
     padding: 2rem;
     background: hsl(var(--background));
   }
-  .people h2 {
-    font-size: clamp(2rem, 3.5vw, 3.3rem);
-  }
   .availability {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 5rem;
     padding: 8rem 0 2rem;
   }
-  .availability nav {
-    border-top: 1px solid hsl(var(--border));
-  }
-  .availability a {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem 0;
-    border-bottom: 1px solid hsl(var(--border));
-  }
-  .availability i {
-    font-style: normal;
-  }
-  @media (max-width: 760px) {
-    .thesis-meta,
+  @media (max-width: 767px) {
     .thesis-opening,
     .throughline,
-    .section-heading,
     .availability {
       grid-template-columns: 1fr;
     }
-    .thesis-meta {
-      margin-bottom: 4rem;
-    }
-    .thesis-meta div + div {
-      border-left: 0;
-      border-top: 1px solid hsl(var(--border));
-    }
     .thesis-opening,
     .throughline,
-    .section-heading,
     .availability {
       gap: 1.25rem;
     }

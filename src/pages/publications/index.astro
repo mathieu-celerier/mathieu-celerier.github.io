@@ -57,13 +57,13 @@ const grouped = years.map((year) => ({
     featured.length ? (
       <section class='selected'>
         <header class='section-heading'>
-          <p>Selected contributions</p>
-          <h2>Featured papers.</h2>
+          <p class='section-label'>Selected contributions</p>
+          <h2 class='section-title'>Featured papers.</h2>
         </header>
         <div class='selected-grid'>
           {featured.map((entry, index) => (
             <article data-reveal>
-              <div class='selected-index'>
+              <div class='section-label'>
                 0{index + 1} / {entry.data.year}
               </div>
               <p class='selected-venue'>{venueLabel(entry.data)}</p>
@@ -95,8 +95,8 @@ const grouped = years.map((year) => ({
 
   <section class='record'>
     <header class='section-heading'>
-      <p>Complete record</p>
-      <h2>All papers by year.</h2>
+      <p class='section-label'>Complete record</p>
+      <h2 class='section-title'>All papers by year.</h2>
     </header>
     {
       grouped.map((group) => (
@@ -128,34 +128,15 @@ const grouped = years.map((year) => ({
   .publication-summary > * + * {
     border-left: 1px solid hsl(var(--border));
   }
-  .publication-summary span,
-  .section-heading p,
-  .selected-index {
+  .publication-summary span {
     color: hsl(var(--primary));
-    font: 0.75rem/1.4 monospace;
+    font: var(--text-label) / 1.4 monospace;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
   .publication-summary strong {
-    font-size: 0.82rem;
+    font-size: var(--text-caption);
     font-weight: 500;
-  }
-  .section-heading {
-    display: grid;
-    grid-template-columns: 11rem 1fr;
-    gap: 2rem;
-    align-items: start;
-    margin-bottom: 2rem;
-  }
-  .section-heading p {
-    margin: 0;
-  }
-  .section-heading h2 {
-    margin: 0;
-    font-size: clamp(2.2rem, 4vw, 3.8rem);
-    font-weight: 500;
-    line-height: 1;
-    letter-spacing: -0.05em;
   }
   .selected-grid {
     display: grid;
@@ -173,12 +154,12 @@ const grouped = years.map((year) => ({
   .selected-venue {
     margin: 4rem 0 0.8rem;
     color: hsl(var(--primary));
-    font-size: 0.78rem;
+    font-size: var(--text-caption);
     text-transform: uppercase;
   }
   .selected-grid h3 {
     margin: 0;
-    font-size: clamp(1.7rem, 3vw, 2.7rem);
+    font-size: var(--heading-sub);
     font-weight: 500;
     line-height: 1.03;
     letter-spacing: -0.04em;
@@ -197,7 +178,7 @@ const grouped = years.map((year) => ({
     flex-wrap: wrap;
     gap: 1.2rem;
     margin-top: 2rem;
-    font-size: 0.82rem;
+    font-size: var(--text-caption);
   }
   .selected-links a {
     color: hsl(var(--primary));
@@ -214,10 +195,10 @@ const grouped = years.map((year) => ({
   .pub-year-section > h3 {
     margin: 1.75rem 0 0;
     color: hsl(var(--primary));
-    font-size: 1rem;
+    font-size: var(--text-body);
     font-weight: 500;
   }
-  @media (max-width: 760px) {
+  @media (max-width: 767px) {
     .publication-summary {
       grid-template-columns: repeat(2, 1fr);
       margin-bottom: 5rem;
@@ -228,10 +209,6 @@ const grouped = years.map((year) => ({
     }
     .publication-summary > *:nth-child(4) {
       border-top: 1px solid hsl(var(--border));
-    }
-    .section-heading {
-      grid-template-columns: 1fr;
-      gap: 0.6rem;
     }
     .selected-grid {
       grid-template-columns: 1fr;

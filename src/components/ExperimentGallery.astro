@@ -70,7 +70,7 @@ const { items, heading = 'Experimental evidence' } = Astro.props
   header p,
   .notice strong {
     color: hsl(var(--primary));
-    font: 0.75rem/1.4 monospace;
+    font: var(--text-label) / 1.4 monospace;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
@@ -79,7 +79,7 @@ const { items, heading = 'Experimental evidence' } = Astro.props
   }
   h3 {
     margin: 0;
-    font-size: clamp(1.4rem, 1.9vw, 1.7rem);
+    font-size: var(--text-heading);
     font-weight: 500;
     line-height: 1.05;
     letter-spacing: -0.04em;
@@ -104,9 +104,9 @@ const { items, heading = 'Experimental evidence' } = Astro.props
     margin: 1rem 0 0;
     padding-top: 1rem;
     border-top: 1px solid hsl(var(--border));
-    font-size: 0.88rem;
+    font-size: var(--text-small);
   }
-  @media (max-width: 960px) {
+  @media (max-width: 1023px) {
     .experiment-gallery {
       grid-template-columns: 1fr;
     }

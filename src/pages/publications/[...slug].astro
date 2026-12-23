@@ -83,7 +83,7 @@ const scholarlyMeta = {
 
     <header class='pub-header'>
       <div class='header-main'>
-        <p class='pub-kicker'>
+        <p class='section-label'>
           {venueLabel(entry.data)}
         </p>
         <h1>{entry.data.title}</h1>
@@ -115,8 +115,8 @@ const scholarlyMeta = {
         <section class='contribution-section'>
           <header>
             <>
-              <p>Contribution</p>
-              <h2>What this work adds.</h2>
+              <p class='section-label'>Contribution</p>
+              <h2 class='section-title section-title-minor'>What this work adds.</h2>
             </>
           </header>
           <ol>
@@ -137,13 +137,13 @@ const scholarlyMeta = {
           entry.data.abstract ? (
             <section class='detail-section'>
               <p class='section-label'>Abstract</p>
-              <h2>The research in detail.</h2>
+              <h2 class='section-title section-title-minor'>The research in detail.</h2>
               <p class='abstract'>{entry.data.abstract}</p>
             </section>
           ) : (
             <section class='detail-section pending-detail'>
               <p class='section-label'>Record</p>
-              <h2>Publication metadata.</h2>
+              <h2 class='section-title section-title-minor'>Publication metadata.</h2>
               <p>
                 This entry currently contains the bibliographic record. Follow the available
                 resources for the complete work.
@@ -156,7 +156,7 @@ const scholarlyMeta = {
             <section class='detail-section'>
               <>
                 <p class='section-label'>Video</p>
-                <h2>Watch the work.</h2>
+                <h2 class='section-title section-title-minor'>Watch the work.</h2>
                 <div class='video'>
                   <YouTube id={ytId} title={entry.data.title} />
                 </div>
@@ -168,7 +168,7 @@ const scholarlyMeta = {
 
       <aside class='resources'>
         <p class='section-label'>Resources</p>
-        <h2>Open the work.</h2>
+        <h2 class='section-title'>Open the work.</h2>
         <div>
           {
             entry.data.website ? (
@@ -217,7 +217,7 @@ const scholarlyMeta = {
       related.length ? (
         <section class='related'>
           <p class='section-label'>Continue exploring</p>
-          <h2>Related publications.</h2>
+          <h2 class='section-title section-title-minor'>Related publications.</h2>
           <div>
             {related.map((item) => (
               <a href={`/publications/${item.data.bibkey}`}>
@@ -265,9 +265,7 @@ const scholarlyMeta = {
     padding-top: 1rem;
   }
   .back-link {
-    width: fit-content;
-    color: hsl(var(--primary));
-    font-size: 0.86rem;
+    margin: 0;
   }
   .pub-header {
     display: grid;
@@ -275,18 +273,10 @@ const scholarlyMeta = {
     gap: 3rem;
     align-items: end;
   }
-  .pub-kicker,
-  .section-label {
-    margin: 0;
-    color: hsl(var(--primary));
-    font: 0.75rem/1.5 monospace;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-  }
   .pub-header h1 {
     max-width: 19ch;
     margin: 0.8rem 0 1.1rem;
-    font-size: clamp(2.5rem, 5.8vw, 5.5rem);
+    font-size: var(--heading-page);
     font-weight: 500;
     line-height: 0.94;
     letter-spacing: -0.055em;
@@ -308,7 +298,7 @@ const scholarlyMeta = {
     padding: 0.3rem 0.65rem;
     border: 1px solid hsl(var(--border));
     border-radius: 99px;
-    font-size: 0.75rem;
+    font-size: var(--text-label);
   }
   .badges strong {
     border-color: hsl(var(--primary) / 0.35);
@@ -329,37 +319,21 @@ const scholarlyMeta = {
   }
   .citation-card span {
     color: hsl(var(--muted-foreground));
-    font: 0.75rem monospace;
+    font: var(--text-label) monospace;
     text-transform: uppercase;
   }
   .citation-card code {
     overflow-wrap: anywhere;
-    font-size: 0.78rem;
+    font-size: var(--text-caption);
   }
   .citation-card a {
     color: hsl(var(--primary));
-    font-size: 0.78rem;
+    font-size: var(--text-caption);
   }
   .contribution-section {
     display: grid;
     grid-template-columns: minmax(13rem, 0.65fr) minmax(0, 1.35fr);
     gap: 4rem;
-  }
-  .contribution-section header p {
-    margin: 0;
-    color: hsl(var(--primary));
-    font: 0.75rem monospace;
-    text-transform: uppercase;
-  }
-  .contribution-section h2,
-  .detail-section h2,
-  .resources h2,
-  .related h2 {
-    margin: 0.6rem 0 1.2rem;
-    font-size: clamp(2rem, 3.6vw, 3.4rem);
-    font-weight: 500;
-    line-height: 1;
-    letter-spacing: -0.045em;
   }
   .contribution-section ol {
     margin: 0;
@@ -376,7 +350,7 @@ const scholarlyMeta = {
   }
   .contribution-section li span {
     color: hsl(var(--primary));
-    font: 0.75rem monospace;
+    font: var(--text-label) monospace;
   }
   .contribution-section li p {
     margin: 0;
@@ -400,7 +374,7 @@ const scholarlyMeta = {
   .abstract,
   .pending-detail > p:last-child {
     color: hsl(var(--muted-foreground));
-    font-size: 1.04rem;
+    font-size: var(--text-body);
     line-height: 1.85;
   }
   .resources {
@@ -410,7 +384,7 @@ const scholarlyMeta = {
     border-top: 1px solid hsl(var(--border));
   }
   .resources h2 {
-    font-size: 1.7rem;
+    font-size: var(--text-heading);
   }
   .resources > div {
     display: grid;
@@ -448,12 +422,12 @@ const scholarlyMeta = {
   .related span {
     grid-column: 1;
     color: hsl(var(--primary));
-    font: 0.75rem monospace;
+    font: var(--text-label) monospace;
     text-transform: uppercase;
   }
   .related strong {
     grid-column: 1;
-    font-size: 0.92rem;
+    font-size: var(--text-small);
     font-weight: 500;
     line-height: 1.4;
   }
@@ -492,9 +466,9 @@ const scholarlyMeta = {
     overflow-x: auto;
     border-radius: 7px;
     background: hsl(var(--muted));
-    font-size: 0.75rem;
+    font-size: var(--text-label);
   }
-  @media (max-width: 760px) {
+  @media (max-width: 767px) {
     .pub-detail {
       gap: 3rem;
     }
@@ -503,9 +477,6 @@ const scholarlyMeta = {
     .body-grid {
       grid-template-columns: 1fr;
       gap: 2rem;
-    }
-    .pub-header h1 {
-      font-size: clamp(2.2rem, 11vw, 3.5rem);
     }
     .resources {
       position: static;

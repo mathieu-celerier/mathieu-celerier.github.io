@@ -1,0 +1,158 @@
+/* Shared page patterns.
+   Pages set only what is specific to them (columns, outer spacing) in their own
+   <style>; scoped rules win over these because Astro adds an attribute to them.
+
+   Layout changes at three widths, the same ones UnoCSS uses for sm, md and lg:
+   639px (phone), 767px (narrow tablet) and 1023px (wide columns collapse).
+   The homepage drawing also adjusts
+   its labels below 1280px. Media queries cannot read custom properties, so they are written out. */
+
+/* Small labels */
+.section-label {
+  margin: 0;
+  color: hsl(var(--primary));
+  font: var(--text-label) / 1.5 monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.kicker {
+  margin: 0;
+  color: hsl(var(--primary));
+  font-size: var(--text-caption);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.back-link {
+  display: inline-block;
+  width: fit-content;
+  margin: 1.5rem 0 2rem;
+  color: hsl(var(--primary));
+  font-size: var(--text-small);
+}
+
+/* Section titles: the default size, and a quieter one for supporting sections */
+.section-title {
+  margin: 0.7rem 0 1.2rem;
+  font-size: var(--heading-section);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.section-title-minor {
+  font-size: var(--heading-minor);
+}
+
+/* Label on the left, title on the right */
+.section-heading {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  gap: 2rem;
+  align-items: start;
+  margin-bottom: 2rem;
+}
+.section-heading .section-title {
+  margin: 0;
+}
+
+/* Strip of links to the sections of a page */
+.page-index {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  margin: 2.5rem 0 6rem;
+  border-block: 1px solid hsl(var(--border));
+}
+.page-index a {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  font-size: var(--text-small);
+}
+.page-index a + a {
+  border-left: 1px solid hsl(var(--border));
+}
+.page-index a:hover {
+  background: hsl(var(--primary) / 0.07);
+}
+.page-index span {
+  color: hsl(var(--primary));
+}
+
+/* Strip of labelled facts. Set --columns to change the proportions. */
+.fact-strip {
+  display: grid;
+  grid-template-columns: var(--columns, repeat(3, 1fr));
+  margin: 2.5rem 0 7rem;
+  border-block: 1px solid hsl(var(--border));
+}
+.fact-strip > div {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem;
+}
+.fact-strip > div + div {
+  border-left: 1px solid hsl(var(--border));
+}
+.fact-strip strong {
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+
+/* Ruled list of links with an arrow at the end */
+.link-list {
+  border-top: 1px solid hsl(var(--border));
+}
+.link-list a {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid hsl(var(--border));
+}
+.link-list i {
+  font-style: normal;
+}
+
+/* Closing section: a title beside a .link-list */
+.page-links {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 4rem;
+  padding: 8rem 0 2rem;
+}
+
+@media (max-width: 767px) {
+  .section-heading {
+    grid-template-columns: 1fr;
+    gap: 0.7rem;
+  }
+  .page-index {
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-flow: row;
+    margin-bottom: 4rem;
+  }
+  .page-index a:nth-child(odd) {
+    border-left: 0;
+  }
+  .page-index a:nth-child(n + 3) {
+    border-top: 1px solid hsl(var(--border));
+  }
+  .page-index a:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .fact-strip {
+    grid-template-columns: 1fr;
+    margin-bottom: 4rem;
+  }
+  .fact-strip > div + div {
+    border-top: 1px solid hsl(var(--border));
+    border-left: 0;
+  }
+  .page-links {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    padding-top: 5rem;
+  }
+}

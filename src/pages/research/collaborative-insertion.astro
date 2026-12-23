@@ -34,16 +34,20 @@ const structuredData = {
     copy={collaborativeInsertion.question}
   />
 
-  <div class='project-status'>
-    <div><span>Status</span><strong>{collaborativeInsertion.status}</strong></div>
-    <div><span>Method</span><strong>Imitation learning</strong></div>
-    <div><span>Results</span><strong>Not published yet</strong></div>
+  <div class='fact-strip project-status'>
+    <div>
+      <span class='section-label'>Status</span><strong>{collaborativeInsertion.status}</strong>
+    </div>
+    <div><span class='section-label'>Method</span><strong>Imitation learning</strong></div>
+    <div><span class='section-label'>Results</span><strong>Not published yet</strong></div>
   </div>
 
   <section class='setup' data-reveal>
     <div>
       <p class='section-label'>Experimental setup</p>
-      <h2>Two people work through one robot, and each is measured separately.</h2>
+      <h2 class='section-title'>
+        Two people work through one robot, and each is measured separately.
+      </h2>
       <p>
         One person guides the robot’s arm. The other holds the part at its end, beyond a force
         sensor at the wrist. Because each person is measured by a different sensor, the robot can
@@ -92,7 +96,7 @@ const structuredData = {
   <section class='pipeline'>
     <header class='section-heading' data-reveal>
       <p class='section-label'>Approach</p>
-      <h2>From two people to one person and a robot.</h2>
+      <h2 class='section-title'>From two people to one person and a robot.</h2>
     </header>
     <ol>
       {
@@ -111,9 +115,13 @@ const structuredData = {
 
   <PrivateDraft name='insertion' />
 
-  <section class='project-links' data-reveal>
-    <div><p class='section-label'>Continue</p><h2>Code and related work.</h2></div>
-    <nav aria-label='Project resources'>
+  <section class='page-links' data-reveal>
+    <div>
+      <p class='section-label'>Continue</p><h2 class='section-title section-title-minor'>
+        Code and related work.
+      </h2>
+    </div>
+    <nav class='link-list' aria-label='Project resources'>
       <a
         href='https://github.com/mathieu-celerier/collaborative_peg_in_hole_controller'
         target='_blank'
@@ -128,44 +136,8 @@ const structuredData = {
 </PageLayout>
 
 <style>
-  .back-link {
-    display: inline-block;
-    margin: 1.5rem 0 2rem;
-    color: hsl(var(--primary));
-    font-size: 0.86rem;
-  }
-  .section-label,
-  .project-status span {
-    margin: 0;
-    color: hsl(var(--primary));
-    font: 0.75rem/1.5 monospace;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
   .project-status {
-    display: grid;
-    grid-template-columns: 0.9fr 0.55fr 1fr;
-    margin: 2.5rem 0 7rem;
-    border-block: 1px solid hsl(var(--border));
-  }
-  .project-status div {
-    display: grid;
-    gap: 0.35rem;
-    padding: 1rem;
-  }
-  .project-status div + div {
-    border-left: 1px solid hsl(var(--border));
-  }
-  .project-status strong {
-    font-size: 0.84rem;
-    font-weight: 500;
-  }
-  h2 {
-    margin: 0.7rem 0 1.2rem;
-    font-size: clamp(2.2rem, 4vw, 4rem);
-    font-weight: 500;
-    line-height: 1;
-    letter-spacing: -0.05em;
+    --columns: 0.9fr 0.55fr 1fr;
   }
   .setup {
     display: grid;
@@ -191,17 +163,20 @@ const structuredData = {
   .role-index,
   .pipeline li > span {
     color: hsl(var(--primary));
-    font: 0.75rem monospace;
+    font: var(--text-label) monospace;
   }
   .role-table article > div p {
     margin: 0;
     color: hsl(var(--primary));
-    font: 0.75rem monospace;
+    font: var(--text-label) monospace;
     text-transform: uppercase;
   }
   .role-table h2 {
     margin: 0.4rem 0;
-    font-size: 2rem;
+    font-size: var(--text-heading);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.05em;
   }
   dl {
     margin: 0;
@@ -215,7 +190,7 @@ const structuredData = {
   }
   dt {
     color: hsl(var(--muted-foreground));
-    font: 0.75rem monospace;
+    font: var(--text-label) monospace;
     text-transform: uppercase;
   }
   dd {
@@ -223,15 +198,6 @@ const structuredData = {
   }
   .pipeline {
     padding-top: 8rem;
-  }
-  .section-heading {
-    display: grid;
-    grid-template-columns: 12rem 1fr;
-    gap: 4rem;
-    margin-bottom: 2rem;
-  }
-  .section-heading h2 {
-    margin-top: 0;
   }
   .pipeline ol {
     display: grid;
@@ -251,53 +217,19 @@ const structuredData = {
   }
   .pipeline h3 {
     margin: 2.5rem 0 0.75rem;
-    font-size: 1.3rem;
+    font-size: var(--text-title);
     font-weight: 500;
   }
   .pipeline li p {
     color: hsl(var(--muted-foreground));
     line-height: 1.65;
   }
-  .project-links {
-    display: grid;
-    grid-template-columns: 0.8fr 1.2fr;
-    gap: 4rem;
-    padding: 8rem 0 2rem;
-  }
-  .project-links h2 {
-    font-size: clamp(2rem, 3.5vw, 3.4rem);
-  }
-  .project-links nav {
-    border-top: 1px solid hsl(var(--border));
-  }
-  .project-links a {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem 0;
-    border-bottom: 1px solid hsl(var(--border));
-  }
-  .project-links i {
-    font-style: normal;
-  }
-  @media (max-width: 800px) {
-    .project-status,
+  @media (max-width: 767px) {
     .setup,
-    .role-table article,
-    .section-heading,
-    .project-links {
+    .role-table article {
       grid-template-columns: 1fr;
     }
-    .project-status {
-      margin-bottom: 4rem;
-    }
-    .project-status div + div {
-      border-left: 0;
-      border-top: 1px solid hsl(var(--border));
-    }
-    .setup,
-    .section-heading,
-    .project-links {
+    .setup {
       gap: 1.25rem;
     }
     .role-table {
@@ -306,8 +238,7 @@ const structuredData = {
     .role-table article {
       gap: 0.6rem;
     }
-    .pipeline,
-    .project-links {
+    .pipeline {
       padding-top: 5rem;
     }
     .pipeline ol {
@@ -320,7 +251,7 @@ const structuredData = {
       border-bottom: 1px solid hsl(var(--border));
     }
   }
-  @media (max-width: 540px) {
+  @media (max-width: 639px) {
     dl > div {
       grid-template-columns: 1fr;
       gap: 0.3rem;

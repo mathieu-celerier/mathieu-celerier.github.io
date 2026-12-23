@@ -54,7 +54,7 @@ const { Content } = await render(entry)
 >
   <Fragment slot='header'>
     <header class='news-article-header'>
-      <p class='news-article-kicker'>News update</p>
+      <p class='kicker'>News update</p>
       <time class='news-article-date' datetime={entry.data.date.toISOString()}>{formattedDate}</time
       >
       <h1 class='news-article-title'>{entry.data.title}</h1>
@@ -72,7 +72,7 @@ const { Content } = await render(entry)
 
   <Fragment slot='sidebar'>
     <aside class='news-sidebar-card'>
-      <p class='news-sidebar-label'>More updates</p>
+      <p class='kicker'>More updates</p>
       <div class='news-sidebar-list'>
         {
           moreItems.map((item) => (
@@ -140,16 +140,6 @@ const { Content } = await render(entry)
     border-bottom: 1px solid hsl(var(--border) / 1);
   }
 
-  .news-article-kicker,
-  .news-sidebar-label {
-    margin: 0;
-    font-size: 0.8125rem;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: hsl(var(--primary) / 1);
-  }
-
   .news-article-date {
     display: inline-flex;
     width: fit-content;
@@ -158,13 +148,13 @@ const { Content } = await render(entry)
     border: 0;
     background: transparent;
     color: hsl(var(--muted-foreground) / 1);
-    font-size: 0.94rem;
+    font-size: var(--text-body);
     font-variant-numeric: tabular-nums;
   }
 
   .news-article-title {
     margin: 0;
-    font-size: clamp(2.25rem, 6vw, 4rem);
+    font-size: var(--heading-page);
     line-height: 0.96;
     text-wrap: balance;
     max-width: 14ch;
@@ -184,7 +174,7 @@ const { Content } = await render(entry)
     border-radius: 999px;
     background: hsl(var(--primary) / 0.1);
     color: hsl(var(--primary) / 1);
-    font-size: 0.8125rem;
+    font-size: var(--text-caption);
     font-weight: 600;
   }
 
@@ -225,14 +215,14 @@ const { Content } = await render(entry)
   }
 
   .news-sidebar-title {
-    font-size: 0.96rem;
+    font-size: var(--text-body);
     font-weight: 600;
     line-height: 1.35;
   }
 
   .news-sidebar-date {
     color: hsl(var(--muted-foreground) / 1);
-    font-size: 0.82rem;
+    font-size: var(--text-caption);
   }
 
   .news-article-body {

@@ -115,7 +115,7 @@ const detailHref = `/publications/${entry.data.bibkey}`
   }
   .pub-card h2 {
     margin: 0.6rem 0;
-    font-size: 1.4rem;
+    font-size: var(--text-title);
     font-weight: 500;
     letter-spacing: -0.025em;
     line-height: 1.3;
@@ -128,7 +128,7 @@ const detailHref = `/publications/${entry.data.bibkey}`
   }
   .pub-venue {
     color: hsl(var(--primary));
-    font-size: 0.8125rem;
+    font-size: var(--text-caption);
     margin: 0;
   }
   .pub-authors {
@@ -138,16 +138,16 @@ const detailHref = `/publications/${entry.data.bibkey}`
   }
 
   .pub-card :global(p) {
-    font-size: 1rem;
+    font-size: var(--text-body);
     line-height: 1.6;
   }
 
   .pub-card-wrapper-compact .pub-card :global(h2) {
-    font-size: 1rem;
+    font-size: var(--text-body);
   }
 
   .pub-card-wrapper-compact .pub-card :global(p) {
-    font-size: 0.88rem;
+    font-size: var(--text-small);
   }
 
   .pub-card-featured {
@@ -172,7 +172,7 @@ const detailHref = `/publications/${entry.data.bibkey}`
     min-height: 1.6rem;
     padding: 0 0.6rem;
     border-radius: 999px;
-    font-size: 0.8125rem;
+    font-size: var(--text-caption);
     font-weight: 600;
     letter-spacing: 0.02em;
   }
@@ -209,7 +209,7 @@ const detailHref = `/publications/${entry.data.bibkey}`
     margin: 0.35rem 0 0;
     padding-left: 1.15rem;
     color: hsl(var(--muted-foreground) / 1);
-    font-size: 0.92rem;
+    font-size: var(--text-small);
     line-height: 1.65;
   }
 
@@ -222,7 +222,7 @@ const detailHref = `/publications/${entry.data.bibkey}`
   .pub-dossier-link {
     align-self: center;
     color: hsl(var(--primary));
-    font-size: 0.84rem;
+    font-size: var(--text-small);
   }
 
   .pub-thumb {

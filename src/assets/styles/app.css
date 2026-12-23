@@ -18,6 +18,19 @@
   --input: 218 27% 90%;
   --ring: 221 83% 43%;
   --radius: 0.75rem;
+
+  /* Type scale. Drawings and a few one-off display titles set their own size. */
+  --text-label: 0.75rem;
+  --text-caption: 0.8125rem;
+  --text-small: 0.875rem;
+  --text-body: 1rem;
+  --text-lead: 1.125rem;
+  --text-title: 1.4rem;
+  --text-heading: 1.8rem;
+  --heading-sub: clamp(1.5rem, 2.7vw, 2.4rem);
+  --heading-minor: clamp(2rem, 3.6vw, 3.4rem);
+  --heading-section: clamp(2.2rem, 4vw, 4rem);
+  --heading-page: clamp(2.3rem, 6vw, 4.4rem);
 }
 .dark {
   --primary: 213 100% 72%;
@@ -53,7 +66,7 @@ body {
   margin: 0;
 }
 body {
-  font-size: 1rem;
+  font-size: var(--text-body);
   line-height: 1.6;
 }
 .editorial-button {
@@ -63,7 +76,7 @@ body {
   background: transparent;
   color: hsl(var(--foreground));
   border-color: hsl(var(--border));
-  font-size: 0.875rem;
+  font-size: var(--text-small);
 }
 .editorial-button:hover {
   background: hsl(var(--muted));

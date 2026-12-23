@@ -41,18 +41,18 @@ const draft = loadPrivateDraft(Astro.props.name, { dev: import.meta.env.DEV })
   }
   h2 {
     margin: 0.5rem 0 1rem;
-    font-size: 1.8rem;
+    font-size: var(--text-heading);
     font-weight: 500;
   }
   h3 {
     margin: 1.5rem 0 0.25rem;
-    font-size: 1.15rem;
+    font-size: var(--text-lead);
     font-weight: 500;
   }
   .private-source {
     margin: 0;
     color: hsl(var(--muted-foreground));
-    font-size: 0.85rem;
+    font-size: var(--text-small);
   }
   ul {
     margin: 0.5rem 0 0;

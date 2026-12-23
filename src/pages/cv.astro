@@ -268,7 +268,7 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
   <section class='cv-shell'>
     <section class='cv-hero' id='overview'>
       <div class='cv-hero-main'>
-        <p class='cv-kicker'>Curriculum Vitae</p>
+        <p class='kicker'>Curriculum Vitae</p>
         <h1 class='cv-title'>{fullName}</h1>
         <p class='cv-position'>{cv.basics.position}</p>
         <p class='cv-affiliation'>CNRS-AIST Joint Robotics Laboratory, Tsukuba, Japan</p>
@@ -309,7 +309,7 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
       </div>
     </section>
 
-    <nav class='cv-index' aria-label='CV sections'>
+    <nav class='page-index cv-index' aria-label='CV sections'>
       <a href='#overview'>Overview</a>
       <a href='#experience'>Experience</a>
       <a href='#education'>Education</a>
@@ -319,8 +319,10 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
 
     <section class='cv-focus' aria-labelledby='cv-focus-title'>
       <div>
-        <p class='cv-section-kicker'>Research focus</p>
-        <h2 id='cv-focus-title'>Motion, interaction control, and collaborative learning.</h2>
+        <p class='kicker'>Research focus</p>
+        <h2 class='section-title section-title-minor' id='cv-focus-title'>
+          Motion, interaction control, and collaborative learning.
+        </h2>
       </div>
       <ol>
         <li><span>01</span><a href='/research#motion'>Online motion generation</a></li>
@@ -375,7 +377,7 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
       cv.experience?.length ? (
         <section class='cv-section' id='experience'>
           <div class='cv-section-header'>
-            <p class='cv-section-kicker'>Career</p>
+            <p class='kicker'>Career</p>
             <h2>Experience</h2>
           </div>
           <div class='cv-stack'>
@@ -408,7 +410,7 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
       cv.education?.length ? (
         <section class='cv-section' id='education'>
           <div class='cv-section-header'>
-            <p class='cv-section-kicker'>Academic background</p>
+            <p class='kicker'>Academic background</p>
             <h2>Education</h2>
           </div>
           <div class='cv-stack'>
@@ -436,7 +438,7 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
 
     <section class='cv-section' id='publications'>
       <div class='cv-section-header'>
-        <p class='cv-section-kicker'>Research output</p>
+        <p class='kicker'>Research output</p>
         <h2>Publications</h2>
       </div>
       <ul class='cv-publications'>
@@ -456,7 +458,7 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
       skillSections.length || nonIconSkillSections.length ? (
         <section class='cv-section' id='skills'>
           <div class='cv-section-header'>
-            <p class='cv-section-kicker'>Toolbox</p>
+            <p class='kicker'>Toolbox</p>
             <h2>Skills</h2>
           </div>
           <div class='cv-tools'>
@@ -581,29 +583,19 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
   .cv-publications p {
     margin: 0.3rem 0 0;
     color: hsl(var(--muted-foreground));
-    font-size: 0.9rem;
+    font-size: var(--text-small);
   }
   .cv-index {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    margin-top: -4rem;
-    border-block: 1px solid hsl(var(--border));
+    margin: -4rem 0 0;
   }
 
   .cv-index a {
-    padding: 0.9rem 1rem;
     color: hsl(var(--muted-foreground));
-    font-size: 0.82rem;
-  }
-
-  .cv-index a + a {
-    border-left: 1px solid hsl(var(--border));
   }
 
   .cv-index a:hover,
   .cv-index a:focus-visible {
     color: hsl(var(--primary));
-    background: hsl(var(--primary) / 0.06);
   }
 
   .cv-focus {
@@ -614,11 +606,7 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
   }
 
   .cv-focus h2 {
-    margin: 0.7rem 0 0;
-    font-size: clamp(1.8rem, 3.4vw, 3rem);
-    font-weight: 500;
-    line-height: 1.05;
-    letter-spacing: -0.045em;
+    margin-bottom: 0;
   }
 
   .cv-focus ol {
@@ -638,11 +626,11 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
 
   .cv-focus li span {
     color: hsl(var(--primary));
-    font: 0.75rem monospace;
+    font: var(--text-label) monospace;
   }
 
   .cv-focus li a {
-    font-size: 0.9rem;
+    font-size: var(--text-small);
   }
 
   .cv-hero,
@@ -674,15 +662,6 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
     gap: 1.1rem;
   }
 
-  .cv-kicker {
-    margin: 0;
-    font-size: 0.8125rem;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: hsl(var(--primary) / 1);
-  }
-
   .cv-title,
   .cv-position,
   .cv-affiliation,
@@ -694,7 +673,7 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
   }
 
   .cv-title {
-    font-size: clamp(2.6rem, 6.4vw, 4.8rem);
+    font-size: var(--heading-page);
     line-height: 1.05;
     font-family: Georgia, serif;
     font-style: italic;
@@ -703,7 +682,7 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
   }
 
   .cv-position {
-    font-size: 1.22rem;
+    font-size: var(--text-lead);
     font-weight: 700;
   }
 
@@ -718,7 +697,7 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
 
   .cv-summary {
     max-width: 46rem;
-    font-size: 1.06rem;
+    font-size: var(--text-body);
     line-height: 1.9;
   }
 
@@ -755,7 +734,7 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
     background: hsl(var(--background) / 0.94);
     text-decoration: none;
     color: inherit;
-    font-size: 0.84rem;
+    font-size: var(--text-small);
   }
 
   .cv-skill-grid {
@@ -773,7 +752,7 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
     border-radius: 4px;
     border: 1px solid hsl(var(--border) / 1);
     background: transparent;
-    font-size: 0.9rem;
+    font-size: var(--text-small);
     font-weight: 600;
     line-height: 1.35;
     color: inherit;
@@ -821,7 +800,7 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
   }
 
   .cv-fact-label {
-    font-size: 0.8125rem;
+    font-size: var(--text-caption);
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
@@ -837,21 +816,12 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
     gap: 0.3rem 1.5rem;
   }
 
-  .cv-section-kicker {
-    margin: 0;
-    font-size: 0.8125rem;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: hsl(var(--primary) / 1);
-  }
-
   .cv-section-header h2 {
     display: flex;
     align-items: center;
     gap: 0.9rem;
     font:
-      italic 2rem/1.1 Georgia,
+      italic var(--text-heading) / 1.1 Georgia,
       serif;
     line-height: 1.05;
   }
@@ -868,11 +838,11 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
   }
 
   .cv-card :global(h2) {
-    font-size: 1.1rem;
+    font-size: var(--text-lead);
   }
 
   .cv-card :global(p) {
-    font-size: 0.95rem;
+    font-size: var(--text-body);
     line-height: 1.6;
   }
 
@@ -917,7 +887,7 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
     left: 50%;
     transform: translateX(-50%);
     margin-top: 0.25rem;
-    font-size: 0.8125rem;
+    font-size: var(--text-caption);
     font-weight: 700;
     letter-spacing: 0.06em;
     color: hsl(var(--muted-foreground) / 1);
@@ -968,7 +938,7 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
     border: 1px solid hsl(var(--border) / 1);
     background: hsl(var(--background) / 1);
     color: hsl(var(--foreground) / 1);
-    font-size: 0.8125rem;
+    font-size: var(--text-caption);
     font-weight: 500;
     line-height: 1.4;
     box-shadow: 0 12px 30px -16px rgba(15, 23, 42, 0.5);
@@ -987,7 +957,7 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
     gap: 0.45rem;
     justify-content: end;
     margin: 0.35rem 1.25rem 0;
-    font-size: 0.8125rem;
+    font-size: var(--text-caption);
     color: hsl(var(--muted-foreground) / 1);
   }
 
@@ -1011,7 +981,7 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
     margin-left: 0.5rem;
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 1024px) {
     .cv-hero {
       grid-template-columns: minmax(0, 1.45fr) minmax(15rem, 0.85fr);
       align-items: start;
@@ -1019,6 +989,16 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
     .cv-hero-side {
       padding-left: 2rem;
       border-inline-start: 1px solid hsl(var(--border) / 1);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .cv-index {
+      margin-top: 0;
+    }
+    .cv-focus {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
     }
   }
 
@@ -1036,26 +1016,6 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
     .cv-section-header {
       grid-template-columns: 1fr;
       gap: 0.6rem;
-    }
-    .cv-index {
-      grid-template-columns: repeat(2, 1fr);
-      margin-top: 0;
-    }
-    .cv-index a:nth-child(3) {
-      border-left: 0;
-      border-top: 1px solid hsl(var(--border));
-    }
-    .cv-index a:nth-child(4) {
-      border-top: 1px solid hsl(var(--border));
-    }
-    .cv-index a:nth-child(5) {
-      grid-column: 1 / -1;
-      border-left: 0;
-      border-top: 1px solid hsl(var(--border));
-    }
-    .cv-focus {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
     }
   }
 </style>

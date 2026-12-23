@@ -50,7 +50,7 @@ const featuredVideo = youtubeId(featuredTalk?.links?.video)
     copy='A curated record of public presentations and meaningful steps in my research.'
   />
 
-  <nav class='activity-index' aria-label='Activity sections'>
+  <nav class='page-index' aria-label='Activity sections'>
     <a href='#ongoing'>Ongoing now <span>↓</span></a>
     <a href='#featured'>Featured presentation <span>↓</span></a>
     {
@@ -66,7 +66,9 @@ const featuredVideo = youtubeId(featuredTalk?.links?.video)
   <section class='ongoing' id='ongoing' data-reveal>
     <div>
       <p class='section-label'>Current project</p>
-      <h2>Teaching a robot to take over one person’s role in a two-person task.</h2>
+      <h2 class='section-title section-title-minor'>
+        Teaching a robot to take over one person’s role in a two-person task.
+      </h2>
     </div>
     <div>
       <p>{collaborativeInsertion.summary}</p>
@@ -120,12 +122,12 @@ const featuredVideo = youtubeId(featuredTalk?.links?.video)
       <section class='talks' id='talks'>
         <header class='section-heading'>
           <p class='section-label'>More talks</p>
-          <h2>Other presentations.</h2>
+          <h2 class='section-title'>Other presentations.</h2>
         </header>
         <div class='talk-list'>
           {otherTalks.map((talk, index) => (
             <article data-reveal>
-              <span class='talk-index'>0{index + 2}</span>
+              <span class='section-label'>0{index + 2}</span>
               <time datetime={talk.date}>{formatDate(talk.date)}</time>
               <div>
                 <h3>{talk.title}</h3>
@@ -165,43 +167,13 @@ const featuredVideo = youtubeId(featuredTalk?.links?.video)
   <section class='updates' id='updates'>
     <header class='section-heading'>
       <p class='section-label'>Research log</p>
-      <h2>Selected milestones.</h2>
+      <h2 class='section-title'>Selected milestones.</h2>
     </header>
     <NewsList showHeading={false} />
   </section>
 </PageLayout>
 
 <style>
-  .section-label,
-  .talk-index {
-    margin: 0;
-    color: hsl(var(--primary));
-    font: 0.75rem/1.5 monospace;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-  }
-  .activity-index {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-    margin: 2.5rem 0 6rem;
-    border-block: 1px solid hsl(var(--border));
-  }
-  .activity-index a {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem;
-    font-size: 0.84rem;
-  }
-  .activity-index a + a {
-    border-left: 1px solid hsl(var(--border));
-  }
-  .activity-index a:hover {
-    background: hsl(var(--primary) / 0.07);
-  }
-  .activity-index span {
-    color: hsl(var(--primary));
-  }
   .ongoing {
     display: grid;
     grid-template-columns: 1.25fr 0.75fr;
@@ -214,11 +186,7 @@ const featuredVideo = youtubeId(featuredTalk?.links?.video)
     scroll-margin-top: 2rem;
   }
   .ongoing h2 {
-    margin: 0.75rem 0 0;
-    font-size: clamp(2rem, 3.7vw, 3.5rem);
-    font-weight: 500;
-    line-height: 1;
-    letter-spacing: -0.045em;
+    margin-bottom: 0;
   }
   .ongoing p:not(.section-label) {
     color: hsl(var(--muted-foreground));
@@ -226,7 +194,7 @@ const featuredVideo = youtubeId(featuredTalk?.links?.video)
   }
   .ongoing a {
     color: hsl(var(--primary));
-    font-size: 0.86rem;
+    font-size: var(--text-small);
   }
   .featured {
     display: grid;
@@ -238,13 +206,13 @@ const featuredVideo = youtubeId(featuredTalk?.links?.video)
     background: hsl(var(--primary) / 0.045);
     scroll-margin-top: 2rem;
   }
-  .featured h2,
-  .section-heading h2 {
+  .featured h2 {
     margin: 0.75rem 0 1rem;
-    font-size: clamp(2rem, 4vw, 3.7rem);
+    font-size: var(--text-heading);
     font-weight: 500;
-    line-height: 1;
-    letter-spacing: -0.045em;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
   }
   .featured-copy > p:not(.section-label),
   .talk-list p {
@@ -270,16 +238,6 @@ const featuredVideo = youtubeId(featuredTalk?.links?.video)
     padding-top: 7rem;
     scroll-margin-top: 2rem;
   }
-  .section-heading {
-    display: grid;
-    grid-template-columns: 11rem 1fr;
-    gap: 2rem;
-    align-items: start;
-    margin-bottom: 2rem;
-  }
-  .section-heading h2 {
-    margin: 0;
-  }
   .talk-list {
     border-top: 1px solid hsl(var(--border));
   }
@@ -293,11 +251,11 @@ const featuredVideo = youtubeId(featuredTalk?.links?.video)
   }
   .talk-list time {
     color: hsl(var(--muted-foreground));
-    font-size: 0.85rem;
+    font-size: var(--text-small);
   }
   .talk-list h3 {
     margin: 0;
-    font-size: 1.15rem;
+    font-size: var(--text-lead);
     font-weight: 500;
     line-height: 1.35;
   }
@@ -308,26 +266,12 @@ const featuredVideo = youtubeId(featuredTalk?.links?.video)
     display: flex;
     gap: 1rem;
     flex-wrap: wrap;
-    font-size: 0.8rem;
+    font-size: var(--text-caption);
   }
   .talk-actions a {
     color: hsl(var(--primary));
   }
-  @media (max-width: 800px) {
-    .activity-index {
-      grid-template-columns: 1fr;
-      margin-bottom: 4rem;
-    }
-    .ongoing {
-      grid-template-columns: 1fr;
-      gap: 1rem;
-      margin-bottom: 4rem;
-      padding: 1.4rem;
-    }
-    .activity-index a + a {
-      border-left: 0;
-      border-top: 1px solid hsl(var(--border));
-    }
+  @media (max-width: 1023px) {
     .featured {
       grid-template-columns: 1fr;
       padding: 1.4rem;
@@ -335,9 +279,13 @@ const featuredVideo = youtubeId(featuredTalk?.links?.video)
     .featured-video {
       order: -1;
     }
-    .section-heading {
+  }
+  @media (max-width: 767px) {
+    .ongoing {
       grid-template-columns: 1fr;
-      gap: 0.6rem;
+      gap: 1rem;
+      margin-bottom: 4rem;
+      padding: 1.4rem;
     }
     .talks,
     .updates {

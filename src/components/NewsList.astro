@@ -150,7 +150,7 @@ const timelineEntries = entries.map((entry, index, array) => {
                     </time>
                     {entry.featured ? (
                       <Fragment>
-                        <p class='news-kicker'>Latest update</p>
+                        <p class='kicker'>Latest update</p>
                       </Fragment>
                     ) : null}
                     {!!entry.tags.length && (
@@ -219,25 +219,16 @@ const timelineEntries = entries.map((entry, index, array) => {
     gap: 0.55rem;
   }
 
-  .news-kicker {
-    margin: 0;
-    font-size: 0.8125rem;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: hsl(var(--primary) / 1);
-  }
-
   .news-timeline-date {
     color: hsl(var(--muted-foreground) / 1);
-    font-size: 0.85rem;
+    font-size: var(--text-small);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.02em;
   }
 
   .news-list-compact .news-timeline-date {
-    font-size: 0.8125rem;
+    font-size: var(--text-caption);
   }
 
   .news-top-sep {
@@ -251,15 +242,15 @@ const timelineEntries = entries.map((entry, index, array) => {
   }
 
   .news-card-title {
-    font-size: 1.15rem;
+    font-size: var(--text-lead);
   }
 
   .news-list-compact .news-card-title {
-    font-size: 0.98rem;
+    font-size: var(--text-body);
   }
 
   .news-card-title-featured {
-    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    font-size: var(--heading-sub);
   }
 
   .news-summary :global(p:first-child) {
@@ -272,19 +263,19 @@ const timelineEntries = entries.map((entry, index, array) => {
 
   .news-summary {
     color: hsl(var(--muted-foreground) / 1);
-    font-size: 1rem;
+    font-size: var(--text-body);
     line-height: 1.55;
     max-width: 68ch;
   }
 
   .news-summary-compact {
-    font-size: 1rem;
+    font-size: var(--text-body);
     line-height: 1.5;
   }
 
   .news-list-compact .news-summary,
   .news-list-compact .news-summary-compact {
-    font-size: 0.86rem;
+    font-size: var(--text-small);
     line-height: 1.45;
   }
 
@@ -316,7 +307,7 @@ const timelineEntries = entries.map((entry, index, array) => {
     height: 2.8rem;
   }
 
-  @media (max-width: 480px) {
+  @media (max-width: 639px) {
     .news-card-body {
       flex-direction: column;
     }
@@ -393,7 +384,7 @@ const timelineEntries = entries.map((entry, index, array) => {
     margin: 0.8rem 0 0.35rem;
     scroll-margin-top: 5rem;
     color: hsl(var(--primary) / 1);
-    font-size: 0.8125rem;
+    font-size: var(--text-caption);
     font-weight: 700;
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -401,7 +392,7 @@ const timelineEntries = entries.map((entry, index, array) => {
 
   .news-list-compact .news-year-divider {
     margin: 0.35rem 0 0;
-    font-size: 0.8125rem;
+    font-size: var(--text-caption);
   }
 
   .news-year-divider::after {
@@ -436,7 +427,7 @@ const timelineEntries = entries.map((entry, index, array) => {
   .news-card-body {
     grid-row: 1;
   }
-  @media (max-width: 700px) {
+  @media (max-width: 767px) {
     .news-timeline-card {
       grid-template-columns: 1fr;
     }
@@ -490,14 +481,14 @@ const timelineEntries = entries.map((entry, index, array) => {
     border-radius: 999px;
     background: hsl(var(--primary) / 0.1);
     color: hsl(var(--primary) / 1);
-    font-size: 0.8125rem;
+    font-size: var(--text-caption);
     font-weight: 600;
   }
 
   .news-list-compact .news-tag {
     min-height: 1.45rem;
     padding: 0 0.45rem;
-    font-size: 0.8125rem;
+    font-size: var(--text-caption);
   }
 
   /* Flat variant: no per-entry card chrome, divider lines between entries

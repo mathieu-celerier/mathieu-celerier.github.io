@@ -66,7 +66,7 @@ const { id, title, subtitle, dates, current = false, compact = false } = Astro.p
 
   .cv-entry-date {
     padding-top: 0.15rem;
-    font-size: 0.82rem;
+    font-size: var(--text-caption);
     font-weight: 600;
     line-height: 1.4;
     color: hsl(var(--muted-foreground) / 1);
@@ -88,7 +88,7 @@ const { id, title, subtitle, dates, current = false, compact = false } = Astro.p
 
   .cv-entry-top h3 {
     margin: 0;
-    font-size: 1.1rem;
+    font-size: var(--text-lead);
     font-weight: 600;
   }
 
@@ -100,7 +100,7 @@ const { id, title, subtitle, dates, current = false, compact = false } = Astro.p
     border-radius: 999px;
     background: hsl(var(--primary) / 0.12);
     color: hsl(var(--primary) / 1);
-    font-size: 0.8125rem;
+    font-size: var(--text-caption);
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -108,7 +108,7 @@ const { id, title, subtitle, dates, current = false, compact = false } = Astro.p
 
   .cv-entry-subtitle {
     margin: 0;
-    font-size: 1rem;
+    font-size: var(--text-body);
     color: hsl(var(--muted-foreground) / 1);
   }
 

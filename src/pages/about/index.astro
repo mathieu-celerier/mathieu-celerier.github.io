@@ -26,7 +26,7 @@ const cv = loadCV()
     copy='I develop motion, control, and learning methods for robots that physically collaborate with people.'
   />
 
-  <nav class='about-index' aria-label='On this page'>
+  <nav class='page-index' aria-label='On this page'>
     <a href='#profile'>Profile <span>↓</span></a>
     <a href='#trajectory'>Trajectory <span>↓</span></a>
     <a href='#approach'>Research approach <span>↓</span></a>
@@ -45,7 +45,9 @@ const cv = loadCV()
     </figure>
     <div class='profile-copy'>
       <p class='section-label'>Profile</p>
-      <h2>I work where planned robot motion meets an unplanned human force.</h2>
+      <h2 class='section-title'>
+        I work where planned robot motion meets an unplanned human force.
+      </h2>
       <p>{cv.summary?.paragraph}</p>
       <p>
         The recurring question is practical: when a person changes the state of a moving robot, how
@@ -69,7 +71,7 @@ const cv = loadCV()
   <section class='personal-note' data-reveal>
     <div>
       <p class='section-label'>How I think on paper</p>
-      <h2>Write the physical choice before hiding it in code.</h2>
+      <h2 class='section-title'>Write the physical choice before hiding it in code.</h2>
       <p>
         My working diagrams usually begin with a small question: which part of the robot’s response
         belongs to the task, which part belongs to contact, and which limits cannot be negotiated?
@@ -82,7 +84,7 @@ const cv = loadCV()
   <section class='trajectory' id='trajectory'>
     <header class='section-heading' data-reveal>
       <p class='section-label'>Academic trajectory</p>
-      <h2>From manipulation software to sustained interaction.</h2>
+      <h2 class='section-title'>From manipulation software to sustained interaction.</h2>
     </header>
     <ol>
       <li data-reveal>
@@ -124,7 +126,7 @@ const cv = loadCV()
   <section class='approach' id='approach' data-reveal>
     <div class='approach-copy'>
       <p class='section-label'>Research approach</p>
-      <h2>Theory, implementation, and physical evidence.</h2>
+      <h2 class='section-title'>Theory, implementation, and physical evidence.</h2>
       <p>
         I move between mathematical formulation, real-time C++ controllers, simulation, data
         analysis, and physical experiments. The diagram summarizes the three levels currently
@@ -159,7 +161,7 @@ const cv = loadCV()
   <section class='connect' id='connect' data-reveal>
     <div>
       <p class='section-label'>Connect</p>
-      <h2>Research, software, and correspondence.</h2>
+      <h2 class='section-title section-title-minor'>Research, software, and correspondence.</h2>
     </div>
     <div class='connect-links'>
       <a href={`mailto:${cv.basics.email}`}
@@ -203,34 +205,6 @@ const cv = loadCV()
 </PageLayout>
 
 <style>
-  .section-label {
-    margin: 0;
-    color: hsl(var(--primary));
-    font: 0.75rem/1.5 monospace;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-  }
-  .about-index {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    margin: 2.5rem 0 6rem;
-    border-block: 1px solid hsl(var(--border));
-  }
-  .about-index a {
-    display: flex;
-    justify-content: space-between;
-    padding: 1rem;
-    font-size: 0.84rem;
-  }
-  .about-index a + a {
-    border-left: 1px solid hsl(var(--border));
-  }
-  .about-index span {
-    color: hsl(var(--primary));
-  }
-  .about-index a:hover {
-    background: hsl(var(--primary) / 0.07);
-  }
   .profile {
     display: grid;
     grid-template-columns: 8rem minmax(0, 1.25fr) minmax(15rem, 0.55fr);
@@ -250,21 +224,10 @@ const cv = loadCV()
     border: 1px solid hsl(var(--border));
     filter: grayscale(1) contrast(1.04);
   }
-  .profile h2,
-  .personal-note h2,
-  .section-heading h2,
-  .approach h2,
-  .connect h2 {
-    margin: 0.7rem 0 1.4rem;
-    font-size: clamp(2.2rem, 4.2vw, 4rem);
-    font-weight: 500;
-    line-height: 1;
-    letter-spacing: -0.05em;
-  }
   .profile-copy > p:not(.section-label),
   .approach-copy > p:not(.section-label) {
     color: hsl(var(--muted-foreground));
-    font-size: 1rem;
+    font-size: var(--text-body);
     line-height: 1.8;
   }
   .profile-actions {
@@ -275,7 +238,7 @@ const cv = loadCV()
   }
   .profile-actions a {
     color: hsl(var(--primary));
-    font-size: 0.86rem;
+    font-size: var(--text-small);
   }
   .profile-facts {
     border-top: 1px solid hsl(var(--border));
@@ -288,12 +251,12 @@ const cv = loadCV()
   }
   .profile-facts span {
     color: hsl(var(--muted-foreground));
-    font: 0.75rem monospace;
+    font: var(--text-label) monospace;
     text-transform: uppercase;
     letter-spacing: 0.08em;
   }
   .profile-facts strong {
-    font-size: 0.88rem;
+    font-size: var(--text-small);
     font-weight: 500;
     line-height: 1.4;
   }
@@ -314,14 +277,9 @@ const cv = loadCV()
     color: hsl(var(--muted-foreground));
     line-height: 1.75;
   }
-  .section-heading {
-    display: grid;
+  .trajectory .section-heading {
     grid-template-columns: 12rem 1fr;
     gap: 3rem;
-    margin-bottom: 2rem;
-  }
-  .section-heading h2 {
-    margin: 0;
   }
   .trajectory ol {
     margin: 0;
@@ -338,16 +296,16 @@ const cv = loadCV()
   }
   .trajectory-time {
     color: hsl(var(--primary));
-    font: 0.75rem monospace;
+    font: var(--text-label) monospace;
   }
   .trajectory-place {
     margin: 0;
     color: hsl(var(--primary));
-    font-size: 0.78rem;
+    font-size: var(--text-caption);
   }
   .trajectory h3 {
     margin: 0.5rem 0;
-    font-size: 1.55rem;
+    font-size: var(--text-title);
     font-weight: 500;
   }
   .trajectory li p:last-child {
@@ -358,7 +316,7 @@ const cv = loadCV()
   }
   .approach {
     display: grid;
-    grid-template-columns: minmax(25rem, 1.1fr) minmax(18rem, 0.9fr);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
     gap: 4rem;
     align-items: end;
   }
@@ -381,16 +339,16 @@ const cv = loadCV()
   }
   .practice-grid span {
     color: hsl(var(--primary));
-    font: 0.75rem monospace;
+    font: var(--text-label) monospace;
   }
   .practice-grid h3 {
     margin: 1.5rem 0 0.5rem;
-    font-size: 1.1rem;
+    font-size: var(--text-lead);
   }
   .practice-grid p {
     margin: 0;
     color: hsl(var(--muted-foreground));
-    font-size: 0.84rem;
+    font-size: var(--text-small);
     line-height: 1.55;
   }
   .connect {
@@ -398,9 +356,6 @@ const cv = loadCV()
     grid-template-columns: 0.7fr 1.3fr;
     gap: 4rem;
     align-items: start;
-  }
-  .connect h2 {
-    font-size: clamp(2rem, 3.6vw, 3.4rem);
   }
   .connect-links {
     border-top: 1px solid hsl(var(--border));
@@ -414,29 +369,18 @@ const cv = loadCV()
   }
   .connect-links span {
     color: hsl(var(--muted-foreground));
-    font: 0.75rem monospace;
+    font: var(--text-label) monospace;
     text-transform: uppercase;
   }
   .connect-links strong {
-    font-size: 0.88rem;
+    font-size: var(--text-small);
     font-weight: 500;
     overflow-wrap: anywhere;
   }
   .connect-links i {
     font-style: normal;
   }
-  @media (max-width: 800px) {
-    .about-index {
-      grid-template-columns: repeat(2, 1fr);
-      margin-bottom: 4rem;
-    }
-    .about-index a:nth-child(3) {
-      border-left: 0;
-      border-top: 1px solid hsl(var(--border));
-    }
-    .about-index a:nth-child(4) {
-      border-top: 1px solid hsl(var(--border));
-    }
+  @media (max-width: 767px) {
     .profile {
       grid-template-columns: 1fr;
       gap: 2rem;
@@ -444,8 +388,8 @@ const cv = loadCV()
     .profile-portrait img {
       max-width: 11rem;
     }
-    .section-heading,
     .personal-note,
+    .trajectory .section-heading,
     .trajectory li,
     .approach,
     .connect {

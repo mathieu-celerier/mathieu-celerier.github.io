@@ -29,8 +29,10 @@ const news = (await getCollection('news'))
     <section class='atlas' aria-labelledby='atlas-title'>
       <header class='atlas-header'>
         <div>
-          <p class='eyebrow'>PhD work and current project</p>
-          <h2 id='atlas-title'>Three parts of<br /><em>working together.</em></h2>
+          <p class='section-label'>PhD work and current project</p>
+          <h2 class='section-title' id='atlas-title'>
+            Three parts of<br /><em>working together.</em>
+          </h2>
         </div>
         <p>
           My PhD covered the first two: how a robot moves, and how it responds when someone pushes
@@ -113,8 +115,10 @@ const news = (await getCollection('news'))
     <section class='experiment' aria-labelledby='experiment-title'>
       <header class='experiment-header'>
         <div>
-          <p class='eyebrow'>Try it yourself</p>
-          <h2 id='experiment-title'>Make a robot feel like something else.</h2>
+          <p class='section-label'>Try it yourself</p>
+          <h2 class='section-title' id='experiment-title'>
+            Make a robot feel like something else.
+          </h2>
         </div>
         <p>
           My controller can make a robot arm feel heavier, lighter, or like a different object. In
@@ -127,8 +131,8 @@ const news = (await getCollection('news'))
     <section class='evidence' aria-labelledby='evidence-title'>
       <header class='section-heading'>
         <div>
-          <p class='eyebrow'>Publications</p>
-          <h2 id='evidence-title'>Selected papers.</h2>
+          <p class='section-label'>Publications</p>
+          <h2 class='section-title evidence-title' id='evidence-title'>Selected papers.</h2>
         </div>
         <a class='text-action' href='/publications'>All publications →</a>
       </header>
@@ -159,8 +163,8 @@ const news = (await getCollection('news'))
 
     <section class='log' aria-labelledby='log-title'>
       <div class='log-heading'>
-        <p class='eyebrow'>Recent activity</p>
-        <h2 id='log-title'>Updates.</h2>
+        <p class='section-label'>Recent activity</p>
+        <h2 class='section-title' id='log-title'>Updates.</h2>
         <a class='text-action' href='/activity#updates'>All activity →</a>
       </div>
       <ol>
@@ -215,24 +219,17 @@ const news = (await getCollection('news'))
 </PageLayout>
 
 <style>
-  .eyebrow,
   .track-topline,
   .publication-index,
   .publication-meta {
     margin: 0;
-    font: 0.75rem/1.5 monospace;
+    font: var(--text-label) / 1.5 monospace;
     letter-spacing: 0.1em;
     text-transform: uppercase;
   }
-  .eyebrow {
-    color: hsl(var(--primary));
-  }
-  h2 {
-    margin: 0.65rem 0 0;
-    font-size: clamp(2.4rem, 5vw, 5rem);
-    font-weight: 500;
-    line-height: 0.98;
-    letter-spacing: -0.055em;
+  .section-title {
+    margin-bottom: 0;
+    font-size: var(--heading-page);
   }
   h2 em {
     color: hsl(var(--primary));
@@ -240,7 +237,7 @@ const news = (await getCollection('news'))
     font-weight: 400;
   }
   .text-action {
-    font-size: 0.78rem;
+    font-size: var(--text-caption);
   }
   .pulse {
     display: inline-block;
@@ -304,7 +301,7 @@ const news = (await getCollection('news'))
   .track-copy h3 {
     max-width: 25rem;
     margin: 0;
-    font-size: clamp(1.5rem, 2.7vw, 2.5rem);
+    font-size: var(--heading-sub);
     font-weight: 500;
     line-height: 1.12;
     letter-spacing: -0.04em;
@@ -313,7 +310,7 @@ const news = (await getCollection('news'))
     max-width: 26rem;
     margin: 1.2rem 0 0;
     color: hsl(var(--muted-foreground));
-    font-size: 0.9rem;
+    font-size: var(--text-small);
   }
   .track-visual {
     overflow: hidden;
@@ -336,7 +333,7 @@ const news = (await getCollection('news'))
   }
   .track-video figcaption {
     margin-top: 0.6rem;
-    font-size: 0.85rem;
+    font-size: var(--text-small);
   }
   .ghost,
   .primary-path,
@@ -429,8 +426,9 @@ const news = (await getCollection('news'))
     gap: 2rem;
     margin-bottom: 3rem;
   }
-  .section-heading h2 {
-    font-size: clamp(2.4rem, 4vw, 4rem);
+  .section-heading .evidence-title {
+    margin-top: 0.7rem;
+    font-size: var(--heading-section);
   }
   .publication-stack {
     border-top: 1px solid hsl(var(--border));
@@ -459,19 +457,19 @@ const news = (await getCollection('news'))
   .publication h3 {
     max-width: 50rem;
     margin: 0;
-    font-size: 1.2rem;
+    font-size: var(--text-lead);
     font-weight: 500;
     line-height: 1.4;
   }
   .authors {
     margin: 0.55rem 0 0;
     color: hsl(var(--muted-foreground));
-    font-size: 0.78rem;
+    font-size: var(--text-caption);
   }
   .publication-link {
     align-self: center;
     justify-self: end;
-    font-size: 1.3rem;
+    font-size: var(--text-title);
   }
 
   .log {
@@ -499,10 +497,10 @@ const news = (await getCollection('news'))
   }
   .log time {
     color: hsl(var(--muted-foreground));
-    font-size: 0.76rem;
+    font-size: var(--text-label);
   }
   .log a {
-    font-size: 0.88rem;
+    font-size: var(--text-small);
   }
 
   .contact {
@@ -517,7 +515,7 @@ const news = (await getCollection('news'))
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    font: 0.75rem monospace;
+    font: var(--text-label) monospace;
     letter-spacing: 0.08em;
   }
   .contact > a {
@@ -544,7 +542,7 @@ const news = (await getCollection('news'))
     padding: 0.85rem 0;
     border-bottom: 1px solid hsl(var(--border));
     color: hsl(var(--muted-foreground));
-    font-size: 0.92rem;
+    font-size: var(--text-small);
   }
   .contact em {
     color: hsl(var(--primary));
@@ -552,7 +550,7 @@ const news = (await getCollection('news'))
     font-weight: 400;
   }
 
-  @media (max-width: 800px) {
+  @media (max-width: 767px) {
     .atlas-header,
     .experiment-header {
       grid-template-columns: 1fr;
@@ -566,7 +564,7 @@ const news = (await getCollection('news'))
       border-left: 0;
     }
   }
-  @media (max-width: 600px) {
+  @media (max-width: 639px) {
     .track-video {
       padding-left: 0;
     }

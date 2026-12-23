@@ -157,7 +157,7 @@ span.katex-display {
       display: flex;
       justify-content: center;
       align-items: center;
-      font-size: 0.75rem;
+      font-size: var(--text-label);
       padding: 0.5rem;
       margin-right: 0.5rem;
       border-radius: 0.25rem;

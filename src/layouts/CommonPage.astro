@@ -32,7 +32,7 @@ const {
   {headings?.length && <TOC headings={headings} slot='sidebar' />}
 
   <Fragment slot='header'>
-    {kicker && <p class='common-page-kicker'>{kicker}</p>}
+    {kicker && <p class='kicker common-page-kicker'>{kicker}</p>}
     <h1 class:list={['font-medium sm:mb-2', kicker ? 'common-page-title' : 'text-2xl sm:text-3xl']}>
       {title}
     </h1>
@@ -50,17 +50,8 @@ const {
 </PageLayout>
 
 <style>
-  .common-page-kicker {
-    margin: 0 0 0.7rem;
-    font-size: 0.8125rem;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: hsl(var(--primary) / 1);
-  }
-
   .common-page-title {
-    font-size: clamp(2rem, 5vw, 3.4rem);
+    font-size: var(--heading-page);
     line-height: 1.08;
     font-family: Georgia, serif;
     font-style: italic;
@@ -71,7 +62,7 @@ const {
   .common-page-copy {
     margin: 0.6rem 0 0;
     max-width: 42rem;
-    font-size: 1.02rem;
+    font-size: var(--text-body);
     line-height: 1.8;
     color: hsl(var(--muted-foreground) / 1);
   }

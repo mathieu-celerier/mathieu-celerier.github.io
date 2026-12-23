@@ -70,16 +70,22 @@ const structuredData = {
     copy={explicitCompliance.question}
   />
 
-  <div class='case-status'>
-    <div><span>Status</span><strong>{explicitCompliance.status}</strong></div>
-    <div><span>Last reviewed</span><strong>{explicitCompliance.updated}</strong></div>
-    <div><span>Topic</span><strong>Physical interaction with torque-controlled robots</strong></div>
+  <div class='fact-strip case-status'>
+    <div><span class='section-label'>Status</span><strong>{explicitCompliance.status}</strong></div>
+    <div>
+      <span class='section-label'>Last reviewed</span><strong>{explicitCompliance.updated}</strong>
+    </div>
+    <div>
+      <span class='section-label'>Topic</span><strong
+        >Physical interaction with torque-controlled robots</strong
+      >
+    </div>
   </div>
 
   <section class='problem' data-reveal>
     <div>
       <p class='section-label'>The control problem</p>
-      <h2>A precise robot resists people. A soft one loses precision.</h2>
+      <h2 class='section-title'>A precise robot resists people. A soft one loses precision.</h2>
     </div>
     <div class='problem-copy'>
       <p>
@@ -100,7 +106,9 @@ const structuredData = {
     <ResearchNotebook />
     <div>
       <p class='section-label'>The parameter</p>
-      <h2>One matrix says where the robot should yield.</h2>
+      <h2 class='section-title section-title-minor'>
+        One matrix says where the robot should yield.
+      </h2>
       <p>
         <Tex text={String.raw`$\Gamma_k$`} /> belongs to a task rather than to the robot as a whole. A
         translation can comply while an orientation stays fixed; a main task can remain precise while
@@ -134,7 +142,7 @@ const structuredData = {
   <section class='virtual-dynamics' id='virtual-dynamics'>
     <header>
       <p class='section-label'>From compliance to virtual dynamics</p>
-      <h2>
+      <h2 class='section-title'>
         <Tex text={String.raw`$\Gamma_k$ shapes inertia. Generalized, it can imitate an object.`} />
       </h2>
       <div class='vd-copy'>
@@ -175,9 +183,9 @@ const structuredData = {
   </section>
 
   <section class='architecture' data-reveal>
-    <header>
+    <header class='section-heading'>
       <p class='section-label'>Controller architecture</p>
-      <h2>The response and the limits are solved together.</h2>
+      <h2 class='section-title'>The response and the limits are solved together.</h2>
     </header>
     <ResearchPlate mode='control' />
     <ol>
@@ -218,7 +226,9 @@ const structuredData = {
     <header class='section-heading' data-reveal>
       <p class='section-label'>Experimental record</p>
       <div>
-        <h2>See it on the robot.</h2><p>Each video says what is happening and what to look for.</p>
+        <h2 class='section-title'>See it on the robot.</h2><p>
+          Each video says what is happening and what to look for.
+        </p>
       </div>
     </header>
     <ExperimentGallery items={gallery} heading='Explicit compliance experiments' />
@@ -227,7 +237,7 @@ const structuredData = {
   <section class='limits' data-reveal>
     <header>
       <p class='section-label'>Scope</p>
-      <h2>Limits of this work.</h2>
+      <h2 class='section-title section-title-minor'>Limits of this work.</h2>
     </header>
     <ol>
       {
@@ -241,9 +251,13 @@ const structuredData = {
     </ol>
   </section>
 
-  <section class='case-links' data-reveal>
-    <div><p class='section-label'>Continue</p><h2>Paper, implementation, and context.</h2></div>
-    <nav aria-label='Case study resources'>
+  <section class='page-links' data-reveal>
+    <div>
+      <p class='section-label'>Continue</p><h2 class='section-title section-title-minor'>
+        Paper, implementation, and context.
+      </h2>
+    </div>
+    <nav class='link-list' aria-label='Case study resources'>
       <a href='/publications/celerier2025explicit'><span>Paper details</span><i>→</i></a>
       <a
         href='https://github.com/mathieu-celerier/explicit_compliance_controller'
@@ -256,50 +270,14 @@ const structuredData = {
 </PageLayout>
 
 <style>
-  .back-link {
-    display: inline-block;
-    margin: 1.5rem 0 2rem;
-    color: hsl(var(--primary));
-    font-size: 0.86rem;
-  }
-  .section-label,
-  .case-status span {
-    margin: 0;
-    color: hsl(var(--primary));
-    font: 0.75rem/1.5 monospace;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
   .case-status {
-    display: grid;
-    grid-template-columns: 0.8fr 0.55fr 1fr;
-    margin: 2.5rem 0 7rem;
-    border-block: 1px solid hsl(var(--border));
-  }
-  .case-status div {
-    display: grid;
-    gap: 0.35rem;
-    padding: 1rem;
-  }
-  .case-status div + div {
-    border-left: 1px solid hsl(var(--border));
-  }
-  .case-status strong {
-    font-size: 0.84rem;
-    font-weight: 500;
+    --columns: 0.8fr 0.55fr 1fr;
   }
   .problem {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 5rem;
     padding-bottom: 7rem;
-  }
-  h2 {
-    margin: 0.7rem 0 1.2rem;
-    font-size: clamp(2.2rem, 4vw, 4rem);
-    font-weight: 500;
-    line-height: 1;
-    letter-spacing: -0.05em;
   }
   .problem-copy p,
   .equation-section > div > p,
@@ -318,9 +296,6 @@ const structuredData = {
     align-items: center;
     padding: 6rem 0;
     border-block: 1px solid hsl(var(--border));
-  }
-  .equation-section h2 {
-    font-size: clamp(2rem, 3.6vw, 3.5rem);
   }
   .terminology {
     margin-top: 1.5rem;
@@ -357,7 +332,7 @@ const structuredData = {
     margin: 0.4rem 0 1.2rem;
     color: hsl(var(--foreground));
   }
-  @media (max-width: 860px) {
+  @media (max-width: 767px) {
     .virtual-dynamics header {
       grid-template-columns: 1fr;
     }
@@ -378,16 +353,16 @@ const structuredData = {
   }
   .parameter-cases span {
     color: hsl(var(--primary));
-    font: 0.75rem monospace;
+    font: var(--text-label) monospace;
   }
   .parameter-cases .case-math {
     margin: 2.5rem 0 1rem;
-    font-size: 1.05rem;
+    font-size: var(--text-body);
     color: hsl(var(--signal));
   }
   .parameter-cases h3 {
     margin: 0;
-    font-size: 1.45rem;
+    font-size: var(--text-title);
     font-weight: 500;
   }
   .problem-copy p + p {
@@ -398,14 +373,8 @@ const structuredData = {
     grid-template-columns: minmax(0, 1fr);
     gap: 2.5rem;
   }
-  .architecture header {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: 11rem 1fr;
-    gap: 2rem;
-  }
-  .architecture header h2 {
-    margin-top: 0;
+  .architecture .section-heading {
+    margin: 0;
   }
   .architecture ol {
     margin: 0;
@@ -422,7 +391,7 @@ const structuredData = {
   }
   .architecture li > span {
     color: hsl(var(--primary));
-    font: 0.75rem monospace;
+    font: var(--text-label) monospace;
   }
   .architecture strong {
     font-weight: 500;
@@ -430,19 +399,10 @@ const structuredData = {
   .architecture p {
     margin: 0.25rem 0 0;
     color: hsl(var(--muted-foreground));
-    font-size: 0.88rem;
+    font-size: var(--text-small);
   }
   .evidence {
     padding-top: 8rem;
-  }
-  .section-heading {
-    display: grid;
-    grid-template-columns: 11rem 1fr;
-    gap: 2rem;
-    margin-bottom: 2rem;
-  }
-  .section-heading h2 {
-    margin: 0;
   }
   .section-heading p {
     max-width: 38rem;
@@ -455,9 +415,6 @@ const structuredData = {
     padding: 3rem;
     border: 1px solid hsl(var(--signal) / 0.45);
     background: hsl(var(--signal) / 0.035);
-  }
-  .limits h2 {
-    font-size: clamp(2rem, 3.4vw, 3.2rem);
   }
   .limits ol {
     margin: 0;
@@ -474,46 +431,14 @@ const structuredData = {
   }
   .limits li span {
     color: hsl(var(--signal));
-    font: 0.75rem monospace;
+    font: var(--text-label) monospace;
   }
-  .case-links {
-    display: grid;
-    grid-template-columns: 0.8fr 1.2fr;
-    gap: 4rem;
-    padding: 8rem 0 2rem;
-  }
-  .case-links h2 {
-    font-size: clamp(2rem, 3.5vw, 3.4rem);
-  }
-  .case-links nav {
-    border-top: 1px solid hsl(var(--border));
-  }
-  .case-links a {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem 0;
-    border-bottom: 1px solid hsl(var(--border));
-  }
-  .case-links i {
-    font-style: normal;
-  }
-  @media (max-width: 800px) {
-    .case-status,
+  @media (max-width: 767px) {
     .problem,
     .equation-section,
     .architecture,
-    .limits,
-    .case-links {
+    .limits {
       grid-template-columns: 1fr;
-    }
-    .case-status {
-      grid-template-columns: 1fr;
-      margin-bottom: 4rem;
-    }
-    .case-status div + div {
-      border-left: 0;
-      border-top: 1px solid hsl(var(--border));
     }
     .problem {
       gap: 1rem;
@@ -532,11 +457,6 @@ const structuredData = {
       border-right: 0;
       border-top: 1px solid hsl(var(--border));
     }
-    .architecture header,
-    .section-heading {
-      grid-template-columns: 1fr;
-      gap: 0.7rem;
-    }
     .evidence {
       padding-top: 5rem;
     }
@@ -544,10 +464,6 @@ const structuredData = {
       gap: 1rem;
       margin-top: 5rem;
       padding: 1.5rem;
-    }
-    .case-links {
-      gap: 1rem;
-      padding-top: 5rem;
     }
   }
 </style>

@@ -373,7 +373,7 @@ const arrows = { up: '↑', down: '↓', left: '←', right: '→' }
     gap: 1rem;
     padding: 1.1rem 1.6rem;
     border-bottom: 1px solid hsl(var(--border));
-    font: 0.75rem/1.4 monospace;
+    font: var(--text-label) / 1.4 monospace;
     letter-spacing: 0.05em;
     color: hsl(var(--muted-foreground));
   }
@@ -399,7 +399,7 @@ const arrows = { up: '↑', down: '↓', left: '←', right: '→' }
     padding: 0 0.75rem;
     border-bottom: 2px solid transparent;
     color: hsl(var(--muted-foreground));
-    font-size: 0.9rem;
+    font-size: var(--text-small);
     cursor: pointer;
   }
   .lab-tabs button[aria-selected='true'] {
@@ -418,20 +418,20 @@ const arrows = { up: '↑', down: '↓', left: '←', right: '→' }
     grid-area: about;
     padding: 1.6rem 1.6rem 0;
     color: hsl(var(--muted-foreground));
-    font-size: 0.95rem;
+    font-size: var(--text-body);
     line-height: 1.6;
   }
   .lab-about h3 {
     margin: 0 0 0.7rem;
     color: hsl(var(--foreground));
-    font-size: clamp(1.5rem, 2.2vw, 2rem);
+    font-size: var(--text-heading);
     font-weight: 500;
     line-height: 1.08;
     letter-spacing: -0.03em;
   }
   .detail {
     margin-top: 0.8rem;
-    font-size: 0.875rem;
+    font-size: var(--text-small);
   }
   .lab-controls {
     grid-area: controls;
@@ -442,7 +442,7 @@ const arrows = { up: '↑', down: '↓', left: '←', right: '→' }
   }
   .lab-controls > a {
     color: hsl(var(--primary));
-    font-size: 0.875rem;
+    font-size: var(--text-small);
   }
   .presets {
     display: grid;
@@ -456,7 +456,7 @@ const arrows = { up: '↑', down: '↓', left: '←', right: '→' }
     padding: 0.4rem 0.9rem;
     border: 1px solid hsl(var(--border));
     border-radius: 8px;
-    font-size: 0.875rem;
+    font-size: var(--text-small);
     line-height: 1.2;
     cursor: pointer;
   }
@@ -475,7 +475,7 @@ const arrows = { up: '↑', down: '↓', left: '←', right: '→' }
     gap: 0.5rem;
     min-height: 44px;
     color: hsl(var(--muted-foreground));
-    font-size: 0.875rem;
+    font-size: var(--text-small);
     cursor: pointer;
     list-style: none;
   }
@@ -499,7 +499,7 @@ const arrows = { up: '↑', down: '↓', left: '←', right: '→' }
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 0.15rem 0.8rem;
-    font-size: 0.875rem;
+    font-size: var(--text-small);
     line-height: 1.4;
   }
   output {
@@ -519,7 +519,7 @@ const arrows = { up: '↑', down: '↓', left: '←', right: '→' }
     display: flex;
     justify-content: space-between;
     color: hsl(var(--muted-foreground));
-    font-size: 0.8125rem;
+    font-size: var(--text-caption);
   }
 
   .lab-stage {
@@ -542,7 +542,7 @@ const arrows = { up: '↑', down: '↓', left: '←', right: '→' }
     gap: 0.5rem;
     padding: 0.8rem 1.2rem;
     border-bottom: 1px solid hsl(var(--border));
-    font-size: 0.875rem;
+    font-size: var(--text-small);
   }
   .lab-actions p {
     margin-right: 0.3rem;
@@ -554,7 +554,7 @@ const arrows = { up: '↑', down: '↓', left: '←', right: '→' }
     border-color: hsl(var(--primary));
     background: hsl(var(--primary));
     color: hsl(var(--background));
-    font-size: 1.1rem;
+    font-size: var(--text-lead);
   }
   .lab-actions .push:hover {
     background: hsl(var(--primary) / 0.85);
@@ -570,7 +570,7 @@ const arrows = { up: '↑', down: '↓', left: '←', right: '→' }
     gap: 0.8rem 1.6rem;
     padding: 1rem 1.2rem 1.2rem;
     color: hsl(var(--muted-foreground));
-    font-size: 0.875rem;
+    font-size: var(--text-small);
   }
   .key {
     grid-column: 1 / -1;
@@ -641,7 +641,7 @@ const arrows = { up: '↑', down: '↓', left: '←', right: '→' }
   .strip small {
     display: flex;
     justify-content: space-between;
-    font-size: 0.75rem;
+    font-size: var(--text-label);
   }
 
   .metal-light {

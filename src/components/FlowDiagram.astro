@@ -56,12 +56,12 @@ const { steps, feedback } = Astro.props
   }
   li strong {
     color: hsl(var(--foreground));
-    font-size: 1rem;
+    font-size: var(--text-body);
     font-weight: 500;
   }
   li span {
     color: hsl(var(--muted-foreground));
-    font-size: 0.875rem;
+    font-size: var(--text-small);
   }
   .input {
     border-color: hsl(var(--signal));
@@ -99,7 +99,7 @@ const { steps, feedback } = Astro.props
     border-width: 0 2px 2px;
     border-radius: 0 0 8px 8px;
     color: hsl(var(--muted-foreground));
-    font-size: 0.875rem;
+    font-size: var(--text-small);
     line-height: 1.4;
     text-align: center;
   }

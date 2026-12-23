@@ -23,7 +23,7 @@ const software = projects[0]?.links ?? []
     copy='I work on motion generation, torque control, and robot learning for tasks where people and robots stay in physical contact.'
   />
 
-  <nav class='research-index' aria-label='On this page'>
+  <nav class='page-index' aria-label='On this page'>
     <a href='#motion'><span>01</span> Motion generation</a>
     <a href='#control'><span>02</span> Compliance and safety</a>
     <a href='#learning'><span>03</span> Collaborative learning</a>
@@ -32,7 +32,9 @@ const software = projects[0]?.links ?? []
 
   <section class='research-intro' data-reveal>
     <p class='section-label'>The common problem</p>
-    <h2>When a person pushes a robot, moving and responding become one problem.</h2>
+    <h2 class='section-title'>
+      When a person pushes a robot, moving and responding become one problem.
+    </h2>
     <p>
       A push disturbs the planned motion. The robot has to decide where to hold its course, where to
       give way, and which limits it must never cross. To collaborate, it must also learn from how
@@ -44,7 +46,9 @@ const software = projects[0]?.links ?? []
   <section class='research-chapter' id='motion' data-reveal>
     <div class='chapter-copy'>
       <p class='section-label'>01 / Motion generation · Doctoral work</p>
-      <h2>Getting back to a smooth motion after a push.</h2>
+      <h2 class='section-title section-title-minor'>
+        Getting back to a smooth motion after a push.
+      </h2>
       <p>
         Minimum-jerk trajectories are smooth and predictable, but the usual formulation assumes
         fixed start and end conditions. In sustained contact, a person can displace the robot while
@@ -68,7 +72,9 @@ const software = projects[0]?.links ?? []
   <section class='research-chapter chapter-reverse' id='control' data-reveal>
     <div class='chapter-copy'>
       <p class='section-label'>02 / Compliance and safety · Doctoral work</p>
-      <h2>Choosing where a robot gives way, and where it holds.</h2>
+      <h2 class='section-title section-title-minor'>
+        Choosing where a robot gives way, and where it holds.
+      </h2>
       <p>
         <Tex
           text={String.raw`A robot that cancels the external forces it estimates follows its motion precisely, but it feels stiff to the person touching it. The compliance matrix $\Gamma_k$ brings back a chosen part of that motion, for each task and each direction.`}
@@ -93,7 +99,9 @@ const software = projects[0]?.links ?? []
   <section class='research-chapter' id='learning' data-reveal>
     <div class='chapter-copy'>
       <p class='section-label'>03 / Collaborative learning · Current postdoctoral work</p>
-      <h2>Teaching a robot to take over one person’s role.</h2>
+      <h2 class='section-title section-title-minor'>
+        Teaching a robot to take over one person’s role.
+      </h2>
       <p>
         In my current project, two people insert a part together through one robot arm. Each
         person’s contribution is measured by a different sensor. The robot learns by imitation to
@@ -123,7 +131,7 @@ const software = projects[0]?.links ?? []
     </div>
     <div class='thesis-main'>
       <p class='section-label'>Doctoral thesis</p>
-      <h2>Sustained Physical Human-Robot Interaction</h2>
+      <h2 class='section-title'>Sustained Physical Human-Robot Interaction</h2>
       <p class='thesis-subtitle'>
         From Human-Inspired Motions to Safe, Adaptable, Precise Control toward Human-Centered
         Industry
@@ -149,7 +157,7 @@ const software = projects[0]?.links ?? []
   <section class='software' data-reveal>
     <header>
       <p class='section-label'>Open research software</p>
-      <h2>Code used in the experiments.</h2>
+      <h2 class='section-title section-title-minor'>Code used in the experiments.</h2>
     </header>
     <div class='software-grid'>
       {
@@ -166,34 +174,12 @@ const software = projects[0]?.links ?? []
 </PageLayout>
 
 <style>
-  .section-label {
-    margin: 0;
-    color: hsl(var(--primary));
-    font: 0.75rem/1.5 monospace;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-  }
-  .research-index {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    margin: 2.5rem 0 6rem;
-    border-block: 1px solid hsl(var(--border));
-  }
-  .research-index a {
+  .page-index a {
     display: grid;
     gap: 0.4rem;
-    padding: 1rem;
-    font-size: 0.84rem;
   }
-  .research-index a + a {
-    border-left: 1px solid hsl(var(--border));
-  }
-  .research-index span {
-    color: hsl(var(--primary));
-    font: 0.75rem monospace;
-  }
-  .research-index a:hover {
-    background: hsl(var(--primary) / 0.07);
+  .page-index span {
+    font: var(--text-label) monospace;
   }
   .research-intro {
     display: grid;
@@ -202,22 +188,12 @@ const software = projects[0]?.links ?? []
     align-items: end;
     margin-bottom: 8rem;
   }
-  .research-intro h2,
-  .chapter-copy h2,
-  .thesis h2,
-  .software h2 {
-    margin: 0.65rem 0 1.2rem;
-    font-size: clamp(2.3rem, 4.4vw, 4.4rem);
-    font-weight: 500;
-    line-height: 0.98;
-    letter-spacing: -0.05em;
-  }
   .research-intro > p:not(.section-label),
   .chapter-copy > p:not(.section-label),
   .thesis-main > p:not(.section-label),
   .thesis-subtitle {
     color: hsl(var(--muted-foreground));
-    font-size: 1rem;
+    font-size: var(--text-body);
     line-height: 1.75;
   }
   .research-intro :global(.research-plate) {
@@ -244,9 +220,6 @@ const software = projects[0]?.links ?? []
     grid-column: 1;
     grid-row: 1;
   }
-  .chapter-copy h2 {
-    font-size: clamp(2rem, 3.6vw, 3.5rem);
-  }
   .chapter-links {
     display: flex;
     flex-wrap: wrap;
@@ -255,7 +228,7 @@ const software = projects[0]?.links ?? []
   }
   .text-action {
     color: hsl(var(--primary));
-    font-size: 0.86rem;
+    font-size: var(--text-small);
   }
   .thesis {
     display: grid;
@@ -278,7 +251,7 @@ const software = projects[0]?.links ?? []
   }
   .thesis-index time {
     color: hsl(var(--muted-foreground));
-    font: 0.75rem/1.5 monospace;
+    font: var(--text-label) / 1.5 monospace;
     text-transform: uppercase;
   }
   .thesis h2 {
@@ -288,7 +261,7 @@ const software = projects[0]?.links ?? []
     max-width: 48rem;
     margin: 0 0 1.5rem;
     font:
-      italic 1.35rem/1.45 Georgia,
+      italic var(--text-title) / 1.45 Georgia,
       serif !important;
     color: hsl(var(--foreground)) !important;
   }
@@ -307,7 +280,7 @@ const software = projects[0]?.links ?? []
   }
   .thesis li span {
     color: hsl(var(--primary));
-    font: 0.75rem monospace;
+    font: var(--text-label) monospace;
   }
   .software {
     padding: 7rem 0 2rem;
@@ -320,7 +293,6 @@ const software = projects[0]?.links ?? []
   }
   .software h2 {
     margin: 0;
-    font-size: clamp(2rem, 4vw, 3.5rem);
   }
   .software-grid {
     display: grid;
@@ -339,27 +311,16 @@ const software = projects[0]?.links ?? []
   }
   .software-grid span {
     color: hsl(var(--primary));
-    font: 0.75rem monospace;
+    font: var(--text-label) monospace;
   }
   .software-grid strong {
-    font-size: 0.9rem;
+    font-size: var(--text-small);
     font-weight: 500;
   }
   .software-grid i {
     font-style: normal;
   }
-  @media (max-width: 760px) {
-    .research-index {
-      grid-template-columns: repeat(2, 1fr);
-      margin-bottom: 4rem;
-    }
-    .research-index a:nth-child(3) {
-      border-left: 0;
-      border-top: 1px solid hsl(var(--border));
-    }
-    .research-index a:nth-child(4) {
-      border-top: 1px solid hsl(var(--border));
-    }
+  @media (max-width: 767px) {
     .research-intro,
     .research-chapter,
     .thesis {

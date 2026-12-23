@@ -141,7 +141,7 @@ const caption = mode === 'motion' || mode === 'learning' ? captions[mode] : null
     padding: 0.7rem 0.85rem;
     border-bottom: 1px solid hsl(var(--border));
     color: hsl(var(--muted-foreground));
-    font: 0.75rem/1.4 monospace;
+    font: var(--text-label) / 1.4 monospace;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
@@ -216,7 +216,7 @@ const caption = mode === 'motion' || mode === 'learning' ? captions[mode] : null
     padding: 0 1.25rem 1.25rem 2.5rem;
     list-style: decimal;
     color: hsl(var(--muted-foreground));
-    font-size: 0.95rem;
+    font-size: var(--text-body);
     line-height: 1.6;
   }
   @container (max-width: 460px) {
