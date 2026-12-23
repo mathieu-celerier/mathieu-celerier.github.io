@@ -11,10 +11,34 @@ const titles = {
   learning: 'Learning a role from collaborative interaction',
   system: 'A physical human–robot interaction control system'
 }
+// Shown instead of the drawing where it is too narrow for its labels to be read.
+const steps = {
+  motion: [
+    'The robot follows a smooth path.',
+    'A person’s push moves it away.',
+    'It returns to the nearest smooth path.'
+  ],
+  control: [
+    'The external force is measured or estimated.',
+    'An optimizer sets how much to yield, within torque, position, velocity, and collision limits.',
+    'Inverse dynamics turns the result into joint torques for the robot.'
+  ],
+  learning: [
+    'Partners A and B move an object together.',
+    'The robot observes the interaction so far.',
+    'It predicts what comes next from its partner.'
+  ],
+  system: [
+    'Sensors measure force and motion.',
+    'The robot estimates its state and keeps a history.',
+    'A controller or learned policy decides how to act.',
+    'The robot moves, and the contact feeds back to the sensors.'
+  ]
+}
 ---
 
 <figure class={`research-plate plate-${mode}`}>
-  <figcaption><span>{label ?? titles[mode]}</span><span>TECHNICAL VIEW</span></figcaption>
+  <figcaption><span>{label ?? titles[mode]}</span></figcaption>
   {
     mode === 'motion' && (
       <svg viewBox='0 0 640 300' role='img' aria-label={titles[mode]}>
@@ -31,17 +55,15 @@ const titles = {
         <path class='recovery' d='M292 122C326 95 351 75 402 73' />
         <circle class='event' cx='292' cy='122' r='8' />
         <path class='force-arrow' d='M292 54V104' />
-        <text x='307' y='56'>
-          EXTERNAL DISTURBANCE
+        <text x='307' y='60' text-anchor='start'>
+          A push disturbs the motion
         </text>
-        <text x='402' y='102'>
-          CLOSEST CANONICAL TRAJECTORY
+        <text x='462' y='106' text-anchor='start'>
+          Nearest smooth path
         </text>
-        <text x='498' y='226'>
-          x(t)
-        </text>
-        <text x='572' y='267'>
-          t
+
+        <text x='590' y='266' text-anchor='end'>
+          time
         </text>
       </svg>
     )
@@ -49,44 +71,44 @@ const titles = {
   {
     mode === 'control' && (
       <svg viewBox='0 0 640 300' role='img' aria-label={titles[mode]}>
-        <path class='flow' d='M62 150H146M254 150H344M452 150H567' />
+        <path class='flow' d='M62 150H146M254 150H344M452 150H520' />
         <g class='block force-block'>
           <>
             <rect x='42' y='111' width='105' height='78' rx='5' />
-            <text x='63' y='144'>
-              EXTERNAL
+            <text x='94' y='146' text-anchor='middle'>
+              External
             </text>
-            <text x='77' y='162'>
-              FORCE
+            <text x='94' y='164' text-anchor='middle'>
+              force
             </text>
           </>
         </g>
         <g class='block qp-block'>
           <>
             <rect x='147' y='91' width='108' height='118' rx='5' />
-            <text x='184' y='139'>
-              QP
+            <text x='201' y='136' text-anchor='middle'>
+              Optimizer
             </text>
-            <text x='164' y='160'>
-              Γₖ RESPONSE
+            <text x='201' y='156' text-anchor='middle'>
+              yield (Γₖ)
             </text>
-            <text x='167' y='180'>
-              + SAFETY
+            <text x='201' y='176' text-anchor='middle'>
+              + limits
             </text>
           </>
         </g>
         <g class='block dynamics-block'>
           <>
             <rect x='344' y='105' width='109' height='90' rx='5' />
-            <text x='361' y='144'>
-              INVERSE
+            <text x='398' y='146' text-anchor='middle'>
+              Inverse
             </text>
-            <text x='357' y='163'>
-              DYNAMICS
+            <text x='398' y='164' text-anchor='middle'>
+              dynamics
             </text>
           </>
         </g>
-        <g class='arm' transform='translate(566 151)'>
+        <g class='arm' transform='translate(535 151) scale(0.72)'>
           <>
             <path d='M-4 82V30L43 -2L76 24L111 -24' />
             <circle cx='-4' cy='30' r='9' />
@@ -96,14 +118,14 @@ const titles = {
           </>
         </g>
         <path class='constraint' d='M171 69H426' />
-        <text x='203' y='58'>
-          TORQUE · POSITION · VELOCITY · COLLISION
+        <text x='298' y='56' text-anchor='middle'>
+          Torque, position, velocity, and collision limits
         </text>
-        <text x='50' y='230'>
-          MEASURED / ESTIMATED
+        <text x='94' y='234' text-anchor='middle'>
+          measured or estimated
         </text>
-        <text x='344' y='230'>
-          COMMANDED ACCELERATION
+        <text x='398' y='234' text-anchor='middle'>
+          joint torques
         </text>
       </svg>
     )
@@ -118,16 +140,16 @@ const titles = {
         <g class='partner partner-a'>
           <>
             <circle cx='75' cy='141' r='30' />
-            <text x='50' y='193'>
-              PARTNER A
+            <text x='75' y='195' text-anchor='middle'>
+              Partner A
             </text>
           </>
         </g>
         <g class='partner partner-b'>
           <>
             <circle cx='565' cy='141' r='30' />
-            <text x='540' y='193'>
-              PARTNER B
+            <text x='565' y='195' text-anchor='middle'>
+              Partner B
             </text>
           </>
         </g>
@@ -142,11 +164,11 @@ const titles = {
         />
         <rect class='history-window' x='196' y='83' width='183' height='118' rx='5' />
         <path class='prediction' d='M379 85L491 61V221L379 199Z' />
-        <text x='218' y='72'>
-          INTERACTION HISTORY
+        <text x='287' y='72' text-anchor='middle'>
+          Interaction so far
         </text>
-        <text x='413' y='238'>
-          PREDICTED ROLE / INTENT
+        <text x='440' y='246' text-anchor='middle'>
+          What comes next
         </text>
       </svg>
     )
@@ -158,58 +180,62 @@ const titles = {
         <g class='block'>
           <>
             <rect x='38' y='111' width='100' height='78' rx='5' />
-            <text x='58' y='145'>
-              SENSING
+            <text x='88' y='146' text-anchor='middle'>
+              Sensing
             </text>
-            <text x='55' y='164'>
-              FORCE / STATE
+            <text x='88' y='164' text-anchor='middle'>
+              force, motion
             </text>
           </>
         </g>
         <g class='block'>
           <>
             <rect x='138' y='96' width='101' height='108' rx='5' />
-            <text x='154' y='144'>
-              ESTIMATION
+            <text x='188' y='146' text-anchor='middle'>
+              Estimation
             </text>
-            <text x='154' y='164'>
-              + HISTORY
+            <text x='188' y='164' text-anchor='middle'>
+              + history
             </text>
           </>
         </g>
         <g class='block'>
           <>
             <rect x='326' y='96' width='102' height='108' rx='5' />
-            <text x='350' y='144'>
-              CONTROL
+            <text x='377' y='146' text-anchor='middle'>
+              Control
             </text>
-            <text x='348' y='164'>
-              QP / POLICY
+            <text x='377' y='164' text-anchor='middle'>
+              or policy
             </text>
           </>
         </g>
         <g class='block'>
           <>
             <rect x='511' y='111' width='91' height='78' rx='5' />
-            <text x='530' y='145'>
-              ROBOT
+            <text x='556' y='146' text-anchor='middle'>
+              Robot
             </text>
-            <text x='523' y='164'>
-              INTERACTION
+            <text x='556' y='164' text-anchor='middle'>
+              in contact
             </text>
           </>
         </g>
         <path class='feedback' d='M557 190C557 257 88 257 88 190' />
-        <text x='246' y='273'>
-          PHYSICAL FEEDBACK
+        <text x='322' y='276' text-anchor='middle'>
+          Physical feedback
         </text>
       </svg>
     )
   }
+  <ol class='plate-steps'>
+    {steps[mode].map((step) => <li>{step}</li>)}
+  </ol>
 </figure>
 
 <style>
   .research-plate {
+    container-type: inline-size;
     margin: 0;
     overflow: hidden;
     border: 1px solid hsl(var(--border));
@@ -225,7 +251,7 @@ const titles = {
     padding: 0.7rem 0.85rem;
     border-bottom: 1px solid hsl(var(--border));
     color: hsl(var(--muted-foreground));
-    font: 0.58rem/1.4 monospace;
+    font: 0.75rem/1.4 monospace;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
@@ -236,8 +262,9 @@ const titles = {
   }
   svg text {
     fill: hsl(var(--muted-foreground));
-    font: 9px monospace;
-    letter-spacing: 0.05em;
+    font:
+      16px var(--font-satoshi),
+      sans-serif;
   }
   .grid,
   .axis,
@@ -350,9 +377,24 @@ const titles = {
     fill: hsl(var(--primary) / 0.12);
     stroke: none;
   }
-  @media (max-width: 560px) {
-    figcaption span:last-child {
+  .plate-steps {
+    display: none;
+    margin: 0;
+    padding: 1.25rem 1.25rem 1.25rem 2.5rem;
+    list-style: decimal;
+    color: hsl(var(--muted-foreground));
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+  .plate-steps li + li {
+    margin-top: 0.5rem;
+  }
+  @container (max-width: 440px) {
+    svg {
       display: none;
+    }
+    .plate-steps {
+      display: block;
     }
   }
 </style>

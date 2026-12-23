@@ -4,8 +4,6 @@
  * is independent from any single project or method.
  */
 export const labSnapshot = {
-  inquiry: 'Can a robot take over one person’s role in a two-person task?',
-  note: 'I am teaching a robot arm to replace one of two people who insert a part together, by learning from how they move and push.',
   heroTitle: 'Learning to work with a partner',
   heroNote: 'Teaching a robot arm to take over one person’s role in a two-person insertion task.'
 } as const
@@ -16,10 +14,10 @@ export const researchTracks = [
     index: '01',
     status: 'PHD WORK',
     tone: 'thesis',
-    title: 'Online motion generation',
-    question: 'Disturbance-aware minimum-jerk trajectories.',
+    title: 'Motion generation',
+    question: 'Smooth motion, even when someone pushes the robot.',
     detail:
-      'A normalized, jerk-bounded formulation replans from the robot’s current state toward a known target during sustained physical contact.'
+      'When a person disturbs the robot mid-movement, the controller finds a smooth way back toward the target from where the robot is now. The method is an online, jerk-bounded version of the minimum-jerk model.'
   },
   {
     id: 'control',
@@ -27,9 +25,9 @@ export const researchTracks = [
     status: 'PHD WORK',
     tone: 'thesis',
     title: 'Compliance and safety',
-    question: 'Selective compliance inside a torque-control QP.',
+    question: 'Letting a robot give way without losing its safety limits.',
     detail:
-      'External-force compensation, task- and direction-level Γₖ, and torque, position, velocity, and collision constraints are combined in one controller and evaluated on a Kinova Gen3.'
+      'The controller sets how much each task yields to a push, direction by direction, while torque, position, velocity, and collision limits stay active. It was evaluated on a Kinova Gen3 arm.'
   },
   {
     id: 'prediction',
@@ -37,8 +35,8 @@ export const researchTracks = [
     status: 'POSTDOC',
     tone: 'current',
     title: 'Learning collaborative roles',
-    question: 'Learning relative intent from causal interaction history.',
+    question: 'Teaching a robot to take over one person’s role in a two-person task.',
     detail:
-      'My current project: a robot arm learns by imitation to replace one of two people who insert a part together, while the other person keeps working with it.'
+      'In my current project, a robot arm learns by imitation to replace one of two people who insert a part together, while the other person keeps working with it.'
   }
 ] as const

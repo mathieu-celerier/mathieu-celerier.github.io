@@ -2,11 +2,11 @@
 import { explicitCompliance } from '@/data/research'
 
 import PageLayout from '@/layouts/BaseLayout.astro'
+import ComplianceLab from '@/components/ComplianceLab.astro'
 import ExperimentGallery from '@/components/ExperimentGallery.astro'
 import PageIntro from '@/components/PageIntro.astro'
 import ResearchNotebook from '@/components/ResearchNotebook.astro'
 import ResearchPlate from '@/components/ResearchPlate.astro'
-import ComplianceLab from '@/components/ComplianceLab.astro'
 import Tex from '@/components/Tex.astro'
 
 const gallery = [
@@ -32,16 +32,6 @@ const gallery = [
   },
   {
     index: '03',
-    status: 'Controller architecture',
-    title: 'One optimization problem',
-    caption:
-      'External-effort response, inverse dynamics, and hard feasibility constraints meet at acceleration level.',
-    notice:
-      'Compliance changes the selected response; torque, position, velocity, and collision limits remain constraints.',
-    plate: 'control' as const
-  },
-  {
-    index: '04',
     status: 'Physical demonstration · RSS 2025',
     title: 'Safety constraints under contact',
     caption:
@@ -75,33 +65,33 @@ const structuredData = {
 >
   <a class='back-link' href='/research'>← Research overview</a>
   <PageIntro
-    kicker='Flagship case study'
-    title='Compliance is a control decision, not the absence of control.'
+    kicker='Case study'
+    title='Choosing where a robot yields to a push, and where it holds.'
     copy={explicitCompliance.question}
   />
 
   <div class='case-status'>
     <div><span>Status</span><strong>{explicitCompliance.status}</strong></div>
     <div><span>Last reviewed</span><strong>{explicitCompliance.updated}</strong></div>
-    <div><span>Research object</span><strong>Torque-controlled physical interaction</strong></div>
+    <div><span>Topic</span><strong>Physical interaction with torque-controlled robots</strong></div>
   </div>
 
   <section class='problem' data-reveal>
     <div>
       <p class='section-label'>The control problem</p>
-      <h2>Contact creates two demands that cannot be solved independently.</h2>
+      <h2>A precise robot resists people. A soft one loses precision.</h2>
     </div>
     <div class='problem-copy'>
       <p>
-        Accurate force compensation helps a robot preserve a motion in spite of external effort. In
-        physical interaction, that same accuracy can make the system resist the person. Simply
-        reducing every gain sacrifices task precision and does not express which motion should be
-        allowed.
+        A robot that cancels every external force follows its motion accurately, but it also resists
+        the person touching it. Lowering all the gains makes it softer everywhere, which costs
+        precision and does not say which motion should be allowed.
       </p>
       <p>
-        <Tex text={String.raw`The approach separates those decisions: estimate the force-induced motion, then use a task-level matrix $\Gamma_k$ to select how much of it is deliberately retained in each direction.`}
+        <Tex
+          text={String.raw`The approach separates those decisions: estimate the force-induced motion, then use a task-level matrix $\Gamma_k$ to select how much of it is deliberately retained in each direction.`}
         />
-        Feasibility and safety remain explicit constraints in the quadratic program.
+        The safety limits stay in place as constraints in the same optimization, a quadratic program (QP).
       </p>
     </div>
   </section>
@@ -110,11 +100,11 @@ const structuredData = {
     <ResearchNotebook />
     <div>
       <p class='section-label'>The parameter</p>
-      <h2>One matrix expresses where the robot should yield.</h2>
+      <h2>One matrix says where the robot should yield.</h2>
       <p>
-        <Tex text={String.raw`$\Gamma_k$`} /> belongs to a task rather than to the robot as a whole. A translation can comply while an
-        orientation stays fixed; a main task can remain precise while redundancy yields; and the
-        same formulation can render a chosen virtual dynamic response.
+        <Tex text={String.raw`$\Gamma_k$`} /> belongs to a task rather than to the robot as a whole. A
+        translation can comply while an orientation stays fixed; a main task can remain precise while
+        redundancy yields; and the same formulation can render a chosen virtual dynamic response.
       </p>
       <p class='terminology'>
         <strong>Terminology matters.</strong> Compliance relates force to displacement, while apparent
@@ -130,7 +120,9 @@ const structuredData = {
         <article data-reveal>
           <>
             <span>0{index + 1}</span>
-            <div class='case-math'><Tex expr={item.value} /></div>
+            <div class='case-math'>
+              <Tex expr={item.value} />
+            </div>
             <h3>{item.title}</h3>
             <p>{item.note}</p>
           </>
@@ -142,27 +134,41 @@ const structuredData = {
   <section class='virtual-dynamics' id='virtual-dynamics'>
     <header>
       <p class='section-label'>From compliance to virtual dynamics</p>
-      <h2><Tex text={String.raw`$\Gamma_k$ shapes inertia — and, generalised, renders an object.`} /></h2>
+      <h2>
+        <Tex text={String.raw`$\Gamma_k$ shapes inertia. Generalized, it can imitate an object.`} />
+      </h2>
       <div class='vd-copy'>
         <p>
-          With the external wrench compensated, a push reaches the task only through the deviation
-          injected into its reference acceleration,
+          A push normally moves the arm according to its own inertia, and the controller can change
+          that. Once the external force is compensated, the push reaches the task only through the
+          deviation injected into its reference acceleration,
         </p>
-        <Tex display expr={String.raw`\ddot{\mathbf{e}}^f_k = \Gamma_k\,\mathbf{\Lambda}_k^{-1}\,\hat{\mathbf{F}}_e,`} />
+        <Tex
+          display
+          expr={String.raw`\ddot{\mathbf{e}}^f_k = \Gamma_k\,\mathbf{\Lambda}_k^{-1}\,\hat{\mathbf{F}}_e,`}
+        />
         <p>
-          <Tex text={String.raw`so the task responds with effective inertia $\mathbf{\Lambda}_k\Gamma_k^{-1}$: $\Gamma_k = \alpha I$ scales it by $1/\alpha$, and its eigen-directions make the response anisotropic.`}
+          <Tex
+            text={String.raw`so the task responds with effective inertia $\mathbf{\Lambda}_k\Gamma_k^{-1}$: $\Gamma_k = \alpha I$ scales it by $1/\alpha$, and its eigen-directions make the response anisotropic.`}
           />
         </p>
         <p>
-          <Tex text={String.raw`$\Gamma_k$ cannot synthesise a wrench or cancel the arm’s configuration-dependent inertia. Replacing the deviation with`}
+          <Tex
+            text={String.raw`$\Gamma_k$ cannot create a force of its own or cancel the arm’s configuration-dependent inertia. Replacing the deviation with`}
           />
         </p>
-        <Tex display expr={String.raw`\ddot{\mathbf{e}}^f_k = \mathbf{\Lambda}_v^{-1}\big(\hat{\mathbf{F}}_e + \mathbf{F}_v(\mathbf{x}, \dot{\mathbf{x}})\big)`} />
+        <Tex
+          display
+          expr={String.raw`\ddot{\mathbf{e}}^f_k = \mathbf{\Lambda}_v^{-1}\big(\hat{\mathbf{F}}_e + \mathbf{F}_v(\mathbf{x}, \dot{\mathbf{x}})\big)`}
+        />
         <p>
           does both, with the same QP, constraints and error analysis. The virtual door below uses a
           scalar inertia along its arc, rigid directions elsewhere, and the virtual wrench
         </p>
-        <Tex display expr={String.raw`F_{v,\theta} = -m_v\, g\, r_c \cos\theta - b_v\,\dot{\theta} - c_v\,\operatorname{sign}(\dot{\theta}).`} />
+        <Tex
+          display
+          expr={String.raw`F_{v,\theta} = -m_v\, g\, r_c \cos\theta - b_v\,\dot{\theta} - c_v\,\operatorname{sign}(\dot{\theta}).`}
+        />
       </div>
     </header>
     <ComplianceLab />
@@ -171,7 +177,7 @@ const structuredData = {
   <section class='architecture' data-reveal>
     <header>
       <p class='section-label'>Controller architecture</p>
-      <h2>The response and the limits live in the same optimization.</h2>
+      <h2>The response and the limits are solved together.</h2>
     </header>
     <ResearchPlate mode='control' />
     <ol>
@@ -185,7 +191,9 @@ const structuredData = {
       <li>
         <span>02</span><div>
           <strong>Select</strong><p>
-            <Tex text={String.raw`Apply $\Gamma_k$ per task and direction to define the desired response.`} />
+            <Tex
+              text={String.raw`Apply $\Gamma_k$ per task and direction to define the desired response.`}
+            />
           </p>
         </div>
       </li>
@@ -210,9 +218,7 @@ const structuredData = {
     <header class='section-heading' data-reveal>
       <p class='section-label'>Experimental record</p>
       <div>
-        <h2>See what the formulation changes.</h2><p>
-          Every item states what is happening and what to inspect.
-        </p>
+        <h2>See it on the robot.</h2><p>Each video says what is happening and what to look for.</p>
       </div>
     </header>
     <ExperimentGallery items={gallery} heading='Explicit compliance experiments' />
@@ -220,8 +226,8 @@ const structuredData = {
 
   <section class='limits' data-reveal>
     <header>
-      <p class='section-label'>Scope and open work</p>
-      <h2>What this case study does not claim.</h2>
+      <p class='section-label'>Scope</p>
+      <h2>Limits of this work.</h2>
     </header>
     <ol>
       {
@@ -238,7 +244,7 @@ const structuredData = {
   <section class='case-links' data-reveal>
     <div><p class='section-label'>Continue</p><h2>Paper, implementation, and context.</h2></div>
     <nav aria-label='Case study resources'>
-      <a href='/publications/celerier2025explicit'><span>Research dossier</span><i>→</i></a>
+      <a href='/publications/celerier2025explicit'><span>Paper details</span><i>→</i></a>
       <a
         href='https://github.com/mathieu-celerier/explicit_compliance_controller'
         target='_blank'
@@ -260,7 +266,7 @@ const structuredData = {
   .case-status span {
     margin: 0;
     color: hsl(var(--primary));
-    font: 0.67rem/1.5 monospace;
+    font: 0.75rem/1.5 monospace;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
@@ -372,7 +378,7 @@ const structuredData = {
   }
   .parameter-cases span {
     color: hsl(var(--primary));
-    font: 0.65rem monospace;
+    font: 0.75rem monospace;
   }
   .parameter-cases .case-math {
     margin: 2.5rem 0 1rem;
@@ -384,11 +390,13 @@ const structuredData = {
     font-size: 1.45rem;
     font-weight: 500;
   }
+  .problem-copy p + p {
+    margin-top: 1rem;
+  }
   .architecture {
     display: grid;
-    grid-template-columns: 0.8fr 1.2fr;
-    gap: 3rem;
-    align-items: end;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
   }
   .architecture header {
     grid-column: 1 / -1;
@@ -414,7 +422,7 @@ const structuredData = {
   }
   .architecture li > span {
     color: hsl(var(--primary));
-    font: 0.65rem monospace;
+    font: 0.75rem monospace;
   }
   .architecture strong {
     font-weight: 500;
@@ -466,7 +474,7 @@ const structuredData = {
   }
   .limits li span {
     color: hsl(var(--signal));
-    font: 0.65rem monospace;
+    font: 0.75rem monospace;
   }
   .case-links {
     display: grid;

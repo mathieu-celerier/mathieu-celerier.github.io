@@ -39,7 +39,7 @@
     padding: 0.7rem 1rem;
     border-bottom: 1px solid hsl(var(--border));
     color: hsl(var(--muted-foreground));
-    font: 0.62rem/1.4 monospace;
+    font: 0.75rem/1.4 monospace;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
@@ -87,6 +87,15 @@
   }
   .arrow {
     marker-end: none;
+  }
+  @media (max-width: 960px) {
+    .note,
+    .aside {
+      font-size: 25px;
+    }
+    .formula.small {
+      font-size: 26px;
+    }
   }
   @media (prefers-reduced-motion: no-preference) {
     .notebook:hover {

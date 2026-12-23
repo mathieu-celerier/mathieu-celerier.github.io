@@ -41,8 +41,8 @@ const copy: Record<Mode, { tab: string; title: string; lead: string }> = {
   },
   door: {
     tab: 'Virtual door',
-    title: compact ? 'Push a door that isn’t there.' : String.raw`$\Gamma$ generalised: render an object.`,
-    lead: String.raw`Replace $\Gamma\Lambda^{-1}$ with a chosen inertia and add a virtual wrench, $\ddot{e} = \Lambda_v^{-1}(\hat{F}_e + F_v)$. The arm stays rigid off the arc of a virtual hinge; along it the handle has inertia $I_v$, weight and friction — so it moves like a door.`
+    title: compact ? 'Push a door that isn’t there.' : String.raw`$\Gamma$ generalized: imitate an object.`,
+    lead: compact ? 'Drag the end of the arm. It moves along an arc with the inertia, weight, and friction you choose, as if it were holding a door handle.' : String.raw`Replace $\Gamma\Lambda^{-1}$ with a chosen inertia and add a virtual wrench, $\ddot{e} = \Lambda_v^{-1}(\hat{F}_e + F_v)$. The arm stays rigid off the arc of a virtual hinge; along it the handle has inertia $I_v$, weight and friction — so it moves like a door.`
   }
 }
 ---
@@ -53,15 +53,15 @@ const copy: Record<Mode, { tab: string; title: string; lead: string }> = {
   data-mode={initial}
 >
   <div class='lab-heading'>
-    <span><i></i> EXPERIMENT 01 / Γ AS DYNAMICS</span>
-    <span>CONCEPTUAL PLANAR SIMULATION · ILLUSTRATIVE PARAMETERS</span>
+    <span><i></i> Interactive simulation</span>
+    <span>Simplified model, illustrative values</span>
   </div>
 
   <div class='lab-body'>
     <div class='lab-panel'>
       {
         modes.length > 1 && (
-          <div class='lab-tabs' role='tablist' aria-label='Behaviour to explore' hidden>
+          <div class='lab-tabs' role='tablist' aria-label='Behavior to explore' hidden>
             {modes.map((m) => (
               <button
                 type='button'
@@ -123,7 +123,7 @@ const copy: Record<Mode, { tab: string; title: string; lead: string }> = {
                 <label>
                   <span>Torque estimation error <Tex expr={String.raw`\varepsilon_\tau`} /></span>
                   <output data-out='errorMagnitude'>0.6 N·m</output>
-                  <input type='range' data-param='errorMagnitude' min='0' max='1.5' step='0.05' value='0.6' aria-label='Magnitude of the external torque estimation error in newton metres' />
+                  <input type='range' data-param='errorMagnitude' min='0' max='1.5' step='0.05' value='0.6' aria-label='Magnitude of the external torque estimation error in newton meters' />
                 </label>
               )}
               {m === 'door' && (
@@ -131,7 +131,7 @@ const copy: Record<Mode, { tab: string; title: string; lead: string }> = {
                   <label>
                     <span>Virtual inertia <Tex expr='I_v' /></span>
                     <output data-out='inertia'>0.40 kg·m²</output>
-                    <input type='range' data-param='inertia' min='0.05' max='1.5' step='0.01' value='0.4' aria-label='Virtual door inertia in kilogram square metres' />
+                    <input type='range' data-param='inertia' min='0.05' max='1.5' step='0.01' value='0.4' aria-label='Virtual door inertia in kilogram square meters' />
                   </label>
                   <label>
                     <span>Weight <Tex expr='m_v' /></span>
@@ -147,7 +147,7 @@ const copy: Record<Mode, { tab: string; title: string; lead: string }> = {
                   <label>
                     <span>Coulomb friction <Tex expr='c_v' /></span>
                     <output data-out='coulomb'>0.20 N·m</output>
-                    <input type='range' data-param='coulomb' min='0' max='1.5' step='0.01' value='0.2' aria-label='Virtual Coulomb friction in newton metres' />
+                    <input type='range' data-param='coulomb' min='0' max='1.5' step='0.01' value='0.2' aria-label='Virtual Coulomb friction in newton meters' />
                   </label>
                 </>
               )}
@@ -177,7 +177,7 @@ const copy: Record<Mode, { tab: string; title: string; lead: string }> = {
         {
           compact && (
             <a href='/research/explicit-compliance#virtual-dynamics'>
-              Explore inertia, direction and estimation error →
+              See how it works →
             </a>
           )
         }
@@ -775,7 +775,7 @@ const copy: Record<Mode, { tab: string; title: string; lead: string }> = {
     gap: 1rem;
     padding: 1.1rem 1.6rem;
     border-bottom: 1px solid hsl(var(--border));
-    font: 0.66rem/1.4 monospace;
+    font: 0.75rem/1.4 monospace;
     letter-spacing: 0.05em;
     color: hsl(var(--muted-foreground));
   }
@@ -850,7 +850,7 @@ const copy: Record<Mode, { tab: string; title: string; lead: string }> = {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 0.35rem;
-    font: 0.7rem/1.3 monospace;
+    font: 0.75rem/1.3 monospace;
   }
   output {
     color: hsl(var(--primary));
@@ -867,11 +867,11 @@ const copy: Record<Mode, { tab: string; title: string; lead: string }> = {
     grid-column: 1 / -1;
     display: flex;
     justify-content: space-between;
-    font-size: 0.58rem;
+    font-size: 0.75rem;
     color: hsl(var(--muted-foreground));
   }
   .lab-push {
-    font: 0.7rem/1.3 monospace;
+    font: 0.75rem/1.3 monospace;
     border-top: 1px solid hsl(var(--border));
     padding-top: 0.6rem;
   }
@@ -946,7 +946,7 @@ const copy: Record<Mode, { tab: string; title: string; lead: string }> = {
     stroke-linecap: round;
   }
   .shape text {
-    font: 13px monospace;
+    font: 16px monospace;
     paint-order: stroke;
     stroke: hsl(var(--card));
     stroke-width: 4px;
@@ -988,7 +988,7 @@ const copy: Record<Mode, { tab: string; title: string; lead: string }> = {
   .door-label,
   .telemetry {
     fill: hsl(var(--muted-foreground));
-    font: 12px monospace;
+    font: 16px monospace;
     letter-spacing: 0.04em;
   }
   .door-range {
@@ -1092,7 +1092,7 @@ const copy: Record<Mode, { tab: string; title: string; lead: string }> = {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem 1.2rem;
-    font: 0.68rem/1.3 monospace;
+    font: 0.75rem/1.3 monospace;
     color: hsl(var(--muted-foreground));
   }
   .chart-legend span::before {
@@ -1135,6 +1135,24 @@ const copy: Record<Mode, { tab: string; title: string; lead: string }> = {
     }
     .lab-heading span:last-child {
       display: none;
+    }
+  }
+  @media (min-width: 861px) and (max-width: 1100px) {
+    .scene text {
+      font-size: 20px;
+    }
+  }
+  @media (max-width: 560px) {
+    .scene text {
+      font-size: 28px;
+    }
+    /* The long label runs off the edge here; the controls already explain it. */
+    .lab[data-mode='inertia'] .shape text {
+      display: none;
+    }
+    .scene .telemetry {
+      font-size: 26px;
+      transform: translateY(10px);
     }
   }
 </style>

@@ -1,5 +1,4 @@
 ---
-import { labSnapshot } from '@/data/lab-home'
 import projects from '@/data/projects.generated.json'
 
 import PageLayout from '@/layouts/BaseLayout.astro'
@@ -20,8 +19,8 @@ const software = projects[0]?.links ?? []
 >
   <PageIntro
     kicker='Research program'
-    title='Physical collaboration, from contact to learned action.'
-    copy='I work across motion generation, torque control, and robot learning to study sustained physical interaction between people and robots.'
+    title='Robots that move, respond, and learn alongside people.'
+    copy='I work on motion generation, torque control, and robot learning for tasks where people and robots stay in physical contact.'
   />
 
   <nav class='research-index' aria-label='On this page'>
@@ -32,13 +31,12 @@ const software = projects[0]?.links ?? []
   </nav>
 
   <section class='research-intro' data-reveal>
-    <p class='section-label'>One interaction, several control levels</p>
-    <h2>A robot in contact cannot separate how it moves from how it responds.</h2>
+    <p class='section-label'>The common problem</p>
+    <h2>When a person pushes a robot, moving and responding become one problem.</h2>
     <p>
-      Planned motion is disturbed by a person. The controller must decide where to preserve the
-      task, where to yield, and which limits remain inviolable. A collaborative policy must then
-      reason from that same history of motion and force. My research approaches these as connected
-      parts of one physical system.
+      A push disturbs the planned motion. The robot has to decide where to hold its course, where to
+      give way, and which limits it must never cross. To collaborate, it must also learn from how
+      the interaction has gone so far. I treat these as connected parts of one system.
     </p>
     <ResearchPlate mode='system' label='Research architecture' />
   </section>
@@ -46,16 +44,16 @@ const software = projects[0]?.links ?? []
   <section class='research-chapter' id='motion' data-reveal>
     <div class='chapter-copy'>
       <p class='section-label'>01 / Motion generation · Doctoral work</p>
-      <h2>Recovering smooth motion after contact changes the state.</h2>
+      <h2>Getting back to a smooth motion after a push.</h2>
       <p>
-        Canonical minimum-jerk trajectories are smooth and predictable, but their usual formulation
-        assumes fixed boundary conditions. Sustained physical interaction breaks that assumption:
-        the robot can be displaced while it moves.
+        Minimum-jerk trajectories are smooth and predictable, but the usual formulation assumes
+        fixed start and end conditions. In sustained contact, a person can displace the robot while
+        it is moving.
       </p>
       <p>
-        My doctoral work reframes the model as a family of canonical trajectories. The controller
-        continuously identifies a nearby reference and returns toward it while bounding jerk,
-        instead of regenerating an unconstrained trajectory from every disturbed state.
+        My doctoral work treats the model as a family of trajectories. The controller continuously
+        finds a nearby one and returns to it with bounded jerk, instead of generating a new
+        unconstrained trajectory from every disturbed state.
       </p>
       <a
         class='text-action'
@@ -70,20 +68,20 @@ const software = projects[0]?.links ?? []
   <section class='research-chapter chapter-reverse' id='control' data-reveal>
     <div class='chapter-copy'>
       <p class='section-label'>02 / Compliance and safety · Doctoral work</p>
-      <h2>Making compliance explicit inside constrained torque control.</h2>
+      <h2>Choosing where a robot gives way, and where it holds.</h2>
       <p>
         <Tex
-          text={String.raw`Compensating an estimated external force makes acceleration tracking precise under contact, but it also makes the robot stiff by default. The compliance matrix $\Gamma_k$ deliberately restores the selected part of the force-induced motion, per task and per direction.`}
+          text={String.raw`A robot that cancels the external forces it estimates follows its motion precisely, but it feels stiff to the person touching it. The compliance matrix $\Gamma_k$ brings back a chosen part of that motion, for each task and each direction.`}
         />
       </p>
       <p>
-        The same quadratic program combines that response with torque, position, velocity, and
-        collision constraints. This connects compliant behavior and force-aware safety instead of
-        treating them as separate controllers.
+        The same optimization, a quadratic program, also enforces torque, position, velocity, and
+        collision limits. Yielding and safety are handled together rather than by separate
+        controllers.
       </p>
       <div class='chapter-links'>
         <a class='text-action' href='/research/explicit-compliance'>Explore the case study →</a>
-        <a class='text-action' href='/publications/celerier2025explicit'>Paper dossier →</a>
+        <a class='text-action' href='/publications/celerier2025explicit'>Paper details →</a>
         <a class='text-action' href='/publications/muraccioliDemonstratingControlFramework2025'
           >See the RSS demonstration →</a
         >
@@ -95,7 +93,7 @@ const software = projects[0]?.links ?? []
   <section class='research-chapter' id='learning' data-reveal>
     <div class='chapter-copy'>
       <p class='section-label'>03 / Collaborative learning · Current postdoctoral work</p>
-      <h2>Learning what one partner contributes to a shared manipulation task.</h2>
+      <h2>Teaching a robot to take over one person’s role.</h2>
       <p>
         In my current project, two people insert a part together through one robot arm. Each
         person’s contribution is measured by a different sensor. The robot learns by imitation to
@@ -116,19 +114,6 @@ const software = projects[0]?.links ?? []
       </div>
     </div>
     <ResearchPlate mode='learning' />
-  </section>
-
-  <section class='current-question' data-reveal>
-    <div>
-      <p class='section-label'>Current question</p>
-      <h2>{labSnapshot.inquiry}</h2>
-    </div>
-    <div>
-      <p>{labSnapshot.note}</p>
-      <a class='text-action' href='/research/collaborative-insertion'
-        >Follow the current project →</a
-      >
-    </div>
   </section>
 
   <section class='thesis' id='thesis' data-reveal>
@@ -153,7 +138,7 @@ const software = projects[0]?.links ?? []
         <li><span>03</span> Real-time validation under sustained physical contact.</li>
       </ol>
       <div class='chapter-links'>
-        <a class='text-action' href='/research/thesis'>Open thesis dossier →</a>
+        <a class='text-action' href='/research/thesis'>About the thesis →</a>
         <a class='text-action' href='/news/2025-12-16-phd-defense'>Defense note →</a>
         <a class='text-action' href='/publications'>Related publications →</a>
         <a class='text-action' href='/cv.pdf'>CV PDF ↗</a>
@@ -164,7 +149,7 @@ const software = projects[0]?.links ?? []
   <section class='software' data-reveal>
     <header>
       <p class='section-label'>Open research software</p>
-      <h2>Implementations used to test the ideas.</h2>
+      <h2>Code used in the experiments.</h2>
     </header>
     <div class='software-grid'>
       {
@@ -184,7 +169,7 @@ const software = projects[0]?.links ?? []
   .section-label {
     margin: 0;
     color: hsl(var(--primary));
-    font: 0.68rem/1.5 monospace;
+    font: 0.75rem/1.5 monospace;
     letter-spacing: 0.09em;
     text-transform: uppercase;
   }
@@ -205,7 +190,7 @@ const software = projects[0]?.links ?? []
   }
   .research-index span {
     color: hsl(var(--primary));
-    font: 0.62rem monospace;
+    font: 0.75rem monospace;
   }
   .research-index a:hover {
     background: hsl(var(--primary) / 0.07);
@@ -219,7 +204,6 @@ const software = projects[0]?.links ?? []
   }
   .research-intro h2,
   .chapter-copy h2,
-  .current-question h2,
   .thesis h2,
   .software h2 {
     margin: 0.65rem 0 1.2rem;
@@ -230,8 +214,6 @@ const software = projects[0]?.links ?? []
   }
   .research-intro > p:not(.section-label),
   .chapter-copy > p:not(.section-label),
-  .current-question > p,
-  .current-question > div:last-child > p,
   .thesis-main > p:not(.section-label),
   .thesis-subtitle {
     color: hsl(var(--muted-foreground));
@@ -241,6 +223,9 @@ const software = projects[0]?.links ?? []
   .research-intro :global(.research-plate) {
     grid-column: 2;
     grid-row: 1 / 4;
+  }
+  .chapter-copy > p:not(.section-label) + p {
+    margin-top: 1rem;
   }
   .research-chapter {
     display: grid;
@@ -272,19 +257,6 @@ const software = projects[0]?.links ?? []
     color: hsl(var(--primary));
     font-size: 0.86rem;
   }
-  .current-question {
-    display: grid;
-    grid-template-columns: 1.4fr 0.6fr;
-    gap: 4rem;
-    align-items: end;
-    margin: 6rem 0;
-    padding: 2.5rem;
-    border: 1px solid hsl(var(--border));
-    background: hsl(var(--primary) / 0.055);
-  }
-  .current-question h2 {
-    font-size: clamp(2rem, 4vw, 3.8rem);
-  }
   .thesis {
     display: grid;
     grid-template-columns: 12rem minmax(0, 1fr);
@@ -306,7 +278,7 @@ const software = projects[0]?.links ?? []
   }
   .thesis-index time {
     color: hsl(var(--muted-foreground));
-    font: 0.68rem/1.5 monospace;
+    font: 0.75rem/1.5 monospace;
     text-transform: uppercase;
   }
   .thesis h2 {
@@ -335,7 +307,7 @@ const software = projects[0]?.links ?? []
   }
   .thesis li span {
     color: hsl(var(--primary));
-    font: 0.68rem monospace;
+    font: 0.75rem monospace;
   }
   .software {
     padding: 7rem 0 2rem;
@@ -367,7 +339,7 @@ const software = projects[0]?.links ?? []
   }
   .software-grid span {
     color: hsl(var(--primary));
-    font: 0.65rem monospace;
+    font: 0.75rem monospace;
   }
   .software-grid strong {
     font-size: 0.9rem;
@@ -390,7 +362,6 @@ const software = projects[0]?.links ?? []
     }
     .research-intro,
     .research-chapter,
-    .current-question,
     .thesis {
       grid-template-columns: 1fr;
       gap: 2rem;
@@ -412,10 +383,6 @@ const software = projects[0]?.links ?? []
     }
     .chapter-reverse :global(.research-plate) {
       order: 2;
-    }
-    .current-question {
-      margin: 4rem 0;
-      padding: 1.5rem;
     }
     .thesis-index {
       grid-template-columns: auto 1fr;

@@ -33,7 +33,7 @@ const grouped = years.map((year) => ({
 >
   <PageIntro
     kicker='Research output'
-    title='Publications and technical contributions.'
+    title='Publications.'
     copy='Selected work in physical human–robot interaction, constrained control, robot learning, and manipulation.'
   />
 
@@ -58,7 +58,7 @@ const grouped = years.map((year) => ({
       <section class='selected'>
         <header class='section-heading'>
           <p>Selected contributions</p>
-          <h2>Research in context.</h2>
+          <h2>Featured papers.</h2>
         </header>
         <div class='selected-grid'>
           {featured.map((entry, index) => (
@@ -74,7 +74,7 @@ const grouped = years.map((year) => ({
                 {entry.data.highlights?.[0] ?? entry.data.abstract}
               </p>
               <div class='selected-links'>
-                <a href={`/publications/${entry.data.bibkey}`}>Open dossier →</a>
+                <a href={`/publications/${entry.data.bibkey}`}>Details →</a>
                 {entry.data.video ? (
                   <a href={entry.data.video} target='_blank' rel='noreferrer'>
                     Video ↗
@@ -96,7 +96,7 @@ const grouped = years.map((year) => ({
   <section class='record'>
     <header class='section-heading'>
       <p>Complete record</p>
-      <h2>Chronological list.</h2>
+      <h2>All papers by year.</h2>
     </header>
     {
       grouped.map((group) => (
@@ -132,7 +132,7 @@ const grouped = years.map((year) => ({
   .section-heading p,
   .selected-index {
     color: hsl(var(--primary));
-    font: 0.65rem/1.4 monospace;
+    font: 0.75rem/1.4 monospace;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }

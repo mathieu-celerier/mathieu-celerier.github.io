@@ -2,7 +2,7 @@ export const explicitCompliance = {
   updated: 'December 2026',
   status: 'Manuscript in revision',
   question:
-    'How can a torque-controlled robot remain precise where a task demands it, yield where contact demands it, and keep hard limits active in both cases?',
+    'How can a robot stay precise where a task needs it, give way where a person pushes it, and keep its safety limits in both cases?',
   complianceCases: [
     {
       value: String.raw`\Gamma_k = 0`,

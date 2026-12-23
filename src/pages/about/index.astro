@@ -1,7 +1,6 @@
 ---
-import { loadCV } from '@/lib/cv-data-loader'
-
 import { Image } from 'astro:assets'
+import { loadCV } from '@/lib/cv-data-loader'
 
 import PageLayout from '@/layouts/BaseLayout.astro'
 import PageIntro from '@/components/PageIntro.astro'
@@ -207,7 +206,7 @@ const cv = loadCV()
   .section-label {
     margin: 0;
     color: hsl(var(--primary));
-    font: 0.68rem/1.5 monospace;
+    font: 0.75rem/1.5 monospace;
     letter-spacing: 0.09em;
     text-transform: uppercase;
   }
@@ -289,7 +288,7 @@ const cv = loadCV()
   }
   .profile-facts span {
     color: hsl(var(--muted-foreground));
-    font: 0.62rem monospace;
+    font: 0.75rem monospace;
     text-transform: uppercase;
     letter-spacing: 0.08em;
   }
@@ -382,7 +381,7 @@ const cv = loadCV()
   }
   .practice-grid span {
     color: hsl(var(--primary));
-    font: 0.65rem monospace;
+    font: 0.75rem monospace;
   }
   .practice-grid h3 {
     margin: 1.5rem 0 0.5rem;
@@ -415,7 +414,7 @@ const cv = loadCV()
   }
   .connect-links span {
     color: hsl(var(--muted-foreground));
-    font: 0.63rem monospace;
+    font: 0.75rem monospace;
     text-transform: uppercase;
   }
   .connect-links strong {

@@ -8,7 +8,7 @@ import { venueWithYear } from '@/lib/publication-labels'
 import PageLayout from '@/layouts/BaseLayout.astro'
 import ComplianceLab from '@/components/ComplianceLab.astro'
 import ResearchHero from '@/components/ResearchHero.astro'
-import Tex from '@/components/Tex.astro'
+import YouTube from '@/components/YouTube.astro'
 
 const cv = loadCV()
 const allPublications = await getCollection('publications')
@@ -30,12 +30,11 @@ const news = (await getCollection('news'))
       <header class='atlas-header'>
         <div>
           <p class='eyebrow'>PhD work and current project</p>
-          <h2 id='atlas-title'>Motion generation,<br /><em>control, prediction.</em></h2>
+          <h2 id='atlas-title'>Three parts of<br /><em>working together.</em></h2>
         </div>
         <p>
-          My PhD addressed online motion generation and safe, adaptable torque control for sustained
-          physical interaction. My postdoctoral project asks how a learned policy can take over one
-          partner’s role in a collaborative manipulation task.
+          My PhD covered the first two: how a robot moves, and how it responds when someone pushes
+          it. My current project adds the third: learning a partner’s role.
         </p>
       </header>
       <div class='track-list'>
@@ -52,9 +51,9 @@ const news = (await getCollection('news'))
                 <h3>{track.question}</h3>
                 <p>{track.detail}</p>
               </div>
-              <div class='track-visual' aria-hidden='true'>
+              <div class='track-visual'>
                 {track.id === 'trajectory' && (
-                  <svg viewBox='0 0 440 210'>
+                  <svg viewBox='0 0 440 210' aria-hidden='true'>
                     <path class='ghost' d='M28 170C145 170 295 40 412 40' />
                     <path class='primary-path' d='M28 170C145 170 295 40 412 40' />
                     <circle class='marker' cx='220' cy='105' r='11' />
@@ -69,26 +68,20 @@ const news = (await getCollection('news'))
                       tₙ
                     </text>
                     <text x='273' y='175'>
-                      x(t) · MINIMUM JERK
+                      smooth path
                     </text>
                   </svg>
                 )}
                 {track.id === 'control' && (
-                  <svg viewBox='0 0 440 210'>
-                    <path
-                      class='safe-zone'
-                      d='M50 161L87 48L221 25L383 71L406 161L294 190L137 187Z'
-                    />
-                    <path class='primary-path' d='M59 147C124 126 155 162 221 111S315 57 379 82' />
-                    <path class='danger' d='M87 48L50 161M383 71L406 161' />
-                    <circle class='marker' cx='221' cy='111' r='11' />
-                    <text x='177' y='103'>
-                      FEASIBLE
-                    </text>
-                  </svg>
+                  <figure class='track-video'>
+                    <YouTube id='T1H7nLsjT4Y' title='Directional compliance on a robot arm' />
+                    <figcaption>
+                      Real robot: setting how much the arm yields in a chosen direction.
+                    </figcaption>
+                  </figure>
                 )}
                 {track.id === 'prediction' && (
-                  <svg viewBox='0 0 440 210'>
+                  <svg viewBox='0 0 440 210' aria-hidden='true'>
                     <circle class='agent human' cx='96' cy='104' r='34' />
                     <circle class='agent robot' cx='344' cy='104' r='34' />
                     <path
@@ -100,13 +93,13 @@ const news = (await getCollection('news'))
                       d='M133 116C176 59 206 191 246 116S291 169 307 129'
                     />
                     <text x='73' y='164'>
-                      HUMAN
+                      person
                     </text>
                     <text x='323' y='164'>
-                      ROBOT
+                      robot
                     </text>
                     <text x='184' y='28'>
-                      SHORT-HORIZON MODEL
+                      shared task
                     </text>
                   </svg>
                 )}
@@ -120,13 +113,12 @@ const news = (await getCollection('news'))
     <section class='experiment' aria-labelledby='experiment-title'>
       <header class='experiment-header'>
         <div>
-          <p class='eyebrow'>Interactive research model</p>
-          <h2 id='experiment-title'>From compliance to virtual dynamics.</h2>
+          <p class='eyebrow'>Try it yourself</p>
+          <h2 id='experiment-title'>Make a robot feel like something else.</h2>
         </div>
         <p>
-          <Tex
-            text={String.raw`In my compliance framework $\Gamma_k$ is not a stiffness knob: it sets the inertia a task shows to a push. Generalised, the same mechanism lets the arm render an object that is not there.`}
-          />
+          My controller can make a robot arm feel heavier, lighter, or like a different object. In
+          this simulation, it behaves like a door.
         </p>
       </header>
       <ComplianceLab modes={['door']} compact />
@@ -135,10 +127,10 @@ const news = (await getCollection('news'))
     <section class='evidence' aria-labelledby='evidence-title'>
       <header class='section-heading'>
         <div>
-          <p class='eyebrow'>Selected publications</p>
-          <h2 id='evidence-title'>Research in detail.</h2>
+          <p class='eyebrow'>Publications</p>
+          <h2 id='evidence-title'>Selected papers.</h2>
         </div>
-        <a class='text-action' href='/publications'>Complete publication record ↗</a>
+        <a class='text-action' href='/publications'>All publications →</a>
       </header>
       <div class='publication-stack'>
         {
@@ -157,7 +149,7 @@ const news = (await getCollection('news'))
                 href={`/publications/${entry.data.bibkey}`}
                 aria-label={`Read ${entry.data.title}`}
               >
-                ↗
+                →
               </a>
             </article>
           ))
@@ -169,7 +161,7 @@ const news = (await getCollection('news'))
       <div class='log-heading'>
         <p class='eyebrow'>Recent activity</p>
         <h2 id='log-title'>Updates.</h2>
-        <a class='text-action' href='/activity#updates'>All activity ↗</a>
+        <a class='text-action' href='/activity#updates'>All activity →</a>
       </div>
       <ol>
         {
@@ -190,7 +182,7 @@ const news = (await getCollection('news'))
                     : '/news')
                 }
               >
-                {entry.data.title} ↗
+                {entry.data.title} →
               </a>
             </li>
           ))
@@ -228,7 +220,7 @@ const news = (await getCollection('news'))
   .publication-index,
   .publication-meta {
     margin: 0;
-    font: 0.7rem/1.5 monospace;
+    font: 0.75rem/1.5 monospace;
     letter-spacing: 0.1em;
     text-transform: uppercase;
   }
@@ -334,14 +326,21 @@ const news = (await getCollection('news'))
   }
   .track-visual text {
     fill: currentColor;
-    font: 9px monospace;
-    letter-spacing: 0.08em;
+    font:
+      15px var(--font-satoshi),
+      sans-serif;
+  }
+  .track-video {
+    margin: 0;
+    padding-left: 2rem;
+  }
+  .track-video figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.85rem;
   }
   .ghost,
   .primary-path,
   .ticks,
-  .safe-zone,
-  .danger,
   .agent,
   .signal {
     fill: none;
@@ -360,15 +359,6 @@ const news = (await getCollection('news'))
   }
   .marker {
     fill: hsl(var(--signal));
-  }
-  .safe-zone {
-    fill: hsl(var(--primary) / 0.06);
-    stroke: hsl(var(--primary));
-    stroke-dasharray: 5 7;
-  }
-  .danger {
-    stroke: hsl(var(--signal));
-    stroke-width: 5;
   }
   .agent {
     stroke-width: 2;
@@ -491,6 +481,7 @@ const news = (await getCollection('news'))
     padding: 8rem 0;
   }
   .log-heading .text-action {
+    display: inline-block;
     margin-top: 1rem;
   }
   .log ol {
@@ -526,7 +517,7 @@ const news = (await getCollection('news'))
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    font: 0.66rem monospace;
+    font: 0.75rem monospace;
     letter-spacing: 0.08em;
   }
   .contact > a {
@@ -576,6 +567,9 @@ const news = (await getCollection('news'))
     }
   }
   @media (max-width: 600px) {
+    .track-video {
+      padding-left: 0;
+    }
     .atlas {
       padding: 6rem 0;
     }

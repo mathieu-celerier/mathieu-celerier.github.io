@@ -39,7 +39,7 @@ celerier2025explicit:
     - 'Sets compliance per task and per direction through a single matrix Γₖ inside a force-compensated QP.'
     - 'The same Γₖ fixes each task’s sensitivity to force-estimation error — a fully compliant task is immune, a rigid one maximally exposed.'
     - 'Γₖ generalizes beyond a compliance level to rendering virtual dynamics, including effective inertia and virtual wrenches.'
-    - 'Composes established components rather than claiming inverse-dynamics force compensation, QP control, momentum observers, or barrier constraints as individually novel.'
+    - 'Builds on established components; the contribution is how they are combined at task level.'
 cariou2025safe:
   status: published
   abstract: >-
