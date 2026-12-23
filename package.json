@@ -27,7 +27,6 @@
   "dependencies": {
     "@astrojs/check": "^0.9.6",
     "@astrojs/rss": "^4.0.14",
-    "@astrojs/vercel": "^8.0.4",
     "@retorquere/bibtex-parser": "^9.0.26",
     "@types/markdown-it": "^14.1.2",
     "@waline/client": "^3.8.0",
