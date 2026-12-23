@@ -66,9 +66,7 @@ const grouped = years.map((year) => ({
               <div class='selected-index'>
                 0{index + 1} / {entry.data.year}
               </div>
-              <p class='selected-venue'>
-                {venueLabel(entry.data)}
-              </p>
+              <p class='selected-venue'>{venueLabel(entry.data)}</p>
               <h3>
                 <a href={`/publications/${entry.data.bibkey}`}>{entry.data.title}</a>
               </h3>

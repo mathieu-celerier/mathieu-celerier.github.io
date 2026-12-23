@@ -737,7 +737,8 @@
       }{%
     \end{itemize}
   \end{justify}
-  \vspace{-4.0mm}
+  % No negative space here: current LaTeX applies it after the last item, which
+  % pulls the next entry up over the text.
 }
 
 %-------------------------------------------------------------------------------

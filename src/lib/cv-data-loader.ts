@@ -12,7 +12,6 @@ export interface CVBasics {
   last_name: string
   position: string
   email: string
-  date_of_birth?: string
   github?: string
   linkedin?: string
   address?: string

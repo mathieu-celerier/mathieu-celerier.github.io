@@ -7,6 +7,8 @@ import yaml from 'js-yaml'
 
 const ROOT = process.cwd()
 const CV_YAML = path.join(ROOT, 'data', 'cv.yaml')
+// Written by scripts/bibtex-to-astro.mjs, which gen-all.mjs runs first.
+const PUBLICATIONS_DIR = path.join(ROOT, 'src/content/publications')
 const TEMPLATE = path.join(ROOT, 'src/templates', 'cv.tex.ejs')
 
 const OUT_DIR = path.join(ROOT, 'build', 'cv')
@@ -24,10 +26,11 @@ const AWESOME_CLS = path.join(AWESOME_DIR, 'awesome-cv.cls')
 // recompiling on unchanged inputs still produces a different binary. Skip the
 // (slow) latexmk run entirely when nothing that affects the output has changed,
 // so `npm run dev`/`build` don't dirty public/cv.pdf every time they run.
-function computeInputHash() {
+function computeInputHash(publications) {
   const hash = crypto.createHash('sha256')
   hash.update(fs.readFileSync(CV_YAML))
   hash.update(fs.readFileSync(TEMPLATE))
+  hash.update(JSON.stringify(publications))
   for (const file of fs.readdirSync(AWESOME_DIR).sort()) {
     const filePath = path.join(AWESOME_DIR, file)
     if (fs.statSync(filePath).isFile()) {
@@ -69,6 +72,47 @@ function sanitizeForLatex(x) {
   return x
 }
 
+function loadPublications() {
+  if (!fs.existsSync(PUBLICATIONS_DIR)) {
+    throw new Error(`Missing ${PUBLICATIONS_DIR}. Run "npm run gen" to generate it.`)
+  }
+  return fs
+    .readdirSync(PUBLICATIONS_DIR)
+    .filter((file) => file.endsWith('.md'))
+    .map((file) => {
+      const [, frontmatter] = fs
+        .readFileSync(path.join(PUBLICATIONS_DIR, file), 'utf8')
+        .split(/^---$/m)
+      const {
+        title,
+        authors,
+        year,
+        venue,
+        status = 'published',
+        url,
+        doi,
+        bibkey
+      } = yaml.load(frontmatter)
+      return {
+        title,
+        authors,
+        year,
+        // Conference names often already carry the year.
+        venue: [
+          status === 'published' ? venue : `Manuscript, ${status.replace('-', ' ')}`,
+          venue?.includes(String(year)) ? '' : year
+        ]
+          .filter(Boolean)
+          .join(', '),
+        url:
+          (doi && `https://doi.org/${doi}`) ||
+          url ||
+          `https://mathieu-celerier.github.io/publications/${bibkey}`
+      }
+    })
+    .sort((a, b) => b.year - a.year || a.title.localeCompare(b.title))
+}
+
 function run(cmd, args, options = {}) {
   execFileSync(cmd, args, { stdio: 'inherit', ...options })
 }
@@ -84,8 +128,11 @@ function main() {
 
   ensureDir(OUT_DIR)
 
-  const inputHash = computeInputHash()
-  const previousHash = fs.existsSync(INPUT_HASH_FILE) ? fs.readFileSync(INPUT_HASH_FILE, 'utf8').trim() : null
+  const publications = loadPublications()
+  const inputHash = computeInputHash(publications)
+  const previousHash = fs.existsSync(INPUT_HASH_FILE)
+    ? fs.readFileSync(INPUT_HASH_FILE, 'utf8').trim()
+    : null
 
   if (inputHash === previousHash && fs.existsSync(PUBLIC_PDF)) {
     console.log('CV PDF up to date, skipping regeneration')
@@ -130,7 +177,11 @@ function main() {
   // Render TeX. Keep the emitted structure close to the original resume sources
   // so Awesome-CV spacing stays predictable, but strip EJS-introduced blank
   // lines inside entry bodies because they change LaTeX paragraph spacing.
-  let tex = ejs.render(fs.readFileSync(TEMPLATE, 'utf8'), { cv }, { async: false })
+  let tex = ejs.render(
+    fs.readFileSync(TEMPLATE, 'utf8'),
+    { cv, publications: sanitizeForLatex(publications) },
+    { async: false }
+  )
 
   tex = tex.replace(/[\t ]+\n/g, '\n')
   tex = tex.replace(/\n[ \t]*\n[ \t]*\n+/g, '\n\n')
@@ -155,13 +206,7 @@ function main() {
   try {
     run(
       'latexmk',
-      [
-        '-xelatex',
-        '-interaction=nonstopmode',
-        '-halt-on-error',
-        `-outdir=${OUT_DIR}`,
-        OUT_TEX
-      ],
+      ['-xelatex', '-interaction=nonstopmode', '-halt-on-error', `-outdir=${OUT_DIR}`, OUT_TEX],
       { env }
     )
   } catch (err) {

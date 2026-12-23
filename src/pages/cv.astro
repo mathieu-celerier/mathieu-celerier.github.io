@@ -1,4 +1,7 @@
 ---
+import { getCollection } from 'astro:content'
+import { venueWithYear } from '@/lib/publication-labels'
+
 import { Button } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
 import ToolSection from '@/components/about/ToolSection.astro'
@@ -10,6 +13,9 @@ import { loadCV, type CVLink } from '../lib/cv-data-loader.ts'
 type ContactItem = { label: string; value: string; href: string } | { label: string; value: string }
 
 const cv = loadCV()
+const publications = (await getCollection('publications')).sort(
+  (a, b) => b.data.year - a.data.year || a.data.title.localeCompare(b.data.title)
+)
 
 const fullName = `${cv.basics.first_name} ${cv.basics.last_name}`
 const links = [
@@ -307,6 +313,7 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
       <a href='#overview'>Overview</a>
       <a href='#experience'>Experience</a>
       <a href='#education'>Education</a>
+      <a href='#publications'>Publications</a>
       <a href='#skills'>Skills</a>
     </nav>
 
@@ -427,6 +434,24 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
       ) : null
     }
 
+    <section class='cv-section' id='publications'>
+      <div class='cv-section-header'>
+        <p class='cv-section-kicker'>Research output</p>
+        <h2>Publications</h2>
+      </div>
+      <ul class='cv-publications'>
+        {
+          publications.map(({ data }) => (
+            <li>
+              <a href={`/publications/${data.bibkey}`}>{data.title}</a>
+              <p>{data.authors}</p>
+              <p>{venueWithYear(data)}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
     {
       skillSections.length || nonIconSkillSections.length ? (
         <section class='cv-section' id='skills'>
@@ -540,9 +565,27 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
     padding-top: 0.75rem;
   }
 
+  .cv-publications {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cv-publications li {
+    padding: 1.1rem 0;
+    border-bottom: 1px solid hsl(var(--border));
+  }
+  .cv-publications a {
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .cv-publications p {
+    margin: 0.3rem 0 0;
+    color: hsl(var(--muted-foreground));
+    font-size: 0.9rem;
+  }
   .cv-index {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     margin-top: -4rem;
     border-block: 1px solid hsl(var(--border));
   }
@@ -1003,6 +1046,11 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
       border-top: 1px solid hsl(var(--border));
     }
     .cv-index a:nth-child(4) {
+      border-top: 1px solid hsl(var(--border));
+    }
+    .cv-index a:nth-child(5) {
+      grid-column: 1 / -1;
+      border-left: 0;
       border-top: 1px solid hsl(var(--border));
     }
     .cv-focus {

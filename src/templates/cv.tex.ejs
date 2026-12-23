@@ -24,12 +24,11 @@
 %  PERSONAL INFORMATION
 %-------------------------------------------------------------------------------
 \name{<%- cv.basics.first_name %>}{<%- cv.basics.last_name %>}
-\position{<%- cv.basics.pdf_position || cv.basics.position %>}
+\position{<%- cv.basics.position %>}
 <% if (cv.basics.address) { %>\address{<%- cv.basics.address %>}<% } %>
 
 <% if (cv.basics.mobile) { %>\mobile{<%- cv.basics.mobile %>}<% } %>
 \email{<%- cv.basics.email %>}
-<% if (cv.basics.date_of_birth) { %>\dateofbirth{<%- cv.basics.date_of_birth %>}<% } %>
 <% if (cv.basics.github) { %>\github{<%- cv.basics.github %>}<% } %>
 <% if (cv.basics.linkedin) { %>\linkedin{<%- cv.basics.linkedin %>}<% } %>
 <% if (cv.basics.website) { %>\homepage{<%- cv.basics.website %>}<% } %>
@@ -45,7 +44,7 @@
 
 % Print the footer with 3 arguments(<left>, <center>, <right>)
 % Leave any of these blank if they are not needed
-\makecvfooter{\today}{Mathieu Celerier - Resume}{\thepage}
+\makecvfooter{\today}{Mathieu Celerier - Curriculum Vitae}{\thepage}
 
 %-------------------------------------------------------------------------------
 %	SECTION TITLE
@@ -59,7 +58,7 @@
 \begin{cvparagraph}
 
 %---------------------------------------------------------
-<%- cv.summary.pdf_paragraph || cv.summary.paragraph || '' %>
+<%- cv.summary.paragraph || '' %>
 \end{cvparagraph}
 
 %-------------------------------------------------------------------------------
@@ -74,12 +73,12 @@
 \begin{cventries}
 <% const pdfExperience = (cv.experience || []).filter((e) => !e.pdf_skip); %>
 <% pdfExperience.forEach((e) => { 
-     const title = e.pdf_title || e.title;
-     const organization = e.pdf_organization || e.organization;
-     const location = e.pdf_location || e.location;
-     const dates = e.pdf_dates || e.dates;
-     const description = e.pdf_description || e.description || '';
-     const items = (e.pdf_items || e.items || []).filter((it) => it && String(it).trim());
+     const title = e.title;
+     const organization = e.organization;
+     const location = e.short_location || e.location;
+     const dates = e.dates;
+     const description = e.description || '';
+     const items = (e.items || []).filter((it) => it && String(it).trim());
 %>
 
 %---------------------------------------------------------
@@ -116,18 +115,18 @@
 \begin{cventries}
 <% const pdfEducation = (cv.education || []).filter((ed) => !ed.pdf_skip); %>
 <% pdfEducation.forEach((ed) => { 
-     const degree = ed.pdf_degree || ed.degree;
-     const area = ed.pdf_area ?? ed.area;
-     const institution = ed.pdf_institution || ed.institution;
-     const location = ed.pdf_location || ed.location;
-     const dates = ed.pdf_dates || ed.dates;
-     const description = ed.pdf_description || ed.description || '';
-     const items = (ed.pdf_items || ed.items || []).filter((it) => it && String(it).trim());
+     const degree = ed.degree;
+     const area = ed.area;
+     const institution = ed.institution;
+     const location = ed.short_location || ed.location;
+     const dates = ed.dates;
+     const description = ed.description || '';
+     const items = (ed.items || []).filter((it) => it && String(it).trim());
 %>
 
 %---------------------------------------------------------
   \cventry
-    {<%- degree %><%- area ? (' — ' + area) : '' %>} % Degree
+    {<%- degree %><%- area ? (', ' + area) : '' %>} % Degree
     {<%- institution %>} % Institution
     {<%- location %>} % Location
     {<%- dates %>} % Date(s)
@@ -147,5 +146,43 @@
 %---------------------------------------------------------
 \end{cventries}
 
+<% if (publications.length) { %>
+% Start on a new page so the heading is never separated from its list.
+\clearpage
+%-------------------------------------------------------------------------------
+%	SECTION TITLE
+%-------------------------------------------------------------------------------
+\cvsection{Publications}
+
+
+%-------------------------------------------------------------------------------
+%	CONTENT
+%-------------------------------------------------------------------------------
+\begin{cvparagraph}
+\begin{itemize}[leftmargin=2ex, nosep, itemsep=1.2mm]
+<% publications.forEach((p) => { %>
+  \item <%- p.authors %>. \href{<%- p.url %>}{\bodyfont\bfseries <%- p.title %>}. <%- p.venue %>.
+<% }) %>
+\end{itemize}
+\end{cvparagraph}
+
+<% } %>
+<% if ((cv.skills || []).length) { %>
+%-------------------------------------------------------------------------------
+%	SECTION TITLE
+%-------------------------------------------------------------------------------
+\cvsection{Skills}
+
+
+%-------------------------------------------------------------------------------
+%	CONTENT
+%-------------------------------------------------------------------------------
+\begin{cvskills}
+<% cv.skills.forEach((skill) => { %>
+  \cvskill{<%- skill.category %>}{<%- (skill.items || []).join(', ') %>}
+<% }) %>
+\end{cvskills}
+
+<% } %>
 %-------------------------------------------------------------------------------
 \end{document}

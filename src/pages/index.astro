@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content'
 import { researchTracks } from '@/data/lab-home'
 import { loadCV } from '@/lib/cv-data-loader'
 import { homeSelection } from '@/lib/home-selection'
-import { venueLabel } from '@/lib/publication-labels'
+import { venueWithYear } from '@/lib/publication-labels'
 
 import PageLayout from '@/layouts/BaseLayout.astro'
 import ComplianceLab from '@/components/ComplianceLab.astro'
@@ -146,9 +146,7 @@ const news = (await getCollection('news'))
             <article class='publication' data-reveal>
               <span class='publication-index'>0{index + 1}</span>
               <div class='publication-body'>
-                <p class='publication-meta'>
-                  {venueLabel(entry.data)} / {entry.data.year}
-                </p>
+                <p class='publication-meta'>{venueWithYear(entry.data, ' / ')}</p>
                 <h3>
                   <a href={`/publications/${entry.data.bibkey}`}>{entry.data.title}</a>
                 </h3>

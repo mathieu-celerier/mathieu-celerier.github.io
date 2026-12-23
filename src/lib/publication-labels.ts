@@ -31,3 +31,9 @@ export function venueLabel(data: Publication): string {
   const status = `${recordType(data)}, ${statusLabels[data.status].toLowerCase()}`
   return data.venue ? `${data.venue} (${statusLabels[data.status].toLowerCase()})` : status
 }
+
+/** Venue plus year, without repeating a year the venue name already carries. */
+export function venueWithYear(data: Publication, separator = ', '): string {
+  const venue = venueLabel(data)
+  return venue.includes(String(data.year)) ? venue : `${venue}${separator}${data.year}`
+}
