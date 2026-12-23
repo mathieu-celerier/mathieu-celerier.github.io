@@ -80,6 +80,8 @@ export const thesis = {
   subtitle:
     'From Human-Inspired Motions to Safe, Adaptable, Precise Control toward Human-Centered Industry',
   defended: '16 December 2025',
+  manuscript: 'https://theses.hal.science/tel-05658240',
+  record: 'https://theses.fr/2025UMONS032',
   institution: 'University of Montpellier · CNRS–AIST Joint Robotics Laboratory',
   advisors: ['Gentiane Venture', 'Mehdi Benallegue'],
   reviewers: ['Guillaume Morel', 'Arash Ajoudani'],

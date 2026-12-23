@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content'
+import { recordType, statusLabels } from '@/lib/publication-labels'
 
 import { Button } from 'astro-pure/user'
 
@@ -10,29 +11,8 @@ interface Props {
 
 const { entry, compact = false } = Astro.props
 
-const typeLabels: Record<string, string> = {
-  journal: 'Journal',
-  conference: 'Conference',
-  workshop: 'Workshop',
-  preprint: 'Preprint',
-  thesis: 'Thesis',
-  demo: 'Demo',
-  other: 'Other'
-}
-const statusLabels: Record<string, string> = {
-  published: 'Published',
-  accepted: 'Accepted',
-  submitted: 'Submitted',
-  'in-revision': 'In revision',
-  ongoing: 'Ongoing work'
-}
-
 const bibtexHref = `/bibtex/${entry.data.bibkey}.bib`
 const detailHref = `/publications/${entry.data.bibkey}`
-const recordType =
-  entry.data.status === 'in-revision'
-    ? 'Manuscript'
-    : (typeLabels[entry.data.type] ?? entry.data.type)
 ---
 
 <div
@@ -55,7 +35,7 @@ const recordType =
       ) : null
     }
     <div class='pub-meta-row'>
-      <span class='pub-type-badge'>{recordType}</span>
+      <span class='pub-type-badge'>{recordType(entry.data)}</span>
       <span class:list={['pub-status-badge', `status-${entry.data.status}`]}
         >{statusLabels[entry.data.status]}</span
       >

@@ -123,14 +123,17 @@ const scholarlyMeta = {
 
   <section class='availability' data-reveal>
     <div>
-      <p class='section-label'>Manuscript availability</p>
-      <h2>The final public deposit is not linked yet.</h2>
-      <p>
-        I will add the manuscript and defense material here when the deposited version is available.
-        The current site deliberately does not expose an outdated draft or placeholder PDF.
-      </p>
+      <p class='section-label'>Read the thesis</p>
+      <h2>The full manuscript is available online.</h2>
+      <p>The final version is openly available on HAL, the French national open archive.</p>
     </div>
     <nav aria-label='Thesis resources'>
+      <a href={thesis.manuscript} target='_blank' rel='noreferrer'
+        ><span>Read the manuscript on HAL</span><i>↗</i></a
+      >
+      <a href={thesis.record} target='_blank' rel='noreferrer'
+        ><span>Official record on theses.fr</span><i>↗</i></a
+      >
       <a href='/news/2025-12-16-phd-defense'><span>Defense note</span><i>→</i></a>
       <a href='/research/explicit-compliance'><span>Compliance case study</span><i>→</i></a>
       <a href='/publications'><span>Associated publications</span><i>→</i></a>

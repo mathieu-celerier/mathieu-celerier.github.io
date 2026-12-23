@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content'
 import { loadCV } from '@/lib/cv-data-loader'
+import { venueLabel } from '@/lib/publication-labels'
 
 import PageLayout from '@/layouts/BaseLayout.astro'
 import PageIntro from '@/components/PageIntro.astro'
@@ -25,7 +26,7 @@ const grouped = years.map((year) => ({
   meta={{
     title: 'Publications',
     description:
-      'Peer-reviewed work on robot motion, safe compliant control, and physical human–robot interaction.',
+      'Published and ongoing work on robot motion, safe compliant control, and physical human–robot interaction.',
     ogImage: '/og/publications.png'
   }}
   highlightColor='hsl(var(--primary))'
@@ -37,7 +38,7 @@ const grouped = years.map((year) => ({
   />
 
   <div class='publication-summary'>
-    <div><span>Public record</span><strong>{entries.length} research records</strong></div>
+    <div><span>Listed here</span><strong>{entries.length} papers</strong></div>
     <div><span>Covered period</span><strong>{Math.min(...years)}—{Math.max(...years)}</strong></div>
     <div><span>Primary area</span><strong>Physical human–robot interaction</strong></div>
     {
@@ -66,9 +67,7 @@ const grouped = years.map((year) => ({
                 0{index + 1} / {entry.data.year}
               </div>
               <p class='selected-venue'>
-                {entry.data.status === 'published'
-                  ? entry.data.venue || entry.data.type
-                  : entry.data.status.replace('-', ' ')}
+                {venueLabel(entry.data)}
               </p>
               <h3>
                 <a href={`/publications/${entry.data.bibkey}`}>{entry.data.title}</a>

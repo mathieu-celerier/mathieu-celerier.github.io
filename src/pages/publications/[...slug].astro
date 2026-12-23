@@ -2,6 +2,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { getCollection } from 'astro:content'
+import { recordType, statusLabels, typeLabels, venueLabel } from '@/lib/publication-labels'
 
 import { Button } from 'astro-pure/user'
 import PageLayout from '@/layouts/BaseLayout.astro'
@@ -19,15 +20,6 @@ const related = allEntries
   .filter((item) => item.id !== entry.id)
   .sort((a, b) => b.data.year - a.data.year)
   .slice(0, 2)
-const typeLabels: Record<string, string> = {
-  journal: 'Journal',
-  conference: 'Conference',
-  workshop: 'Workshop',
-  preprint: 'Preprint',
-  thesis: 'Thesis',
-  demo: 'Demo',
-  other: 'Other'
-}
 const bibtexPath = path.join(process.cwd(), 'public', 'bibtex', `${entry.data.bibkey}.bib`)
 const bibtexHref = `/bibtex/${entry.data.bibkey}.bib`
 const risHref = `/citations/${entry.data.bibkey}.ris`
@@ -54,17 +46,6 @@ const visualMode =
 const metaDescription = entry.data.abstract
   ? `${entry.data.abstract.slice(0, 156).trimEnd()}…`
   : `${entry.data.authors}. ${entry.data.venue ?? typeLabels[entry.data.type]}, ${entry.data.year}.`
-const statusLabels: Record<string, string> = {
-  published: 'Published',
-  accepted: 'Accepted',
-  submitted: 'Submitted',
-  'in-revision': 'Manuscript in revision',
-  ongoing: 'Ongoing work'
-}
-const recordType =
-  entry.data.status === 'in-revision'
-    ? 'Manuscript'
-    : (typeLabels[entry.data.type] ?? entry.data.type)
 const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'ScholarlyArticle',
@@ -103,16 +84,12 @@ const scholarlyMeta = {
     <header class='pub-header'>
       <div class='header-main'>
         <p class='pub-kicker'>
-          {
-            entry.data.status === 'published'
-              ? entry.data.venue || typeLabels[entry.data.type]
-              : statusLabels[entry.data.status]
-          }
+          {venueLabel(entry.data)}
         </p>
         <h1>{entry.data.title}</h1>
         <p class='authors'>{entry.data.authors}</p>
         <div class='badges'>
-          <span>{recordType}</span><span>{entry.data.year}</span>
+          <span>{recordType(entry.data)}</span><span>{entry.data.year}</span>
           <span class:list={['status-badge', `status-${entry.data.status}`]}
             >{statusLabels[entry.data.status]}</span
           >
@@ -245,7 +222,7 @@ const scholarlyMeta = {
             {related.map((item) => (
               <a href={`/publications/${item.data.bibkey}`}>
                 <span>
-                  {item.data.year} / {item.data.venue || item.data.type}
+                  {item.data.year} / {venueLabel(item.data)}
                 </span>
                 <strong>{item.data.title}</strong>
                 <i>→</i>

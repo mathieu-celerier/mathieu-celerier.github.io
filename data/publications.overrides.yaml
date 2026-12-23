@@ -41,7 +41,7 @@ celerier2025explicit:
     - 'Γₖ generalizes beyond a compliance level to rendering virtual dynamics, including effective inertia and virtual wrenches.'
     - 'Composes established components rather than claiming inverse-dynamics force compensation, QP control, momentum observers, or barrier constraints as individually novel.'
 cariou2025safe:
-  status: accepted
+  status: published
   abstract: >-
     This work introduces Acc-CBF-QP, an acceleration-based safety filter that
     constrains reinforcement-learning policies onto a safe set at runtime. The
@@ -51,4 +51,4 @@ cariou2025safe:
   highlights:
     - 'Filters learned commands at runtime through acceleration-based control barrier functions.'
     - 'Enforces position, velocity, torque, and collision constraints in one QP.'
-    - 'Accepted at IROS 2026 with an open arXiv manuscript.'
+    - 'Published at IROS 2026, with an open arXiv manuscript.'
