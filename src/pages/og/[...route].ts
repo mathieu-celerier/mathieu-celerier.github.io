@@ -69,11 +69,11 @@ export const { getStaticPaths, GET } = await OGImageRoute({
   getImageOptions: (_path, page: { title: string; description?: string }) => ({
     title: page.title,
     description: page.description,
-    bgGradient: [[250, 248, 244]],
-    border: { color: [19, 69, 201], width: 4, side: 'block-end' },
+    bgGradient: [[26, 60, 214]],
+    border: { color: [255, 196, 31], width: 24, side: 'block-end' },
     font: {
-      title: { color: [21, 30, 46], size: 64, weight: 'Bold' },
-      description: { color: [76, 91, 107], size: 30 }
+      title: { color: [255, 255, 255], size: 64, weight: 'Bold' },
+      description: { color: [226, 232, 255], size: 30 }
     },
     fonts,
     padding: 80

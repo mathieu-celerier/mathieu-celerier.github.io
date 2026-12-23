@@ -4,24 +4,19 @@
 
    Layout changes at three widths, the same ones UnoCSS uses for sm, md and lg:
    639px (phone), 767px (narrow tablet) and 1023px (wide columns collapse).
-   The homepage drawing also adjusts
-   its labels below 1280px. Media queries cannot read custom properties, so they are written out. */
+   The homepage arm changes its framing at 899px. Media queries cannot read custom properties, so they are written out. */
 
 /* Small labels */
 .section-label {
   margin: 0;
   color: hsl(var(--primary));
-  font: var(--text-label) / 1.5 monospace;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 600 var(--text-caption) / 1.5 var(--font-archivo);
 }
 .kicker {
   margin: 0;
   color: hsl(var(--primary));
   font-size: var(--text-caption);
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-weight: 600;
 }
 .back-link {
   display: inline-block;
@@ -35,9 +30,11 @@
 .section-title {
   margin: 0.7rem 0 1.2rem;
   font-size: var(--heading-section);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.05em;
+  font-weight: 700;
+  font-stretch: 105%;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 .section-title-minor {
   font-size: var(--heading-minor);
@@ -97,7 +94,7 @@
 }
 .fact-strip strong {
   font-size: var(--text-small);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 /* Ruled list of links with an arrow at the end */

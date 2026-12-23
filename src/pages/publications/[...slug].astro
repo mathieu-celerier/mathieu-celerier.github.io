@@ -277,9 +277,9 @@ const scholarlyMeta = {
     max-width: 19ch;
     margin: 0.8rem 0 1.1rem;
     font-size: var(--heading-page);
-    font-weight: 500;
+    font-weight: 600;
     line-height: 0.94;
-    letter-spacing: -0.055em;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
   .authors {
@@ -304,7 +304,7 @@ const scholarlyMeta = {
     border-color: hsl(var(--primary) / 0.35);
     background: hsl(var(--primary) / 0.1);
     color: hsl(var(--primary));
-    font-weight: 500;
+    font-weight: 600;
   }
   .badges .status-accepted,
   .badges .status-in-revision {
@@ -319,8 +319,7 @@ const scholarlyMeta = {
   }
   .citation-card span {
     color: hsl(var(--muted-foreground));
-    font: var(--text-label) monospace;
-    text-transform: uppercase;
+    font: 600 var(--text-caption) var(--font-archivo);
   }
   .citation-card code {
     overflow-wrap: anywhere;
@@ -350,7 +349,7 @@ const scholarlyMeta = {
   }
   .contribution-section li span {
     color: hsl(var(--primary));
-    font: var(--text-label) monospace;
+    font: 600 var(--text-caption) var(--font-archivo);
   }
   .contribution-section li p {
     margin: 0;
@@ -422,13 +421,12 @@ const scholarlyMeta = {
   .related span {
     grid-column: 1;
     color: hsl(var(--primary));
-    font: var(--text-label) monospace;
-    text-transform: uppercase;
+    font: 600 var(--text-caption) var(--font-archivo);
   }
   .related strong {
     grid-column: 1;
     font-size: var(--text-small);
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.4;
   }
   .related i {

@@ -1,0 +1,256 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { Behaviour, HOLE, PEG_LENGTH } from '../src/lib/arm/behaviour.js'
+import {
+  apply,
+  directionalCompliance,
+  dot,
+  forwardKinematics,
+  inverse,
+  jacobian,
+  massMatrix,
+  mul,
+  norm,
+  rotationError,
+  solve,
+  step,
+  sub
+} from '../src/lib/arm/dynamics.js'
+import { HOME, JOINTS } from '../src/lib/arm/gen3-model.js'
+import { jerk, sample } from '../src/lib/arm/min-jerk.js'
+
+const close = (a, b, tol, msg) => assert.ok(Math.abs(a - b) < tol, `${msg ?? ''} ${a} vs ${b}`)
+const eye = (g) => [g, 0, 0, 0, g, 0, 0, 0, g]
+const tool = (q) => forwardKinematics(q)[7]
+const bent = [0.3, 0.6, 2.8, -1.9, 0.2, 0.8, 1.2]
+
+test('the arm stands where the published model puts it', () => {
+  // Straight up: the sum of the link lengths along z.
+  close(
+    tool(new Array(7).fill(0)).p[2],
+    0.15643 + 0.12838 + 0.42076 + 0.31436 + 0.10593 + 0.061525,
+    1e-3
+  )
+  const home = tool(HOME)
+  close(home.p[0], 0.456, 0.02)
+  close(home.p[2], 0.434, 0.02)
+})
+
+test('the Jacobian matches finite differences', () => {
+  const J = jacobian(forwardKinematics(bent), tool(bent).p)
+  for (let i = 0; i < 7; i++) {
+    const h = 1e-6
+    const q = bent.map((v, k) => (k === i ? v + h : v))
+    const dx = sub(tool(q).p, tool(bent).p)
+    const dr = rotationError(tool(bent).R, tool(q).R)
+    for (let k = 0; k < 3; k++) {
+      close(J[k][i], dx[k] / h, 1e-5)
+      close(J[k + 3][i], dr[k] / h, 1e-5)
+    }
+  }
+})
+
+test('the mass matrix is symmetric, positive and consistent with its inverse', () => {
+  const M = massMatrix(forwardKinematics(bent))
+  const I = mul(M, inverse(M))
+  for (let i = 0; i < 7; i++)
+    for (let j = 0; j < 7; j++) {
+      close(M[i][j], M[j][i], 1e-12)
+      close(I[i][j], i === j ? 1 : 0, 1e-9)
+    }
+  for (const v of [
+    [1, 0, 0, 0, 0, 0, 0],
+    [1, -1, 1, -1, 1, -1, 1],
+    [0, 0, 0, 0, 0, 0, 1]
+  ])
+    assert.ok(apply(M, v).reduce((s, a, i) => s + a * v[i], 0) > 0)
+})
+
+const pushed = (gamma, force = [12, -8, 5]) => {
+  const frames = forwardKinematics(bent)
+  const out = solve(bent, new Array(7).fill(0), {
+    acceleration: [0, 0, 0],
+    orientation: frames[7].R,
+    gamma,
+    pushes: [{ point: frames[7].p, link: 6, force }],
+    posture: bent
+  })
+  return { out, a: apply(jacobian(frames, frames[7].p), out.ddq).slice(0, 3) }
+}
+
+test('zero compliance holds the tool still under a push', () => {
+  const { a, out } = pushed(eye(0))
+  assert.ok(norm(a) < 0.02 * norm(out.induced), `${norm(a)}`)
+})
+
+test('unit compliance gives the arm’s own response to a push', () => {
+  const { a, out } = pushed(eye(1))
+  for (let i = 0; i < 3; i++) close(a[i], out.induced[i], 0.05 * norm(out.induced))
+})
+
+test('directional compliance only yields along its axis', () => {
+  const n = [0.6, 0.8, 0]
+  const { a } = pushed(directionalCompliance(n, 1, 0))
+  const along = dot(a, n)
+  assert.ok(Math.abs(along) > 0.1)
+  assert.ok(
+    norm(
+      sub(
+        a,
+        n.map((v) => v * along)
+      )
+    ) <
+      0.05 * Math.abs(along)
+  )
+})
+
+test('a push on the elbow leaves a rigid task in place while the arm swings', () => {
+  let q = [...HOME]
+  let dq = new Array(7).fill(0)
+  const start = tool(q)
+  for (let i = 0; i < 200; i++) {
+    const frames = forwardKinematics(q)
+    const x = frames[7].p
+    const v = apply(jacobian(frames, x), dq)
+    ;({ q, dq } = step(
+      q,
+      dq,
+      {
+        acceleration: [0, 1, 2].map((k) => 40 * (start.p[k] - x[k]) - 12 * v[k]),
+        orientation: start.R,
+        gamma: eye(0),
+        pushes: [{ point: frames[3].p, link: 2, force: [0, 25, 0] }],
+        posture: HOME
+      },
+      1 / 240
+    ))
+  }
+  assert.ok(norm(sub(tool(q).p, start.p)) < 0.01)
+  assert.ok(norm(sub(forwardKinematics(q)[3].p, forwardKinematics(HOME)[3].p)) > 0.03)
+  dq.forEach((v, i) => assert.ok(Math.abs(v) <= JOINTS[i].speed))
+})
+
+test('minimum-jerk motion starts from any state and arrives at rest', () => {
+  const from = { x: [0.1, 0.2, 0.3], v: [0.4, -0.2, 0], a: [1, 0, -1] }
+  const target = [0.5, -0.1, 0.4]
+  const a = sample(from, target, 1.6, 0)
+  const b = sample(from, target, 1.6, 1.6)
+  for (let i = 0; i < 3; i++) {
+    close(a.x[i], from.x[i], 1e-12)
+    close(a.v[i], from.v[i], 1e-12)
+    close(a.a[i], from.a[i], 1e-12)
+    close(b.x[i], target[i], 1e-9)
+    close(b.v[i], 0, 1e-9)
+    close(b.a[i], 0, 1e-9)
+  }
+})
+
+test('the feedback form agrees with the planned path', () => {
+  const from = { x: [0, 0, 0], v: [0.3, 0, -0.1], a: [0, 0.5, 0] }
+  const target = [0.4, 0.2, -0.1]
+  const h = 1e-5
+  const planned = sub(sample(from, target, 1.2, h).a, from.a).map((v) => v / h)
+  jerk(from, target, 1.2).forEach((j, i) => close(j, planned[i], 0.05))
+})
+
+const run = (b, seconds, pushes = () => []) => {
+  let worst = 0
+  for (let i = 0; i < seconds * 240; i++) {
+    b.tick(pushes(b, i / 240))
+    worst = Math.max(worst, ...b.dq.map((v, k) => Math.abs(v) / JOINTS[k].speed))
+    assert.ok(b.q.every(Number.isFinite), `diverged at ${(i / 240).toFixed(2)} s`)
+  }
+  assert.ok(worst <= 1 + 1e-9)
+}
+const atTool = (force) => (b, t) => (t < 0.8 ? [{ point: b.x, link: 6, force }] : [])
+
+test('a pushed movement still reaches its target', () => {
+  for (const force of [
+    [0, 0, 35],
+    [0, 35, 0],
+    [-30, 0, -20]
+  ]) {
+    const b = new Behaviour()
+    b.enter('move')
+    run(b, 4)
+    b.autonomous = false
+    b.next()
+    run(b, 0.7)
+    run(b, 5, atTool(force))
+    assert.ok(norm(sub(b.x, b.target)) < 0.012, `${force}: ${norm(sub(b.x, b.target))}`)
+  }
+})
+
+test('the yield section holds, gives way, or gives way along one line', () => {
+  const travel = (kind, amount, force) => {
+    const b = new Behaviour()
+    b.enter('yield')
+    b.setCompliance(kind)
+    b.amount = amount
+    run(b, 2.5)
+    const from = b.x
+    let far = [0, 0, 0]
+    for (let i = 0; i < 200; i++) {
+      b.tick([{ point: b.x, link: 6, force }])
+      const d = sub(b.x, from)
+      if (norm(d) > norm(far)) far = d
+    }
+    return far
+  }
+  assert.ok(norm(travel('all', 0, [0, 20, 10])) < 0.004)
+  assert.ok(norm(travel('all', 1, [0, 20, 10])) > 0.08)
+  const line = travel('line', 1, [0, 20, 20])
+  assert.ok(Math.abs(line[1]) > 0.06 && Math.abs(line[2]) < 0.006, `${line}`)
+})
+
+test('the virtual door keeps the tool on its arc', () => {
+  const b = new Behaviour()
+  b.enter('yield')
+  b.setCompliance('door')
+  run(b, 2)
+  for (let i = 0; i < 360; i++) {
+    b.tick([{ point: b.x, link: 6, force: [25, 10, 0] }])
+    assert.ok(Math.abs(Math.hypot(b.x[0] - 0.46, b.x[1] - 0.36) - 0.36) < 0.01)
+  }
+  assert.ok(b.door.theta > 0.3)
+})
+
+test('the scripted pair inserts the part and starts again', () => {
+  const b = new Behaviour()
+  b.enter('partner')
+  let deepest = 0
+  for (let i = 0; i < 240 * 16; i++) {
+    b.tick([])
+    deepest = Math.max(deepest, b.inserted)
+    if (b.x[2] - PEG_LENGTH < HOLE.top - 0.004)
+      assert.ok(
+        Math.hypot(b.x[0] - HOLE.x, b.x[1] - HOLE.y) < HOLE.clearance,
+        'the part went through the block'
+      )
+  }
+  assert.ok(deepest > 0.9 && b.attempts >= 1, `${deepest} ${b.attempts}`)
+})
+
+test('a visitor pushing down can insert the part, and cannot push it through the block', () => {
+  const b = new Behaviour()
+  b.enter('partner')
+  b.setSolo(true)
+  run(b, 3)
+  let done = false
+  for (let i = 0; i < 240 * 12 && !done; i++) {
+    const over = Math.hypot(b.x[0] - HOLE.x, b.x[1] - HOLE.y) < 0.05
+    b.tick(b.phase === 1 ? [{ point: b.x, link: 6, force: [0, 0, over ? -14 : 0] }] : [])
+    done = b.inserted > 0.9
+  }
+  assert.ok(done)
+  const off = new Behaviour()
+  off.enter('partner')
+  off.setSolo(true)
+  run(off, 3)
+  for (let i = 0; i < 480; i++) {
+    const side = [60 * (HOLE.x + 0.06 - off.x[0]), 60 * (HOLE.y + 0.06 - off.x[1]), -14]
+    off.tick([{ point: off.x, link: 6, force: side }])
+  }
+  assert.ok(off.x[2] - PEG_LENGTH > HOLE.top - 0.02, `${off.x[2] - PEG_LENGTH}`)
+})

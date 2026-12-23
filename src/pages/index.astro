@@ -1,14 +1,14 @@
 ---
+import { Image } from 'astro:assets'
 import { getCollection } from 'astro:content'
-import { researchTracks } from '@/data/lab-home'
 import { loadCV } from '@/lib/cv-data-loader'
 import { homeSelection } from '@/lib/home-selection'
 import { venueWithYear } from '@/lib/publication-labels'
 
 import PageLayout from '@/layouts/BaseLayout.astro'
-import ComplianceLab from '@/components/ComplianceLab.astro'
-import ResearchHero from '@/components/ResearchHero.astro'
+import ArmStage from '@/components/home/ArmStage.astro'
 import YouTube from '@/components/YouTube.astro'
+import portrait from '@/assets/portrait/mathieu-celerier.webp'
 
 const cv = loadCV()
 const allPublications = await getCollection('publications')
@@ -20,164 +20,97 @@ const publications = selectedKeys.flatMap((key) => {
 const news = (await getCollection('news'))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
   .slice(0, 3)
+const films = [
+  {
+    id: 'xdfSfx82-tM',
+    title: 'Two kinds of give',
+    text: 'The main task responds when contact matters to it, while the rest of the arm stays free to move aside.'
+  },
+  {
+    id: 'T1H7nLsjT4Y',
+    title: 'Giving way in one direction',
+    text: 'Setting how much the arm yields in a chosen direction.'
+  },
+  {
+    id: 'zyTgQUdR_oc',
+    title: 'Limits that stay in place',
+    text: 'The controller adjusts the motion before the arm reaches a joint or collision limit.'
+  }
+]
 ---
 
-<PageLayout meta={{ title: 'Mathieu Celerier • Robotics researcher', ogImage: '/og/home.png' }}>
+<PageLayout
+  meta={{ title: 'Mathieu Celerier • Robotics researcher', ogImage: '/og/home.png' }}
+  masthead
+>
   <main>
-    <ResearchHero />
+    <ArmStage />
 
-    <section class='atlas' aria-labelledby='atlas-title'>
-      <header class='atlas-header'>
-        <div>
-          <p class='section-label'>PhD work and current project</p>
-          <h2 class='section-title' id='atlas-title'>
-            Three parts of<br /><em>working together.</em>
-          </h2>
-        </div>
-        <p>
-          My PhD covered the first two: how a robot moves, and how it responds when someone pushes
-          it. My current project adds the third: learning a partner’s role.
-        </p>
-      </header>
-      <div class='track-list'>
+    <section class='films' aria-labelledby='films-title'>
+      <h2 class='title' id='films-title'>And on the real robot</h2>
+      <div class='film-grid'>
         {
-          researchTracks.map((track) => (
-            <article id={`research-${track.id}`} class={`track track-${track.id}`} data-reveal>
-              <div class='track-topline'>
-                <span>
-                  {track.index} / {track.title}
-                </span>
-                <span class={`status status-${track.tone}`}>{track.status}</span>
-              </div>
-              <div class='track-copy'>
-                <h3>{track.question}</h3>
-                <p>{track.detail}</p>
-              </div>
-              <div class='track-visual'>
-                {track.id === 'trajectory' && (
-                  <svg viewBox='0 0 440 210' aria-hidden='true'>
-                    <path class='ghost' d='M28 170C145 170 295 40 412 40' />
-                    <path class='primary-path' d='M28 170C145 170 295 40 412 40' />
-                    <circle class='marker' cx='220' cy='105' r='11' />
-                    <path
-                      class='ticks'
-                      d='M28 178V187M92 178V187M156 178V187M220 178V187M284 178V187M348 178V187M412 178V187'
-                    />
-                    <text x='28' y='205'>
-                      t₀
-                    </text>
-                    <text x='398' y='205'>
-                      tₙ
-                    </text>
-                    <text x='273' y='175'>
-                      smooth path
-                    </text>
-                  </svg>
-                )}
-                {track.id === 'control' && (
-                  <figure class='track-video'>
-                    <YouTube id='T1H7nLsjT4Y' title='Directional compliance on a robot arm' />
-                    <figcaption>
-                      Real robot: setting how much the arm yields in a chosen direction.
-                    </figcaption>
-                  </figure>
-                )}
-                {track.id === 'prediction' && (
-                  <svg viewBox='0 0 440 210' aria-hidden='true'>
-                    <circle class='agent human' cx='96' cy='104' r='34' />
-                    <circle class='agent robot' cx='344' cy='104' r='34' />
-                    <path
-                      class='signal signal-a'
-                      d='M133 91C176 34 206 166 246 91S291 144 307 104'
-                    />
-                    <path
-                      class='signal signal-b'
-                      d='M133 116C176 59 206 191 246 116S291 169 307 129'
-                    />
-                    <text x='73' y='164'>
-                      person
-                    </text>
-                    <text x='323' y='164'>
-                      robot
-                    </text>
-                    <text x='184' y='28'>
-                      shared task
-                    </text>
-                  </svg>
-                )}
-              </div>
-            </article>
+          films.map((film) => (
+            <figure>
+              <YouTube id={film.id} title={film.title} />
+              <figcaption>
+                <strong>{film.title}</strong>
+                {film.text}
+              </figcaption>
+            </figure>
           ))
         }
       </div>
     </section>
 
-    <section class='experiment' aria-labelledby='experiment-title'>
-      <header class='experiment-header'>
-        <div>
-          <p class='section-label'>Try it yourself</p>
-          <h2 class='section-title' id='experiment-title'>
-            Make a robot feel like something else.
-          </h2>
-        </div>
-        <p>
-          My controller can make a robot arm feel heavier, lighter, or like a different object. In
-          this simulation, it behaves like a door.
+    <section class='about' aria-labelledby='about-title'>
+      <Image
+        src={portrait}
+        alt='Mathieu Celerier'
+        widths={[450, 900]}
+        sizes='(max-width: 767px) 100vw, 38vw'
+      />
+      <div>
+        <h2 class='title' id='about-title'>
+          I work where planned robot motion meets an unplanned human force.
+        </h2>
+        <p>{cv.summary?.paragraph}</p>
+        <p class='links'>
+          <a href='/about'>About me</a>
+          <a href='/cv'>CV</a>
         </p>
-      </header>
-      <ComplianceLab modes={['door']} compact />
+      </div>
     </section>
 
-    <section class='evidence' aria-labelledby='evidence-title'>
-      <header class='section-heading'>
-        <div>
-          <p class='section-label'>Publications</p>
-          <h2 class='section-title evidence-title' id='evidence-title'>Selected papers.</h2>
-        </div>
-        <a class='text-action' href='/publications'>All publications →</a>
+    <section class='papers' aria-labelledby='papers-title'>
+      <header>
+        <h2 class='title' id='papers-title'>Selected papers</h2>
+        <a href='/publications'>All publications</a>
       </header>
-      <div class='publication-stack'>
+      <ul>
         {
-          publications.map((entry, index) => (
-            <article class='publication' data-reveal>
-              <span class='publication-index'>0{index + 1}</span>
-              <div class='publication-body'>
-                <p class='publication-meta'>{venueWithYear(entry.data, ' / ')}</p>
-                <h3>
-                  <a href={`/publications/${entry.data.bibkey}`}>{entry.data.title}</a>
-                </h3>
-                <p class='authors'>{entry.data.authors}</p>
-              </div>
-              <a
-                class='publication-link'
-                href={`/publications/${entry.data.bibkey}`}
-                aria-label={`Read ${entry.data.title}`}
-              >
-                →
+          publications.map((entry) => (
+            <li>
+              <a href={`/publications/${entry.data.bibkey}`}>
+                <h3>{entry.data.title}</h3>
+                <p>{entry.data.authors}</p>
+                <p class='venue'>{venueWithYear(entry.data, ', ')}</p>
               </a>
-            </article>
+            </li>
           ))
         }
-      </div>
+      </ul>
     </section>
 
-    <section class='log' aria-labelledby='log-title'>
-      <div class='log-heading'>
-        <p class='section-label'>Recent activity</p>
-        <h2 class='section-title' id='log-title'>Updates.</h2>
-        <a class='text-action' href='/activity#updates'>All activity →</a>
-      </div>
+    <section class='updates' aria-labelledby='updates-title'>
+      <header>
+        <h2 class='title' id='updates-title'>Updates</h2>
+        <a href='/activity#updates'>All activity</a>
+      </header>
       <ol>
         {
           news.map((entry) => (
             <li>
-              <time datetime={entry.data.date.toISOString()}>
-                {entry.data.date.toLocaleDateString('en-GB', {
-                  month: 'short',
-                  day: 'numeric',
-                  year: 'numeric'
-                })}
-              </time>
               <a
                 href={
                   entry.data.externalUrl ||
@@ -186,7 +119,14 @@ const news = (await getCollection('news'))
                     : '/news')
                 }
               >
-                {entry.data.title} →
+                <time datetime={entry.data.date.toISOString()}>
+                  {entry.data.date.toLocaleDateString('en-GB', {
+                    month: 'long',
+                    day: 'numeric',
+                    year: 'numeric'
+                  })}
+                </time>
+                <strong>{entry.data.title}</strong>
               </a>
             </li>
           ))
@@ -194,18 +134,20 @@ const news = (await getCollection('news'))
       </ol>
     </section>
 
-    <section class='contact'>
-      <p><span class='pulse'></span> OPEN TO EXCHANGE</p>
-      <a href={`mailto:${cv.basics.email}`}>Bring a question.<br /><em>Let’s explore it.</em> ↗</a>
-      <div class='contact-detail'>
-        <p class='contact-availability'>Worth an email:</p>
+    <section class='contact' aria-labelledby='contact-title'>
+      <div>
+        <h2 class='title' id='contact-title'>Bring a question. Let’s explore it.</h2>
+        <a class='mail' href={`mailto:${cv.basics.email}`}>Write to me</a>
+      </div>
+      <div>
+        <p>Worth an email:</p>
         <ul>
           <li>
             Predictive and world models for collaboration, where the environment is another adaptive
             agent rather than a passive scene.
           </li>
           <li>
-            Compliant, safety-constrained torque control — particularly on platforms other than the
+            Compliant, safety-constrained torque control, particularly on platforms other than the
             ones I have already broken.
           </li>
           <li>
@@ -219,412 +161,180 @@ const news = (await getCollection('news'))
 </PageLayout>
 
 <style>
-  .track-topline,
-  .publication-index,
-  .publication-meta {
+  .title {
     margin: 0;
-    font: var(--text-label) / 1.5 monospace;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: clamp(2.2rem, 4.8vw, 4.6rem);
+    font-weight: 750;
+    font-stretch: 108%;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
   }
-  .section-title {
-    margin-bottom: 0;
-    font-size: var(--heading-page);
+  main > section {
+    margin-top: clamp(5rem, 10vw, 9rem);
   }
-  h2 em {
-    color: hsl(var(--primary));
-    font-family: Georgia, serif;
-    font-weight: 400;
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
   }
-  .text-action {
-    font-size: var(--text-caption);
-  }
-  .pulse {
-    display: inline-block;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: hsl(var(--signal));
-    box-shadow: 0 0 10px hsl(var(--signal));
+  header a,
+  .links a {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
   }
 
-  .atlas {
-    padding: 8rem 0;
-  }
-  .atlas-header,
-  .experiment-header {
+  .film-grid {
     display: grid;
-    grid-template-columns: 1fr 0.7fr;
-    gap: 4rem;
-    align-items: end;
-    margin-bottom: 4rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1.5rem;
+    margin-top: 2.25rem;
   }
-  .atlas-header > p,
-  .experiment-header > p {
-    max-width: 30rem;
+  figure {
     margin: 0;
+  }
+  figure:first-child {
+    grid-column: 1 / -1;
+  }
+  figcaption {
+    max-width: 38rem;
+    margin-top: 0.8rem;
     color: hsl(var(--muted-foreground));
   }
-  .track-list {
-    border-top: 1px solid hsl(var(--border));
+  figcaption strong {
+    display: block;
+    color: hsl(var(--foreground));
+    font-size: var(--text-lead);
   }
-  .track {
+
+  .about {
     display: grid;
-    grid-template-columns: 11rem minmax(0, 0.8fr) minmax(21rem, 1.2fr);
-    gap: 2rem;
-    min-height: 300px;
-    padding: 2.5rem 0;
-    border-bottom: 1px solid hsl(var(--border));
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5rem);
     align-items: center;
   }
-  .track-topline {
-    align-self: stretch;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    color: hsl(var(--muted-foreground));
-  }
-  .status {
-    width: fit-content;
-    padding: 0.25rem 0.45rem;
-    border: 1px solid hsl(var(--border));
-    border-radius: 20px;
-  }
-  .status-current {
-    color: hsl(var(--signal));
-    border-color: hsl(var(--signal) / 0.55);
-  }
-  .status-thesis {
-    color: hsl(var(--primary));
-    border-color: hsl(var(--primary) / 0.55);
-  }
-  .track-copy h3 {
-    max-width: 25rem;
-    margin: 0;
-    font-size: var(--heading-sub);
-    font-weight: 500;
-    line-height: 1.12;
-    letter-spacing: -0.04em;
-  }
-  .track-copy p {
-    max-width: 26rem;
-    margin: 1.2rem 0 0;
-    color: hsl(var(--muted-foreground));
-    font-size: var(--text-small);
-  }
-  .track-visual {
-    overflow: hidden;
-    border-left: 1px solid hsl(var(--border));
-    color: hsl(var(--muted-foreground));
-  }
-  .track-visual svg {
+  .about :global(img) {
     display: block;
     width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
   }
-  .track-visual text {
-    fill: currentColor;
-    font:
-      15px var(--font-satoshi),
-      sans-serif;
+  .about p {
+    margin: 1.5rem 0 0;
+    max-width: 36rem;
   }
-  .track-video {
-    margin: 0;
-    padding-left: 2rem;
-  }
-  .track-video figcaption {
-    margin-top: 0.6rem;
-    font-size: var(--text-small);
-  }
-  .ghost,
-  .primary-path,
-  .ticks,
-  .agent,
-  .signal {
-    fill: none;
-    stroke: currentColor;
-  }
-  .ghost {
-    opacity: 0.18;
-    stroke-width: 14;
-  }
-  .primary-path {
-    stroke: hsl(var(--primary));
-    stroke-width: 2.5;
-  }
-  .ticks {
-    opacity: 0.4;
-  }
-  .marker {
-    fill: hsl(var(--signal));
-  }
-  .agent {
-    stroke-width: 2;
-  }
-  .human {
-    fill: hsl(var(--signal) / 0.1);
-    stroke: hsl(var(--signal));
-  }
-  .robot {
-    fill: hsl(var(--primary) / 0.1);
-    stroke: hsl(var(--primary));
-  }
-  .signal {
-    stroke-width: 2;
-  }
-  .signal-a {
-    stroke: hsl(var(--primary));
-  }
-  .signal-b {
-    stroke: hsl(var(--signal));
-    opacity: 0.65;
-  }
-  .track:hover .primary-path {
-    animation: trace 1.2s ease both;
-  }
-  .track:hover .signal-a {
-    animation: signal-shift 1.3s ease-in-out infinite alternate;
-  }
-  @keyframes trace {
-    from {
-      stroke-dasharray: 0 700;
-    }
-    to {
-      stroke-dasharray: 700 0;
-    }
-  }
-  @keyframes signal-shift {
-    to {
-      transform: translateY(8px);
-    }
-  }
-
-  .experiment {
-    width: calc(100vw - 2rem);
-    max-width: 1500px;
-    margin-left: 50%;
-    padding: 7rem max(1rem, calc((100% - 62rem) / 2));
-    transform: translateX(-50%);
-    box-sizing: border-box;
-    background: hsl(var(--experiment-background));
-    color: hsl(var(--experiment-foreground));
-  }
-  .experiment-header {
-    max-width: 62rem;
-    margin-inline: auto;
-  }
-  .experiment-header > p {
-    color: hsl(var(--experiment-foreground) / 0.72);
-  }
-
-  .evidence {
-    padding: 8rem 0;
-  }
-  .section-heading {
+  .links {
     display: flex;
-    justify-content: space-between;
-    align-items: end;
-    gap: 2rem;
-    margin-bottom: 3rem;
-  }
-  .section-heading .evidence-title {
-    margin-top: 0.7rem;
-    font-size: var(--heading-section);
-  }
-  .publication-stack {
-    border-top: 1px solid hsl(var(--border));
-  }
-  .publication {
-    display: grid;
-    grid-template-columns: 4rem minmax(0, 1fr) 3rem;
-    gap: 2rem;
-    padding: 2.2rem 0;
-    border-bottom: 1px solid hsl(var(--border));
-    transition:
-      padding 220ms ease,
-      background 220ms ease;
-  }
-  .publication:hover {
-    padding-inline: 1.25rem;
-    background: hsl(var(--muted) / 0.5);
-  }
-  .publication-index {
-    color: hsl(var(--primary));
-  }
-  .publication-meta {
-    margin-bottom: 0.55rem;
-    color: hsl(var(--muted-foreground));
-  }
-  .publication h3 {
-    max-width: 50rem;
-    margin: 0;
-    font-size: var(--text-lead);
-    font-weight: 500;
-    line-height: 1.4;
-  }
-  .authors {
-    margin: 0.55rem 0 0;
-    color: hsl(var(--muted-foreground));
-    font-size: var(--text-caption);
-  }
-  .publication-link {
-    align-self: center;
-    justify-self: end;
-    font-size: var(--text-title);
+    gap: 1.5rem;
   }
 
-  .log {
-    display: grid;
-    grid-template-columns: 0.65fr 1.35fr;
-    gap: 4rem;
-    padding: 8rem 0;
-  }
-  .log-heading .text-action {
-    display: inline-block;
-    margin-top: 1rem;
-  }
-  .log ol {
-    margin: 0;
+  .papers ul,
+  .updates ol {
+    margin: 2.25rem 0 0;
     padding: 0;
     list-style: none;
-    border-top: 1px solid hsl(var(--border));
+    border-top: 2px solid hsl(var(--foreground));
   }
-  .log li {
-    display: grid;
-    grid-template-columns: 8rem 1fr;
-    gap: 1rem;
-    padding: 1.2rem 0;
+  li a {
+    display: block;
+  }
+  .papers li a {
+    padding: 1.6rem 0 1.7rem;
     border-bottom: 1px solid hsl(var(--border));
   }
-  .log time {
-    color: hsl(var(--muted-foreground));
-    font-size: var(--text-label);
+  .papers h3 {
+    max-width: 48rem;
+    margin: 0;
+    font-size: clamp(1.35rem, 2.3vw, 2rem);
+    font-weight: 650;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
-  .log a {
-    font-size: var(--text-small);
+  .papers p {
+    margin: 0.6rem 0 0;
+    color: hsl(var(--muted-foreground));
+  }
+  .papers .venue {
+    margin-top: 0.15rem;
+    color: hsl(var(--foreground));
+    font-weight: 600;
+  }
+  .papers a:hover h3,
+  .updates a:hover strong {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
+  }
+
+  .updates li a {
+    display: grid;
+    grid-template-columns: 13rem 1fr;
+    gap: 0.2rem 1.5rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid hsl(var(--border));
+  }
+  .updates time {
+    color: hsl(var(--muted-foreground));
+  }
+  .updates strong {
+    font-size: var(--text-lead);
+    font-weight: 600;
   }
 
   .contact {
     display: grid;
-    grid-template-columns: 0.5fr 1.5fr;
-    gap: 3rem;
-    align-items: start;
-    padding: 5rem 0 2rem;
-    border-top: 1px solid hsl(var(--border));
+    grid-template-columns: 1.1fr 1fr;
+    gap: 2.5rem clamp(2rem, 6vw, 6rem);
+    margin-inline: calc(50% - 50vw);
+    margin-bottom: -5rem;
+    padding: clamp(4rem, 9vw, 8rem) var(--gutter);
+    background: hsl(var(--human));
+    color: hsl(var(--ink));
   }
-  .contact > p {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    font: var(--text-label) monospace;
-    letter-spacing: 0.08em;
+  .contact .mail {
+    display: inline-grid;
+    place-items: center;
+    min-height: 3.25rem;
+    margin-top: 2rem;
+    padding: 0 1.6rem;
+    border-radius: 100vw;
+    background: hsl(var(--ink));
+    color: hsl(var(--human));
+    font-weight: 600;
+    transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.6, 1);
   }
-  .contact > a {
-    font-size: clamp(2.7rem, 6vw, 6rem);
-    line-height: 0.96;
-    letter-spacing: -0.055em;
+  .contact .mail:hover {
+    transform: translateY(-2px);
   }
-  .contact-detail {
-    grid-column: 2;
-    max-width: 38rem;
-    margin-top: 2.5rem;
-  }
-  .contact-availability {
-    margin: 0 0 1.25rem;
-    color: hsl(var(--foreground));
-  }
-  .contact-detail ul {
+  .contact p {
     margin: 0;
+    font-size: var(--text-lead);
+    font-weight: 650;
+  }
+  .contact ul {
+    margin: 0.75rem 0 0;
     padding: 0;
     list-style: none;
-    border-top: 1px solid hsl(var(--border));
   }
-  .contact-detail li {
-    padding: 0.85rem 0;
-    border-bottom: 1px solid hsl(var(--border));
-    color: hsl(var(--muted-foreground));
-    font-size: var(--text-small);
-  }
-  .contact em {
-    color: hsl(var(--primary));
-    font-family: Georgia, serif;
-    font-weight: 400;
+  .contact li {
+    padding: 0.9rem 0;
+    border-top: 1px solid hsl(var(--ink) / 0.35);
   }
 
   @media (max-width: 767px) {
-    .atlas-header,
-    .experiment-header {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-    }
-    .track {
-      grid-template-columns: 7rem 1fr;
-    }
-    .track-visual {
-      grid-column: 2;
-      border-left: 0;
-    }
-  }
-  @media (max-width: 639px) {
-    .track-video {
-      padding-left: 0;
-    }
-    .atlas {
-      padding: 6rem 0;
-    }
-    .track {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-    }
-    .track-topline {
-      flex-direction: row;
-    }
-    .track-visual {
-      grid-column: 1;
-    }
-    .experiment {
-      width: 100vw;
-      padding: 5rem 0;
-    }
-    .experiment-header {
-      padding-inline: 1rem;
-    }
-    .section-heading {
-      align-items: start;
-      flex-direction: column;
-    }
-    .evidence {
-      padding: 6rem 0;
-    }
-    .publication {
-      grid-template-columns: 2rem 1fr 1.5rem;
-      gap: 0.75rem;
-    }
-    .publication:hover {
-      padding-inline: 0;
-    }
-    .log {
-      grid-template-columns: 1fr;
-      gap: 2rem;
-      padding: 6rem 0;
-    }
-    .log li {
-      grid-template-columns: 6rem 1fr;
-    }
+    .film-grid,
+    .about,
     .contact {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .updates li a {
       grid-template-columns: 1fr;
-    }
-    .contact-detail {
-      grid-column: 1;
-      margin-top: 1.5rem;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .track:hover .primary-path,
-    .track:hover .signal-a {
-      animation: none;
-    }
-    .publication {
-      transition: none;
     }
   }
 </style>

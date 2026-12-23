@@ -130,13 +130,11 @@ const grouped = years.map((year) => ({
   }
   .publication-summary span {
     color: hsl(var(--primary));
-    font: var(--text-label) / 1.4 monospace;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font: 600 var(--text-caption) / 1.4 var(--font-archivo);
   }
   .publication-summary strong {
     font-size: var(--text-caption);
-    font-weight: 500;
+    font-weight: 600;
   }
   .selected-grid {
     display: grid;
@@ -155,14 +153,13 @@ const grouped = years.map((year) => ({
     margin: 4rem 0 0.8rem;
     color: hsl(var(--primary));
     font-size: var(--text-caption);
-    text-transform: uppercase;
   }
   .selected-grid h3 {
     margin: 0;
     font-size: var(--heading-sub);
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.03;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.02em;
   }
   .selected-grid h3 a {
     color: inherit;
@@ -196,7 +193,7 @@ const grouped = years.map((year) => ({
     margin: 1.75rem 0 0;
     color: hsl(var(--primary));
     font-size: var(--text-body);
-    font-weight: 500;
+    font-weight: 600;
   }
   @media (max-width: 767px) {
     .publication-summary {

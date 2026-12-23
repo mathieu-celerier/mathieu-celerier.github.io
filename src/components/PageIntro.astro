@@ -3,58 +3,92 @@ interface Props {
   kicker: string
   title: string
   copy?: string
+  /** Colour of the opening: robot (blue), human (yellow), split (both), or none. */
+  tone?: 'robot' | 'human' | 'split'
+  back?: { href: string; label: string }
 }
 
-const { kicker, title, copy } = Astro.props
+const { kicker, title, copy, tone, back } = Astro.props
 ---
 
-<section class='page-intro'>
-  <p class='kicker'>{kicker}</p>
+<section class:list={['page-intro', tone && `ground ${tone}`]}>
+  <p class='intro-kicker'>
+    {back && <a href={back.href}>← {back.label}</a>}
+    <span>{kicker}</span>
+  </p>
   <h1 class='page-intro-title'>{title}</h1>
   {copy ? <p class='page-intro-copy'>{copy}</p> : <slot />}
 </section>
 
 <style>
   .page-intro {
-    display: grid;
-    grid-template-columns: minmax(8rem, 0.45fr) minmax(0, 1.55fr);
-    gap: 0.6rem 1.5rem;
-    margin: clamp(2rem, 5vw, 4rem) 0 clamp(2.5rem, 6vw, 5rem);
-    padding: 0 0 clamp(2rem, 5vw, 3.5rem);
-    border-bottom: 1px solid hsl(var(--border) / 1);
+    position: relative;
+    margin: clamp(2rem, 5vw, 4rem) 0 clamp(2.5rem, 5vw, 4rem);
   }
-
+  .ground {
+    --on-ground: 0 0% 100%;
+    margin-top: calc(-1 * var(--header-height));
+    padding: calc(var(--header-height) + clamp(2.5rem, 7vw, 6rem)) 0 clamp(2.5rem, 6vw, 5rem);
+    color: hsl(var(--on-ground));
+  }
+  .ground::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 calc(50% - 50vw);
+    background: hsl(var(--robot));
+  }
+  .human {
+    --on-ground: var(--ink);
+  }
+  .human::before {
+    background: hsl(var(--human));
+  }
+  .split::before {
+    /* The yellow starts below the header, whose white text would vanish on it. */
+    background:
+      linear-gradient(hsl(var(--robot)), hsl(var(--robot))) top / 100% var(--header-height)
+        no-repeat,
+      linear-gradient(90deg, hsl(var(--robot)) 0 86%, hsl(var(--human)) 86%);
+  }
+  .intro-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: 0 0 1.1rem;
+    font-weight: 600;
+  }
+  .intro-kicker a {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
   .page-intro-title {
+    max-width: 17ch;
     margin: 0;
-    grid-column: 2;
-    grid-row: 1;
-    font-size: var(--heading-page);
-    line-height: 1.06;
-    font-family: Georgia, serif;
-    font-style: italic;
-    font-weight: 400;
-    letter-spacing: -0.04em;
+    font-size: clamp(2.6rem, 6.4vw, 5.6rem);
+    font-weight: 750;
+    font-stretch: 108%;
+    line-height: 0.97;
+    letter-spacing: -0.035em;
     text-wrap: balance;
   }
-
   .page-intro-copy {
-    margin: 0;
-    grid-column: 2;
-    max-width: 42rem;
-    font-size: var(--text-body);
-    line-height: 1.8;
-    color: hsl(var(--muted-foreground) / 1);
+    max-width: 40rem;
+    margin: 1.5rem 0 0;
+    font-size: var(--text-lead);
+    line-height: 1.5;
   }
-
-  @media (max-width: 639px) {
-    .page-intro {
-      grid-template-columns: 1fr;
-      gap: 0.75rem;
-    }
-    .page-intro-title,
-    .page-intro-copy {
-      grid-column: auto;
-      grid-row: auto;
-    }
+  .split .intro-kicker {
+    max-width: 78vw;
+  }
+  .split .page-intro-title,
+  .split .page-intro-copy {
+    max-width: min(17ch, 78vw);
+  }
+  .split .page-intro-copy {
+    max-width: min(40rem, 74vw);
+  }
+  .page-intro:not(.ground) .page-intro-copy {
+    color: hsl(var(--muted-foreground));
   }
 </style>

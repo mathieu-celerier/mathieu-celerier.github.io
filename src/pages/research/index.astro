@@ -16,8 +16,10 @@ const software = projects[0]?.links ?? []
     ogImage: '/og/research.png'
   }}
   highlightColor='hsl(var(--primary))'
+  masthead
 >
   <PageIntro
+    tone='robot'
     kicker='Research program'
     title='Robots that move, respond, and learn alongside people.'
     copy='I work on motion generation, torque control, and robot learning for tasks where people and robots stay in physical contact.'
@@ -179,7 +181,7 @@ const software = projects[0]?.links ?? []
     gap: 0.4rem;
   }
   .page-index span {
-    font: var(--text-label) monospace;
+    font: 600 var(--text-caption) var(--font-archivo);
   }
   .research-intro {
     display: grid;
@@ -244,15 +246,12 @@ const software = projects[0]?.links ?? []
     gap: 0.8rem;
   }
   .thesis-index span {
-    font:
-      italic 4rem/1 Georgia,
-      serif;
+    font: 700 4rem/1 var(--font-archivo);
     color: hsl(var(--primary));
   }
   .thesis-index time {
     color: hsl(var(--muted-foreground));
-    font: var(--text-label) / 1.5 monospace;
-    text-transform: uppercase;
+    font: 600 var(--text-caption) / 1.5 var(--font-archivo);
   }
   .thesis h2 {
     margin-bottom: 0.4rem;
@@ -260,9 +259,8 @@ const software = projects[0]?.links ?? []
   .thesis-subtitle {
     max-width: 48rem;
     margin: 0 0 1.5rem;
-    font:
-      italic var(--text-title) / 1.45 Georgia,
-      serif !important;
+    font-size: var(--text-title) !important;
+    line-height: 1.4 !important;
     color: hsl(var(--foreground)) !important;
   }
   .thesis ol {
@@ -280,7 +278,7 @@ const software = projects[0]?.links ?? []
   }
   .thesis li span {
     color: hsl(var(--primary));
-    font: var(--text-label) monospace;
+    font: 600 var(--text-caption) var(--font-archivo);
   }
   .software {
     padding: 7rem 0 2rem;
@@ -311,11 +309,11 @@ const software = projects[0]?.links ?? []
   }
   .software-grid span {
     color: hsl(var(--primary));
-    font: var(--text-label) monospace;
+    font: 600 var(--text-caption) var(--font-archivo);
   }
   .software-grid strong {
     font-size: var(--text-small);
-    font-weight: 500;
+    font-weight: 600;
   }
   .software-grid i {
     font-style: normal;

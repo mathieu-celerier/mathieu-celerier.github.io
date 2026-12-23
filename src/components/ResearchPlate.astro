@@ -141,9 +141,7 @@ const caption = mode === 'motion' || mode === 'learning' ? captions[mode] : null
     padding: 0.7rem 0.85rem;
     border-bottom: 1px solid hsl(var(--border));
     color: hsl(var(--muted-foreground));
-    font: var(--text-label) / 1.4 monospace;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font: 600 var(--text-caption) / 1.4 var(--font-archivo);
   }
   svg {
     display: block;
@@ -153,7 +151,7 @@ const caption = mode === 'motion' || mode === 'learning' ? captions[mode] : null
   text {
     fill: hsl(var(--muted-foreground));
     font:
-      16px var(--font-satoshi),
+      16px var(--font-archivo),
       sans-serif;
   }
   path,

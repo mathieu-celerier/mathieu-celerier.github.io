@@ -17,6 +17,8 @@ import '@/assets/styles/editorial.css'
 interface Props {
   meta: SiteMeta
   highlightColor?: string
+  /** The page opens on a coloured ground that runs up behind the header. */
+  masthead?: boolean | 'human'
   structuredData?: Record<string, unknown> | Record<string, unknown>[]
   scholarlyMeta?: {
     title: string
@@ -31,6 +33,7 @@ interface Props {
 const {
   meta: { articleDate, description = config.description, ogImage, title },
   highlightColor,
+  masthead,
   structuredData,
   scholarlyMeta,
   ...props
@@ -66,10 +69,8 @@ const {
   </head>
 
   <body class='flex justify-center bg-background text-foreground' {...props}>
-    <div
-      class='w-full max-w-[70rem] px-4 sm:px-7 lg:px-10 min-h-[100dvh] flex flex-col justify-between'
-    >
-      <Header />
+    <div class='page w-full min-h-[100dvh] flex flex-col justify-between'>
+      <Header over={masthead} />
       <div class='flex-1 w-full' data-pagefind-body>
         <slot />
       </div>

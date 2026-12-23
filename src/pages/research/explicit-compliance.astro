@@ -62,9 +62,11 @@ const structuredData = {
   }}
   {structuredData}
   highlightColor='hsl(var(--primary))'
+  masthead='human'
 >
-  <a class='back-link' href='/research'>← Research overview</a>
   <PageIntro
+    tone='human'
+    back={{ href: '/research', label: 'Research overview' }}
     kicker='Case study'
     title='Choosing where a robot yields to a push, and where it holds.'
     copy={explicitCompliance.question}
@@ -334,7 +336,7 @@ const structuredData = {
   }
   @media (max-width: 767px) {
     .virtual-dynamics header {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
   .parameter-cases {
@@ -353,7 +355,7 @@ const structuredData = {
   }
   .parameter-cases span {
     color: hsl(var(--primary));
-    font: var(--text-label) monospace;
+    font: 600 var(--text-caption) var(--font-archivo);
   }
   .parameter-cases .case-math {
     margin: 2.5rem 0 1rem;
@@ -363,7 +365,7 @@ const structuredData = {
   .parameter-cases h3 {
     margin: 0;
     font-size: var(--text-title);
-    font-weight: 500;
+    font-weight: 600;
   }
   .problem-copy p + p {
     margin-top: 1rem;
@@ -391,10 +393,10 @@ const structuredData = {
   }
   .architecture li > span {
     color: hsl(var(--primary));
-    font: var(--text-label) monospace;
+    font: 600 var(--text-caption) var(--font-archivo);
   }
   .architecture strong {
-    font-weight: 500;
+    font-weight: 600;
   }
   .architecture p {
     margin: 0.25rem 0 0;
@@ -431,7 +433,7 @@ const structuredData = {
   }
   .limits li span {
     color: hsl(var(--signal));
-    font: var(--text-label) monospace;
+    font: 600 var(--text-caption) var(--font-archivo);
   }
   @media (max-width: 767px) {
     .problem,

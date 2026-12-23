@@ -26,9 +26,11 @@ const structuredData = {
   }}
   {structuredData}
   highlightColor='hsl(var(--primary))'
+  masthead
 >
-  <a class='back-link' href='/research'>← Research overview</a>
   <PageIntro
+    tone='split'
+    back={{ href: '/research', label: 'Research overview' }}
     kicker='Current postdoctoral project'
     title='Teaching a robot to take over one person’s role in a two-person task.'
     copy={collaborativeInsertion.question}
@@ -163,20 +165,19 @@ const structuredData = {
   .role-index,
   .pipeline li > span {
     color: hsl(var(--primary));
-    font: var(--text-label) monospace;
+    font: 600 var(--text-caption) var(--font-archivo);
   }
   .role-table article > div p {
     margin: 0;
     color: hsl(var(--primary));
-    font: var(--text-label) monospace;
-    text-transform: uppercase;
+    font: 600 var(--text-caption) var(--font-archivo);
   }
   .role-table h2 {
     margin: 0.4rem 0;
     font-size: var(--text-heading);
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1;
-    letter-spacing: -0.05em;
+    letter-spacing: -0.02em;
   }
   dl {
     margin: 0;
@@ -190,8 +191,7 @@ const structuredData = {
   }
   dt {
     color: hsl(var(--muted-foreground));
-    font: var(--text-label) monospace;
-    text-transform: uppercase;
+    font: 600 var(--text-caption) var(--font-archivo);
   }
   dd {
     margin: 0;
@@ -218,7 +218,7 @@ const structuredData = {
   .pipeline h3 {
     margin: 2.5rem 0 0.75rem;
     font-size: var(--text-title);
-    font-weight: 500;
+    font-weight: 600;
   }
   .pipeline li p {
     color: hsl(var(--muted-foreground));

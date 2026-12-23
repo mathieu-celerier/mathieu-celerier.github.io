@@ -70,9 +70,7 @@ const { items, heading = 'Experimental evidence' } = Astro.props
   header p,
   .notice strong {
     color: hsl(var(--primary));
-    font: var(--text-label) / 1.4 monospace;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font: 600 var(--text-caption) / 1.4 var(--font-archivo);
   }
   header p {
     margin: 0 0 0.45rem;
@@ -80,9 +78,9 @@ const { items, heading = 'Experimental evidence' } = Astro.props
   h3 {
     margin: 0;
     font-size: var(--text-heading);
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.05;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.02em;
   }
   .experiment-media {
     margin: 1rem 0 1.25rem;

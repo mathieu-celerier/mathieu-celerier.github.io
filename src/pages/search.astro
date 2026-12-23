@@ -1,10 +1,17 @@
 ---
+import { PFSearch } from 'astro-pure/components/pages'
 import PageLayout from '@/layouts/BaseLayout.astro'
 import PageIntro from '@/components/PageIntro.astro'
-import { PFSearch } from 'astro-pure/components/pages'
 ---
 
-<PageLayout meta={{ title: 'Search', ogImage: '/og/search.png' }} highlightColor='hsl(var(--primary))'>
-  <PageIntro kicker='Find anything' title='Search' copy='Search across news, publications, and pages.' />
+<PageLayout
+  meta={{ title: 'Search', ogImage: '/og/search.png' }}
+  highlightColor='hsl(var(--primary))'
+>
+  <PageIntro
+    kicker='Find anything'
+    title='Search'
+    copy='Search across news, publications, and pages.'
+  />
   <PFSearch />
 </PageLayout>

@@ -2,10 +2,14 @@
 import { Icon } from 'astro-pure/user'
 import config from '@/site-config'
 
+interface Props {
+  over?: boolean | 'human'
+}
+const { over } = Astro.props
 const current = Astro.url.pathname
 ---
 
-<header class='site-header'>
+<header class:list={['site-header', over && 'over', over === 'human' && 'over-human']}>
   <a class='brand' href='/' aria-label='Mathieu Celerier — home'>Mathieu Celerier</a>
   <nav aria-label='Main navigation'>
     {
@@ -67,14 +71,34 @@ const current = Astro.url.pathname
     display: flex;
     align-items: center;
     gap: 2rem;
-    padding: 1.5rem 0;
-    border-bottom: 1px solid hsl(var(--border));
+    height: var(--header-height);
+  }
+  /* On a coloured ground: everything takes the colour that reads on it. */
+  .over {
+    position: relative;
+    z-index: 3;
+    color: #fff;
+  }
+  .over-human {
+    color: hsl(var(--ink));
+  }
+  .over nav a,
+  .over nav a[aria-current],
+  .over a:hover {
+    color: inherit;
+  }
+  .over .controls a:hover,
+  .over .controls button:hover {
+    background: rgb(255 255 255 / 0.18);
+  }
+  .over :focus-visible {
+    outline-color: currentColor;
   }
   .brand {
     margin-right: auto;
-    font-size: var(--text-body);
-    font-weight: 600;
-    letter-spacing: -0.012em;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
     white-space: nowrap;
   }
   nav {
@@ -82,14 +106,16 @@ const current = Astro.url.pathname
     gap: 1.4rem;
   }
   nav a {
-    font-size: var(--text-caption);
-    color: hsl(var(--muted-foreground));
+    font-size: var(--text-body);
+    font-weight: 500;
+    color: hsl(var(--foreground));
     padding: 0.5rem 0;
   }
   nav a[aria-current] {
     color: hsl(var(--primary));
     text-decoration: underline;
-    text-underline-offset: 0.5rem;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.4rem;
   }
   .controls {
     display: flex;
@@ -116,15 +142,14 @@ const current = Astro.url.pathname
   @media (max-width: 767px) {
     .site-header {
       flex-wrap: wrap;
-      gap: 0.5rem;
-      padding: 1rem 0 0.5rem;
+      gap: 0 0.5rem;
+      align-content: center;
     }
     nav {
       order: 3;
       width: 100%;
       justify-content: space-between;
       gap: 0.5rem;
-      padding-top: 0.4rem;
     }
   }
 </style>

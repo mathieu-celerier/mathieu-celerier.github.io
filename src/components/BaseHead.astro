@@ -30,10 +30,10 @@ const socialImageURL = new URL(ogImage ? ogImage : config.socialCard, Astro.url)
 <link rel='manifest' href='/favicon/site.webmanifest' />
 
 {/* Font preloads */}
-<Font cssVariable='--font-satoshi' preload={[{ subset: 'latin', style: 'normal' }]} />
+<Font cssVariable='--font-archivo' preload={[{ subset: 'latin', style: 'normal' }]} />
 <style>
   body {
-    font-family: var(--font-satoshi);
+    font-family: var(--font-archivo);
   }
 </style>
 
@@ -46,8 +46,8 @@ const socialImageURL = new URL(ogImage ? ogImage : config.socialCard, Astro.url)
 <meta content={config.author} name='author' />
 
 {/* Theme Color */}
-<meta content='#faf8f4' name='theme-color' media='(prefers-color-scheme: light)' />
-<meta content='#0d1320' name='theme-color' media='(prefers-color-scheme: dark)' />
+<meta content='#ffffff' name='theme-color' media='(prefers-color-scheme: light)' />
+<meta content='#0c1020' name='theme-color' media='(prefers-color-scheme: dark)' />
 <meta name='color-scheme' content='light dark' />
 
 {/* Open Graph / Facebook */}

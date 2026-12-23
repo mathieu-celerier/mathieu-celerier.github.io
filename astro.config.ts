@@ -96,20 +96,21 @@ export default defineConfig({
     svgo: true,
     // Enable font preloading and optimization
     // https://docs.astro.build/en/reference/experimental-flags/fonts/
-    // Self-hosted locally (src/assets/fonts/satoshi) instead of fetched from the
-    // Fontshare API, so builds are reproducible offline and don't retry a network
-    // call on every dev/build run.
+    // Self-hosted locally so builds are reproducible offline. One variable file covers every
+    // weight and width (SIL Open Font License, see src/assets/fonts/archivo/LICENSE).
     fonts: [
       {
-        name: 'Satoshi',
-        cssVariable: '--font-satoshi',
+        name: 'Archivo',
+        cssVariable: '--font-archivo',
         provider: fontProviders.local(),
         options: {
           variants: [
-            { weight: 400, style: 'normal', src: ['./src/assets/fonts/satoshi/satoshi-400-normal.woff2'] },
-            { weight: 400, style: 'italic', src: ['./src/assets/fonts/satoshi/satoshi-400-italic.woff2'] },
-            { weight: 500, style: 'normal', src: ['./src/assets/fonts/satoshi/satoshi-500-normal.woff2'] },
-            { weight: 500, style: 'italic', src: ['./src/assets/fonts/satoshi/satoshi-500-italic.woff2'] }
+            {
+              weight: '100 900',
+              stretch: '62% 125%',
+              style: 'normal',
+              src: ['./src/assets/fonts/archivo/archivo-latin-wdth-normal.woff2']
+            }
           ]
         }
       }

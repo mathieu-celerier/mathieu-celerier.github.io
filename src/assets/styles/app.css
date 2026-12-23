@@ -1,30 +1,38 @@
 /* Theme */
 :root {
-  /* Precision research studio: warm paper, ink and cobalt. Components only
-     consume semantic tokens, so the dark theme is an intentional companion. */
-  --primary: 221 83% 43%;
-  --link: 221 83% 37%;
-  --signal: 12 78% 45%;
-  --foreground: 222 38% 13%;
-  --muted-foreground: 218 17% 36%;
-  --background: 42 38% 97%;
-  --muted: 218 27% 93%;
-  --card: 42 45% 99%;
-  --experiment-background: 220 24% 92%;
-  --experiment-foreground: 222 38% 13%;
+  /* Three colours carry meaning everywhere: blue is the robot moving, yellow is a person
+     acting, red is force between them. Everything else is ink on white. */
+  --robot: 229 78% 47%;
+  --human: 44 100% 56%;
+  --force: 8 92% 52%;
+  --ink: 229 46% 12%;
+
+  --primary: 229 78% 47%;
+  --link: 229 78% 43%;
+  --signal: 8 84% 45%;
+  --foreground: 229 46% 12%;
+  --muted-foreground: 228 16% 34%;
+  --background: 0 0% 100%;
+  --muted: 228 38% 95%;
+  --card: 0 0% 100%;
+  --experiment-background: 228 44% 94%;
+  --experiment-foreground: 229 46% 12%;
 
   /* Basic */
-  --border: 217 22% 78%;
-  --input: 218 27% 90%;
-  --ring: 221 83% 43%;
+  --border: 228 20% 82%;
+  --input: 228 30% 91%;
+  --ring: 229 78% 47%;
   --radius: 0.75rem;
 
   /* Type scale. Drawings and a few one-off display titles set their own size. */
-  --text-label: 0.75rem;
-  --text-caption: 0.8125rem;
-  --text-small: 0.875rem;
-  --text-body: 1rem;
-  --text-lead: 1.125rem;
+  --header-height: 5rem;
+  /* Space on each side of the page; content is at most 84rem wide. */
+  --gutter: max(1.25rem, 4vw, calc(50vw - 42rem));
+  --text-label: 0.8125rem;
+  --text-caption: 0.875rem;
+  --text-small: 0.9375rem;
+  --text-body: 1.0625rem;
+  --text-lead: 1.25rem;
   --text-title: 1.4rem;
   --text-heading: 1.8rem;
   --heading-sub: clamp(1.5rem, 2.7vw, 2.4rem);
@@ -33,21 +41,24 @@
   --heading-page: clamp(2.3rem, 6vw, 4.4rem);
 }
 .dark {
-  --primary: 213 100% 72%;
-  --link: 213 100% 75%;
-  --signal: 18 92% 68%;
-  --foreground: 210 30% 94%;
-  --muted-foreground: 215 17% 70%;
-  --background: 222 34% 8%;
-  --muted: 220 25% 14%;
-  --card: 222 29% 12%;
-  --experiment-background: 220 28% 13%;
-  --experiment-foreground: 210 30% 94%;
+  --robot: 229 72% 42%;
+  --human: 43 96% 53%;
+
+  --primary: 226 100% 76%;
+  --link: 226 100% 79%;
+  --signal: 10 95% 68%;
+  --foreground: 226 40% 95%;
+  --muted-foreground: 226 18% 73%;
+  --background: 228 44% 8%;
+  --muted: 228 32% 15%;
+  --card: 228 36% 12%;
+  --experiment-background: 228 34% 13%;
+  --experiment-foreground: 226 40% 95%;
 
   /* Basic */
-  --border: 216 20% 26%;
-  --input: 220 25% 17%;
-  --ring: 213 100% 72%;
+  --border: 228 22% 28%;
+  --input: 228 28% 18%;
+  --ring: 226 100% 76%;
 }
 :root {
   --un-default-border-color: hsl(var(--border) / 1);
@@ -65,14 +76,18 @@ html.dark {
 body {
   margin: 0;
 }
+.page {
+  padding-inline: var(--gutter);
+}
 body {
+  overflow-x: clip;
   font-size: var(--text-body);
   line-height: 1.6;
 }
 .editorial-button {
   min-height: 44px;
-  padding: 0.5rem 0.85rem;
-  border-radius: 4px;
+  padding: 0.5rem 1.1rem;
+  border-radius: 100vw;
   background: transparent;
   color: hsl(var(--foreground));
   border-color: hsl(var(--border));
@@ -147,24 +162,8 @@ a {
   }
 }
 
-/* Signature background: subtle technical grid texture for hero regions.
-   Uses foreground-derived alpha so it stays faint and adapts automatically
-   between light and dark mode. Masked to fade out toward the bottom so it
-   only reads as texture near the top of the section. */
-.hero-grid-bg {
-  position: relative;
-  isolation: isolate;
-}
-.hero-grid-bg::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(hsl(var(--foreground) / 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, hsl(var(--foreground) / 0.055) 1px, transparent 1px);
-  background-size: 36px 36px;
-  mask-image: linear-gradient(180deg, black, transparent 85%);
-  -webkit-mask-image: linear-gradient(180deg, black, transparent 85%);
+@media (max-width: 767px) {
+  :root {
+    --header-height: 6.25rem;
+  }
 }

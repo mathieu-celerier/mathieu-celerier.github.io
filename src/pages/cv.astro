@@ -562,8 +562,6 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
   .cv-shell {
     display: grid;
     gap: clamp(3rem, 7vw, 6rem);
-    max-width: 78rem;
-    margin: 0 auto;
     padding-top: 0.75rem;
   }
 
@@ -626,7 +624,7 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
 
   .cv-focus li span {
     color: hsl(var(--primary));
-    font: var(--text-label) monospace;
+    font: 600 var(--text-caption) var(--font-archivo);
   }
 
   .cv-focus li a {
@@ -644,7 +642,7 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
     display: grid;
     gap: 1.4rem;
     padding: clamp(2rem, 5vw, 4rem) 0;
-    border-inline: 0;
+    border-width: 0 0 1px;
     border-radius: 0;
   }
 
@@ -674,10 +672,10 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
 
   .cv-title {
     font-size: var(--heading-page);
-    line-height: 1.05;
-    font-family: Georgia, serif;
-    font-style: italic;
-    font-weight: 400;
+    line-height: 1;
+    font-weight: 750;
+    font-stretch: 108%;
+    letter-spacing: -0.035em;
     max-width: 10ch;
   }
 
@@ -801,8 +799,6 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
 
   .cv-fact-label {
     font-size: var(--text-caption);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
   }
 
   .cv-section {
@@ -820,9 +816,7 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
     display: flex;
     align-items: center;
     gap: 0.9rem;
-    font:
-      italic var(--text-heading) / 1.1 Georgia,
-      serif;
+    font: 700 var(--text-heading) / 1.1 var(--font-archivo);
     line-height: 1.05;
   }
 
@@ -889,7 +883,6 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
     margin-top: 0.25rem;
     font-size: var(--text-caption);
     font-weight: 700;
-    letter-spacing: 0.06em;
     color: hsl(var(--muted-foreground) / 1);
     font-variant-numeric: tabular-nums;
   }
@@ -939,7 +932,7 @@ const timelineTicks = [2016, 2018, 2020, 2022, 2024, 2026].map((year) => ({
     background: hsl(var(--background) / 1);
     color: hsl(var(--foreground) / 1);
     font-size: var(--text-caption);
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.4;
     box-shadow: 0 12px 30px -16px rgba(15, 23, 42, 0.5);
     opacity: 0;
