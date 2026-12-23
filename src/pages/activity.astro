@@ -31,6 +31,8 @@ function youtubeId(url?: string): string | null {
 }
 
 const featuredTalk = talks[0]
+// The featured talk is not repeated in the list below it.
+const otherTalks = talks.slice(1)
 const featuredVideo = youtubeId(featuredTalk?.links?.video)
 ---
 
@@ -51,7 +53,13 @@ const featuredVideo = youtubeId(featuredTalk?.links?.video)
   <nav class='activity-index' aria-label='Activity sections'>
     <a href='#ongoing'>Ongoing now <span>↓</span></a>
     <a href='#featured'>Featured presentation <span>↓</span></a>
-    <a href='#talks'>Talks & media <span>↓</span></a>
+    {
+      otherTalks.length > 0 && (
+        <a href='#talks'>
+          More talks <span>↓</span>
+        </a>
+      )
+    }
     <a href='#updates'>Research log <span>↓</span></a>
   </nav>
 
@@ -107,50 +115,52 @@ const featuredVideo = youtubeId(featuredTalk?.links?.video)
     ) : null
   }
 
-  <section class='talks' id='talks'>
-    <header class='section-heading'>
-      <p class='section-label'>Talks & media</p>
-      <h2>Public presentations.</h2>
-    </header>
-    <div class='talk-list'>
-      {
-        talks.map((talk, index) => (
-          <article data-reveal>
-            <span class='talk-index'>0{index + 1}</span>
-            <time datetime={talk.date}>{formatDate(talk.date)}</time>
-            <div>
-              <h3>{talk.title}</h3>
-              <p>
-                {talk.event} · {talk.location}
-              </p>
-            </div>
-            <div class='talk-actions'>
-              {talk.links?.slides ? (
-                <a href={talk.links.slides} target='_blank' rel='noreferrer'>
-                  Slides ↗
-                </a>
-              ) : null}
-              {talk.links?.video ? (
-                <a href={talk.links.video} target='_blank' rel='noreferrer'>
-                  Video ↗
-                </a>
-              ) : null}
-              {talk.links?.poster ? (
-                <a href={talk.links.poster} target='_blank' rel='noreferrer'>
-                  Poster ↗
-                </a>
-              ) : null}
-              {talk.links?.website ? (
-                <a href={talk.links.website} target='_blank' rel='noreferrer'>
-                  Website ↗
-                </a>
-              ) : null}
-            </div>
-          </article>
-        ))
-      }
-    </div>
-  </section>
+  {
+    otherTalks.length > 0 && (
+      <section class='talks' id='talks'>
+        <header class='section-heading'>
+          <p class='section-label'>More talks</p>
+          <h2>Other presentations.</h2>
+        </header>
+        <div class='talk-list'>
+          {otherTalks.map((talk, index) => (
+            <article data-reveal>
+              <span class='talk-index'>0{index + 2}</span>
+              <time datetime={talk.date}>{formatDate(talk.date)}</time>
+              <div>
+                <h3>{talk.title}</h3>
+                <p>
+                  {talk.event} · {talk.location}
+                </p>
+              </div>
+              <div class='talk-actions'>
+                {talk.links?.slides ? (
+                  <a href={talk.links.slides} target='_blank' rel='noreferrer'>
+                    Slides ↗
+                  </a>
+                ) : null}
+                {talk.links?.video ? (
+                  <a href={talk.links.video} target='_blank' rel='noreferrer'>
+                    Video ↗
+                  </a>
+                ) : null}
+                {talk.links?.poster ? (
+                  <a href={talk.links.poster} target='_blank' rel='noreferrer'>
+                    Poster ↗
+                  </a>
+                ) : null}
+                {talk.links?.website ? (
+                  <a href={talk.links.website} target='_blank' rel='noreferrer'>
+                    Website ↗
+                  </a>
+                ) : null}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    )
+  }
 
   <section class='updates' id='updates'>
     <header class='section-heading'>
@@ -172,7 +182,7 @@ const featuredVideo = youtubeId(featuredTalk?.links?.video)
   }
   .activity-index {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
     margin: 2.5rem 0 6rem;
     border-block: 1px solid hsl(var(--border));
   }
