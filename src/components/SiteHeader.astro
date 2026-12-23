@@ -3,13 +3,13 @@ import { Icon } from 'astro-pure/user'
 import config from '@/site-config'
 
 interface Props {
-  over?: boolean | 'human'
+  over?: boolean
 }
 const { over } = Astro.props
 const current = Astro.url.pathname
 ---
 
-<header class:list={['site-header', over && 'over', over === 'human' && 'over-human']}>
+<header class:list={['site-header', over && 'over']}>
   <a class='brand' href='/' aria-label='Mathieu Celerier — home'>Mathieu Celerier</a>
   <nav aria-label='Main navigation'>
     {
@@ -73,26 +73,14 @@ const current = Astro.url.pathname
     gap: 2rem;
     height: var(--header-height);
   }
-  /* On a coloured ground: everything takes the colour that reads on it. */
+  /* Above the studio ground that opens some pages. */
   .over {
     position: relative;
     z-index: 3;
-    color: #fff;
-  }
-  .over-human {
-    color: hsl(var(--ink));
-  }
-  .over nav a,
-  .over nav a[aria-current],
-  .over a:hover {
-    color: inherit;
   }
   .over .controls a:hover,
   .over .controls button:hover {
-    background: rgb(255 255 255 / 0.18);
-  }
-  .over :focus-visible {
-    outline-color: currentColor;
+    background: hsl(var(--foreground) / 0.08);
   }
   .brand {
     margin-right: auto;

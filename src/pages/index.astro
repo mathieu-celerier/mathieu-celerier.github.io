@@ -163,11 +163,10 @@ const films = [
 <style>
   .title {
     margin: 0;
-    font-size: clamp(2.2rem, 4.8vw, 4.6rem);
-    font-weight: 750;
-    font-stretch: 108%;
-    line-height: 0.98;
-    letter-spacing: -0.035em;
+    font-size: clamp(1.9rem, 3.3vw, 3.1rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
   main > section {
@@ -250,8 +249,8 @@ const films = [
   .papers h3 {
     max-width: 48rem;
     margin: 0;
-    font-size: clamp(1.35rem, 2.3vw, 2rem);
-    font-weight: 650;
+    font-size: clamp(1.25rem, 1.9vw, 1.6rem);
+    font-weight: 600;
     line-height: 1.15;
     letter-spacing: -0.02em;
     text-wrap: balance;
@@ -293,9 +292,8 @@ const films = [
     gap: 2.5rem clamp(2rem, 6vw, 6rem);
     margin-inline: calc(50% - 50vw);
     margin-bottom: -5rem;
-    padding: clamp(4rem, 9vw, 8rem) var(--gutter);
-    background: hsl(var(--human));
-    color: hsl(var(--ink));
+    padding: clamp(3.5rem, 7vw, 6rem) var(--gutter);
+    background: hsl(var(--stage));
   }
   .contact .mail {
     display: inline-grid;
@@ -304,8 +302,8 @@ const films = [
     margin-top: 2rem;
     padding: 0 1.6rem;
     border-radius: 100vw;
-    background: hsl(var(--ink));
-    color: hsl(var(--human));
+    background: hsl(var(--foreground));
+    color: hsl(var(--background));
     font-weight: 600;
     transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.6, 1);
   }
@@ -324,7 +322,7 @@ const films = [
   }
   .contact li {
     padding: 0.9rem 0;
-    border-top: 1px solid hsl(var(--ink) / 0.35);
+    border-top: 1px solid hsl(var(--foreground) / 0.2);
   }
 
   @media (max-width: 767px) {

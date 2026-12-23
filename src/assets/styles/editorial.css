@@ -30,10 +30,9 @@
 .section-title {
   margin: 0.7rem 0 1.2rem;
   font-size: var(--heading-section);
-  font-weight: 700;
-  font-stretch: 105%;
-  line-height: 1.02;
-  letter-spacing: -0.03em;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 .section-title-minor {

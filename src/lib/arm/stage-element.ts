@@ -28,12 +28,7 @@ const NARROW: Record<Mode, View> = {
   yield: { ...WIDE.yield, distance: 3.1, screen: [0.5, 0.25] },
   partner: { ...WIDE.partner, distance: 3, screen: [0.5, 0.25] }
 }
-const BOUNCE: Record<Mode, string> = {
-  hero: '#3557e8',
-  move: '#3557e8',
-  yield: '#ffc93a',
-  partner: '#8c8fa8'
-}
+const BOUNCE = '#d5dcd9'
 
 interface Grab {
   link: number
@@ -229,7 +224,7 @@ class ArmStage extends HTMLElement {
     const { mode, compliance } = this.arm
     const strength = byVisitor ? 1.25 : 1
     let direction: Vec3 = [0, 12 * side, 16]
-    if (mode === 'move') direction = [4, 0, side > 0 ? 30 : -22]
+    if (mode === 'move') direction = [6 * side, 0, 27]
     if (mode === 'yield') direction = compliance === 'door' ? [15 * side, 0, 0] : [0, 17 * side, 11]
     if (mode === 'partner') direction = [0, 10 * side, 0]
     this.shove = {
@@ -345,7 +340,7 @@ class ArmStage extends HTMLElement {
     this.peg += (Number(arm.mode === 'partner') - this.peg) * ease(6)
     this.doorShown += (Number(door && arm.door.engaged > 0) - this.doorShown) * ease(7)
 
-    scene.look(this.view, BOUNCE[arm.mode])
+    scene.look(this.view, BOUNCE)
     scene.pose(arm.frames)
     scene.props({ peg: this.peg, door: this.doorShown, angle: arm.door.theta - Math.PI / 2 })
     scene.render()

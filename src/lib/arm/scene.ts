@@ -103,7 +103,7 @@ export class ArmScene {
   private scene = new Scene()
   private links: Mesh[] = []
   private key = new DirectionalLight(0xffffff, 3)
-  private hemisphere = new HemisphereLight(0xffffff, 0x3355dd, 1.1)
+  private hemisphere = new HemisphereLight(0xffffff, 0xd5dcd9, 1.1)
   private peg = new Group()
   private fixture: Mesh
   private door = new Group()
@@ -127,7 +127,7 @@ export class ArmScene {
     pmrem.dispose()
 
     const shell = new MeshStandardMaterial({ color: 0xf7f8fb, roughness: 0.38 })
-    const trim = new MeshStandardMaterial({ color: 0x161c30, roughness: 0.42 })
+    const trim = new MeshStandardMaterial({ color: 0x222927, roughness: 0.42 })
     for (const geometry of parts) {
       const mesh = new Mesh(geometry, [shell, trim])
       mesh.castShadow = mesh.receiveShadow = true
@@ -154,13 +154,13 @@ export class ArmScene {
     })
     this.scene.add(key, key.target, this.hemisphere)
 
-    const floor = new Mesh(new PlaneGeometry(12, 12), new ShadowMaterial({ opacity: 0.26 }))
+    const floor = new Mesh(new PlaneGeometry(12, 12), new ShadowMaterial({ opacity: 0.2 }))
     floor.rotation.x = -Math.PI / 2
     floor.receiveShadow = true
     this.scene.add(floor)
 
     // The part being inserted, held by the tool, and the block it goes into.
-    const metal = new MeshStandardMaterial({ color: 0x161c30, roughness: 0.3, metalness: 0.2 })
+    const metal = new MeshStandardMaterial({ color: 0x222927, roughness: 0.3, metalness: 0.2 })
     const pin = new Mesh(new CylinderGeometry(PEG.radius, PEG.radius, PEG.length, 40), shell)
     pin.position.y = PEG.length / 2
     const holder = new Mesh(new CylinderGeometry(0.034, 0.034, 0.03, 40), metal)

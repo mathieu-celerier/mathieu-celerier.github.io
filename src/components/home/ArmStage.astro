@@ -1,6 +1,6 @@
 ---
 // The homepage's opening: four chapters scroll past one simulated arm that stays on screen.
-// The coloured grounds belong to the chapters, so they work without JavaScript or WebGL.
+// The grounds belong to the chapters, so they work without JavaScript or WebGL.
 import { Image } from 'astro:assets'
 import { researchTracks } from '@/data/lab-home'
 
@@ -14,7 +14,7 @@ const [motion, compliance, learning] = researchTracks
   <div class='sticky'>
     <canvas aria-label='Simulated robot arm. Drag it to push it.' role='img'></canvas>
     <svg class='marks' aria-hidden='true'></svg>
-    <p class='hint' aria-hidden='true'><span></span>Grab the arm and pull</p>
+    <p class='hint' aria-hidden='true'><span></span><b>Grab the arm and pull</b></p>
   </div>
 
   <section class='chapter hero' data-mode='hero'>
@@ -37,7 +37,6 @@ const [motion, compliance, learning] = researchTracks
   </section>
 
   <section class='chapter move' data-mode='move' aria-labelledby='move-title'>
-    <span class='word' aria-hidden='true'>Move</span>
     <div class='panel right'>
       <h2 id='move-title'>{motion.question}</h2>
       <p class='detail'>{motion.detail}</p>
@@ -66,7 +65,6 @@ const [motion, compliance, learning] = researchTracks
   </section>
 
   <section class='chapter yield' data-mode='yield' aria-labelledby='yield-title'>
-    <span class='word' aria-hidden='true'>Yield</span>
     <div class='panel'>
       <h2 id='yield-title'>{compliance.question}</h2>
       <p class='detail'>{compliance.detail}</p>
@@ -112,7 +110,6 @@ const [motion, compliance, learning] = researchTracks
   </section>
 
   <section class='chapter partner' data-mode='partner' aria-labelledby='partner-title'>
-    <span class='word' aria-hidden='true'>Learn</span>
     <div class='panel'>
       <h2 id='partner-title'>{learning.question}</h2>
       <p class='detail'>{learning.detail}</p>
@@ -199,27 +196,16 @@ const [motion, compliance, learning] = researchTracks
     padding: 7rem var(--gutter);
     overflow: clip;
     pointer-events: none;
-    background: hsl(var(--ground));
-    color: hsl(var(--on-ground));
+    background: hsl(var(--stage));
   }
   .hero {
     min-height: 100svh;
     padding-top: calc(var(--header-height) + 2rem);
     padding-bottom: 4rem;
   }
-  .hero,
-  .move {
-    --ground: var(--robot);
-    --on-ground: 0 0% 100%;
-  }
-  .yield {
-    --ground: var(--human);
-    --on-ground: var(--ink);
-  }
+  /* One tone for the robot's side, a slightly deeper one for the person's. */
   .partner {
-    --ground: var(--robot);
-    --on-ground: 0 0% 100%;
-    background: linear-gradient(90deg, hsl(var(--robot)) 0 66%, hsl(var(--human)) 66% 100%);
+    background: linear-gradient(90deg, hsl(var(--stage)) 0 66%, hsl(var(--stage-deep)) 66% 100%);
   }
   .panel {
     position: relative;
@@ -236,37 +222,21 @@ const [motion, compliance, learning] = researchTracks
   .panel form {
     pointer-events: auto;
   }
-  .word {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    color: hsl(var(--on-ground) / 0.09);
-    font-size: 40vw;
-    font-weight: 800;
-    font-stretch: 88%;
-    line-height: 0.8;
-    letter-spacing: -0.05em;
-    white-space: nowrap;
-    transform: translate(-50%, -54%);
-    user-select: none;
-  }
 
   h1 {
     margin: 0;
-    font-size: clamp(2.7rem, 5.7vw, 6rem);
-    font-weight: 750;
-    font-stretch: 108%;
-    line-height: 0.96;
-    letter-spacing: -0.035em;
+    font-size: clamp(2.4rem, 4.5vw, 4.5rem);
+    font-weight: 600;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
   h2 {
     margin: 0;
-    font-size: clamp(2rem, 3.7vw, 3.7rem);
-    font-weight: 720;
-    font-stretch: 106%;
-    line-height: 1;
-    letter-spacing: -0.03em;
+    font-size: clamp(1.8rem, 2.8vw, 2.8rem);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
   p {
@@ -294,10 +264,10 @@ const [motion, compliance, learning] = researchTracks
     place-items: center;
     min-height: 3rem;
     padding: 0 1.35rem;
-    border: 2px solid hsl(var(--on-ground));
+    border: 2px solid hsl(var(--foreground));
     border-radius: 100vw;
-    background: hsl(var(--on-ground));
-    color: hsl(var(--ground));
+    background: hsl(var(--foreground));
+    color: hsl(var(--stage));
     font-size: var(--text-body);
     font-weight: 600;
     cursor: pointer;
@@ -308,7 +278,7 @@ const [motion, compliance, learning] = researchTracks
   }
   .button.quiet {
     background: transparent;
-    color: hsl(var(--on-ground));
+    color: hsl(var(--foreground));
   }
   .button:hover {
     transform: translateY(-2px);
@@ -327,10 +297,10 @@ const [motion, compliance, learning] = researchTracks
     color: inherit;
   }
   .button:not(.quiet):hover {
-    color: hsl(var(--ground));
+    color: hsl(var(--stage));
   }
   .panel :focus-visible {
-    outline: 3px solid hsl(var(--on-ground));
+    outline: 3px solid hsl(var(--foreground));
     outline-offset: 3px;
   }
 
@@ -370,19 +340,19 @@ const [motion, compliance, learning] = researchTracks
     min-height: 2.75rem;
     padding: 0 1.05rem;
     border-radius: 0.6rem;
-    background: hsl(var(--on-ground) / 0.12);
+    background: hsl(var(--foreground) / 0.12);
     font-weight: 550;
     transition: background-color 0.18s;
   }
   .choices label:hover span {
-    background: hsl(var(--on-ground) / 0.2);
+    background: hsl(var(--foreground) / 0.2);
   }
   .choices input:checked + span {
-    background: hsl(var(--on-ground));
-    color: hsl(var(--ground));
+    background: hsl(var(--foreground));
+    color: hsl(var(--stage));
   }
   .choices input:focus-visible + span {
-    outline: 3px solid hsl(var(--on-ground));
+    outline: 3px solid hsl(var(--foreground));
     outline-offset: 3px;
   }
   .amount {
@@ -421,12 +391,12 @@ const [motion, compliance, learning] = researchTracks
   input[type='range']::-webkit-slider-runnable-track {
     height: 6px;
     border-radius: 6px;
-    background: hsl(var(--on-ground) / 0.25);
+    background: hsl(var(--foreground) / 0.25);
   }
   input[type='range']::-moz-range-track {
     height: 6px;
     border-radius: 6px;
-    background: hsl(var(--on-ground) / 0.25);
+    background: hsl(var(--foreground) / 0.25);
   }
   input[type='range']::-webkit-slider-thumb {
     appearance: none;
@@ -435,14 +405,14 @@ const [motion, compliance, learning] = researchTracks
     margin-top: -11px;
     border: 0;
     border-radius: 50%;
-    background: hsl(var(--on-ground));
+    background: hsl(var(--foreground));
   }
   input[type='range']::-moz-range-thumb {
     width: 28px;
     height: 28px;
     border: 0;
     border-radius: 50%;
-    background: hsl(var(--on-ground));
+    background: hsl(var(--foreground));
   }
   .solo-note {
     display: none;
@@ -485,7 +455,7 @@ const [motion, compliance, learning] = researchTracks
     stroke-linecap: round;
   }
   .chart .chart-ahead {
-    stroke: hsl(var(--human));
+    stroke: hsl(var(--primary));
     stroke-width: 3;
   }
   figcaption {
@@ -507,7 +477,7 @@ const [motion, compliance, learning] = researchTracks
     border-top: 3px dotted currentColor;
   }
   .key.replanned::before {
-    border-color: hsl(var(--human));
+    border-color: hsl(var(--primary));
   }
 
   /* Graphics over the arm */
@@ -517,58 +487,56 @@ const [motion, compliance, learning] = researchTracks
     stroke-linejoin: round;
   }
   .marks :global(.plan) {
-    stroke: #fff;
+    stroke: hsl(var(--foreground) / 0.55);
     stroke-width: 3;
     stroke-dasharray: 1 10;
   }
   .marks :global(.trail) {
-    stroke: rgb(255 255 255 / 0.55);
+    stroke: hsl(var(--foreground) / 0.25);
     stroke-width: 4;
   }
   .marks :global(.ahead) {
-    stroke: hsl(var(--human));
-    stroke-width: 5;
+    stroke: hsl(var(--primary));
+    stroke-width: 4;
   }
   .marks :global(.target) {
     fill: none;
-    stroke: #fff;
-    stroke-width: 4;
+    stroke: hsl(var(--foreground) / 0.7);
+    stroke-width: 3;
   }
   .marks :global(.axis) {
-    stroke: hsl(var(--ink));
+    stroke: hsl(var(--foreground));
     stroke-width: 4;
     stroke-dasharray: 1 11;
   }
   .marks :global(.gave) {
-    stroke: hsl(var(--robot));
-    stroke-width: 7;
+    stroke: hsl(var(--primary));
+    stroke-width: 5;
   }
   .marks :global(.arrow) {
     fill: hsl(var(--force));
-    stroke: #fff;
+    stroke: hsl(var(--stage));
     stroke-width: 3;
     paint-order: stroke;
   }
   .marks :global(.arrow.helper) {
-    fill: hsl(var(--robot));
+    fill: hsl(var(--primary));
   }
   .marks :global(.label) {
-    fill: hsl(var(--ink));
-    stroke: #fff;
+    fill: hsl(var(--foreground));
+    stroke: hsl(var(--stage));
     stroke-width: 5;
     paint-order: stroke;
     stroke-linejoin: round;
     font-size: 15px;
-    font-weight: 650;
+    font-weight: 600;
   }
   .hint {
     position: absolute;
     top: 0;
     left: 0;
     margin: 0;
-    padding: 0 0 0 2.4rem;
-    color: #fff;
-    font-weight: 600;
+    color: hsl(var(--foreground));
     white-space: nowrap;
     opacity: 0;
     pointer-events: none;
@@ -577,6 +545,13 @@ const [motion, compliance, learning] = researchTracks
   .hint.shown {
     opacity: 1;
   }
+  /* Below the tool, where the arm never is. */
+  .hint b {
+    position: absolute;
+    top: 2.4rem;
+    font-weight: 600;
+    transform: translateX(-50%);
+  }
   .hint span {
     position: absolute;
     top: 0;
@@ -584,7 +559,7 @@ const [motion, compliance, learning] = researchTracks
     width: 3.2rem;
     height: 3.2rem;
     margin: -1.6rem;
-    border: 3px solid #fff;
+    border: 2px solid hsl(var(--foreground));
     border-radius: 50%;
     animation: beckon 1.8s ease-out infinite;
   }
@@ -656,15 +631,10 @@ const [motion, compliance, learning] = researchTracks
       width: 100%;
       height: 50%;
     }
-    .word {
-      top: 0;
-      transform: translate(-50%, 45%);
-      font-size: 42vw;
-    }
     .partner {
       background:
-        linear-gradient(hsl(var(--robot)), hsl(var(--robot))) bottom / 100% 54svh no-repeat,
-        linear-gradient(90deg, hsl(var(--robot)) 0 50%, hsl(var(--human)) 50% 100%);
+        linear-gradient(hsl(var(--stage)), hsl(var(--stage))) bottom / 100% 54svh no-repeat,
+        linear-gradient(90deg, hsl(var(--stage)) 0 50%, hsl(var(--stage-deep)) 50% 100%);
     }
   }
   /* A phone has room for the arm and its controls, or for the detail, not both. */

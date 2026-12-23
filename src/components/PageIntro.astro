@@ -3,15 +3,15 @@ interface Props {
   kicker: string
   title: string
   copy?: string
-  /** Colour of the opening: robot (blue), human (yellow), split (both), or none. */
-  tone?: 'robot' | 'human' | 'split'
+  /** Open on the studio ground, which runs up behind the header. Set `masthead` on the layout too. */
+  ground?: boolean
   back?: { href: string; label: string }
 }
 
-const { kicker, title, copy, tone, back } = Astro.props
+const { kicker, title, copy, ground, back } = Astro.props
 ---
 
-<section class:list={['page-intro', tone && `ground ${tone}`]}>
+<section class:list={['page-intro', ground && 'ground']}>
   <p class='intro-kicker'>
     {back && <a href={back.href}>← {back.label}</a>}
     <span>{kicker}</span>
@@ -26,30 +26,15 @@ const { kicker, title, copy, tone, back } = Astro.props
     margin: clamp(2rem, 5vw, 4rem) 0 clamp(2.5rem, 5vw, 4rem);
   }
   .ground {
-    --on-ground: 0 0% 100%;
     margin-top: calc(-1 * var(--header-height));
-    padding: calc(var(--header-height) + clamp(2.5rem, 7vw, 6rem)) 0 clamp(2.5rem, 6vw, 5rem);
-    color: hsl(var(--on-ground));
+    padding: calc(var(--header-height) + clamp(2.5rem, 6vw, 5rem)) 0 clamp(2.5rem, 5vw, 4.5rem);
   }
   .ground::before {
     content: '';
     position: absolute;
     z-index: -1;
     inset: 0 calc(50% - 50vw);
-    background: hsl(var(--robot));
-  }
-  .human {
-    --on-ground: var(--ink);
-  }
-  .human::before {
-    background: hsl(var(--human));
-  }
-  .split::before {
-    /* The yellow starts below the header, whose white text would vanish on it. */
-    background:
-      linear-gradient(hsl(var(--robot)), hsl(var(--robot))) top / 100% var(--header-height)
-        no-repeat,
-      linear-gradient(90deg, hsl(var(--robot)) 0 86%, hsl(var(--human)) 86%);
+    background: hsl(var(--stage));
   }
   .intro-kicker {
     display: flex;
@@ -63,13 +48,12 @@ const { kicker, title, copy, tone, back } = Astro.props
     text-underline-offset: 0.25em;
   }
   .page-intro-title {
-    max-width: 17ch;
+    max-width: 20ch;
     margin: 0;
-    font-size: clamp(2.6rem, 6.4vw, 5.6rem);
-    font-weight: 750;
-    font-stretch: 108%;
-    line-height: 0.97;
-    letter-spacing: -0.035em;
+    font-size: clamp(2.3rem, 4.6vw, 4.2rem);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
   .page-intro-copy {
@@ -77,16 +61,6 @@ const { kicker, title, copy, tone, back } = Astro.props
     margin: 1.5rem 0 0;
     font-size: var(--text-lead);
     line-height: 1.5;
-  }
-  .split .intro-kicker {
-    max-width: 78vw;
-  }
-  .split .page-intro-title,
-  .split .page-intro-copy {
-    max-width: min(17ch, 78vw);
-  }
-  .split .page-intro-copy {
-    max-width: min(40rem, 74vw);
   }
   .page-intro:not(.ground) .page-intro-copy {
     color: hsl(var(--muted-foreground));

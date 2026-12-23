@@ -1,27 +1,26 @@
 /* Theme */
 :root {
-  /* Three colours carry meaning everywhere: blue is the robot moving, yellow is a person
-     acting, red is force between them. Everything else is ink on white. */
-  --robot: 229 78% 47%;
-  --human: 44 100% 56%;
-  --force: 8 92% 52%;
-  --ink: 229 46% 12%;
+  /* Quiet studio: the grey-green backdrop of the portrait, dark text, one deep green for what
+     the robot does and one clay red for force. */
+  --stage: 160 6% 87%;
+  --stage-deep: 162 7% 80%;
+  --force: 11 54% 49%;
 
-  --primary: 229 78% 47%;
-  --link: 229 78% 43%;
-  --signal: 8 84% 45%;
-  --foreground: 229 46% 12%;
-  --muted-foreground: 228 16% 34%;
-  --background: 0 0% 100%;
-  --muted: 228 38% 95%;
-  --card: 0 0% 100%;
-  --experiment-background: 228 44% 94%;
-  --experiment-foreground: 229 46% 12%;
+  --primary: 172 30% 25%;
+  --link: 172 32% 24%;
+  --signal: 11 54% 43%;
+  --foreground: 170 14% 13%;
+  --muted-foreground: 168 7% 34%;
+  --background: 150 10% 99%;
+  --muted: 160 11% 94%;
+  --card: 150 10% 99%;
+  --experiment-background: 160 11% 93%;
+  --experiment-foreground: 170 14% 13%;
 
   /* Basic */
-  --border: 228 20% 82%;
-  --input: 228 30% 91%;
-  --ring: 229 78% 47%;
+  --border: 160 9% 83%;
+  --input: 160 10% 90%;
+  --ring: 172 30% 25%;
   --radius: 0.75rem;
 
   /* Type scale. Drawings and a few one-off display titles set their own size. */
@@ -36,29 +35,30 @@
   --text-title: 1.4rem;
   --text-heading: 1.8rem;
   --heading-sub: clamp(1.5rem, 2.7vw, 2.4rem);
-  --heading-minor: clamp(2rem, 3.6vw, 3.4rem);
-  --heading-section: clamp(2.2rem, 4vw, 4rem);
-  --heading-page: clamp(2.3rem, 6vw, 4.4rem);
+  --heading-minor: clamp(1.7rem, 2.6vw, 2.5rem);
+  --heading-section: clamp(1.9rem, 3vw, 2.9rem);
+  --heading-page: clamp(2.2rem, 4.4vw, 3.8rem);
 }
 .dark {
-  --robot: 229 72% 42%;
-  --human: 43 96% 53%;
+  --stage: 168 9% 17%;
+  --stage-deep: 168 10% 23%;
+  --force: 12 62% 62%;
 
-  --primary: 226 100% 76%;
-  --link: 226 100% 79%;
-  --signal: 10 95% 68%;
-  --foreground: 226 40% 95%;
-  --muted-foreground: 226 18% 73%;
-  --background: 228 44% 8%;
-  --muted: 228 32% 15%;
-  --card: 228 36% 12%;
-  --experiment-background: 228 34% 13%;
-  --experiment-foreground: 226 40% 95%;
+  --primary: 164 26% 71%;
+  --link: 164 28% 74%;
+  --signal: 12 66% 69%;
+  --foreground: 150 10% 93%;
+  --muted-foreground: 160 6% 69%;
+  --background: 168 11% 10%;
+  --muted: 168 10% 16%;
+  --card: 168 10% 13%;
+  --experiment-background: 168 10% 14%;
+  --experiment-foreground: 150 10% 93%;
 
   /* Basic */
-  --border: 228 22% 28%;
-  --input: 228 28% 18%;
-  --ring: 226 100% 76%;
+  --border: 166 8% 28%;
+  --input: 168 10% 18%;
+  --ring: 164 26% 71%;
 }
 :root {
   --un-default-border-color: hsl(var(--border) / 1);

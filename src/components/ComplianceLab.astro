@@ -111,9 +111,9 @@ const arrows = { up: '↑', down: '↓', left: '←', right: '→' }
             <stop offset='1' class='metal-dark'></stop>
           </linearGradient>
           <linearGradient id={`${uid}-blue`} x1='0' x2='1' y1='0' y2='1'>
-            <stop stop-color='#91c6ff'></stop>
-            <stop offset='.5' stop-color='#397cf1'></stop>
-            <stop offset='1' stop-color='#183e9e'></stop>
+            <stop stop-color='#8b9895'></stop>
+            <stop offset='.5' stop-color='#48544f'></stop>
+            <stop offset='1' stop-color='#222927'></stop>
           </linearGradient>
           <pattern id={`${uid}-grid`} width='42' height='42' patternUnits='userSpaceOnUse'>
             <path d='M42 0H0V42' fill='none' stroke='currentColor' stroke-opacity='.1'></path>
@@ -344,9 +344,9 @@ const arrows = { up: '↑', down: '↓', left: '←', right: '→' }
 
 <style>
   .lab {
-    --lab-edge: #3a4a63;
+    --lab-edge: #4b5653;
     --lab-highlight: #fff;
-    --lab-grip: #283b5e;
+    --lab-grip: #2b3432;
     display: block;
     overflow: hidden;
     border: 1px solid hsl(var(--border));
@@ -356,9 +356,9 @@ const arrows = { up: '↑', down: '↓', left: '←', right: '→' }
     container-type: inline-size;
   }
   :global(html.dark) .lab {
-    --lab-edge: #182b50;
-    --lab-highlight: #e3edff;
-    --lab-grip: #a5c4f7;
+    --lab-edge: #141a18;
+    --lab-highlight: #eef2f0;
+    --lab-grip: #c3cfca;
   }
   .lab [data-off] {
     display: none !important;
@@ -644,13 +644,13 @@ const arrows = { up: '↑', down: '↓', left: '←', right: '→' }
   }
 
   .metal-light {
-    stop-color: #f7faff;
+    stop-color: #fbfcfb;
   }
   .metal-mid {
-    stop-color: #bac9df;
+    stop-color: #dfe5e2;
   }
   .metal-dark {
-    stop-color: #586f98;
+    stop-color: #a9b4b0;
   }
   .grid {
     color: hsl(var(--foreground));
