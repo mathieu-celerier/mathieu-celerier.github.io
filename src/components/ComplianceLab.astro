@@ -1,746 +1,345 @@
 ---
-import { DOOR, doorHandle, forwardKinematics, inverseKinematics, toView } from '../lib/compliance-sim.js'
+import { labModes, type Mode } from '@/data/compliance-lab'
+
+import {
+  DOOR,
+  doorHandle,
+  forwardKinematics,
+  inverseKinematics,
+  toView
+} from '../lib/compliance-sim.js'
 import Tex from './Tex.astro'
 
-type Mode = 'inertia' | 'directional' | 'estimation' | 'door'
-
+/** Interactive simulation. State: lib/compliance-lab-state.js; drawing and input: lib/compliance-lab-element.ts. */
 interface Props {
   modes?: Mode[]
   compact?: boolean
 }
 
 const { modes = ['inertia', 'directional', 'estimation', 'door'], compact = false } = Astro.props
-const uid = `cl-${modes.join('-')}`
+const uid = `lab-${modes.join('-')}`
 const initial = modes[0]
+const tabbed = modes.length > 1
 
-const HOME: [number, number] = [1.25, 0.75]
-const start = initial === 'door' ? doorHandle(DOOR.rest) : HOME
-const { elbow, tip } = forwardKinematics(inverseKinematics(start))
+// First frame, drawn on the server so the arm is there before the script runs.
+const { elbow, tip } = forwardKinematics(
+  inverseKinematics(initial === 'door' ? doorHandle(DOOR.rest) : [1.25, 0.75])
+)
 const [bx, by] = toView([0, 0])
 const [ex, ey] = toView(elbow)
 const [tx, ty] = toView(tip)
-const armPath = `M${bx} ${by}L${ex.toFixed(1)} ${ey.toFixed(1)}L${tx.toFixed(1)} ${ty.toFixed(1)}`
-const gripAngle = (Math.atan2(ty - ey, tx - ex) * 180) / Math.PI
 const [hx, hy] = toView(DOOR.hinge)
-
-const copy: Record<Mode, { tab: string; title: string; lead: string }> = {
-  inertia: {
-    tab: 'Inertia',
-    title: String.raw`$\Gamma$ is an inertia ratio.`,
-    lead: String.raw`With external force compensated, a push reaches the task only through $\Gamma\Lambda^{-1}$. $\Gamma = \alpha I$ makes the task respond with effective inertia $\Lambda/\alpha$: $\alpha \to 0$ cannot be moved, $\alpha = 1$ is the arm’s own inertia, $\alpha > 1$ is lighter than the arm.`
-  },
-  directional: {
-    tab: 'Direction',
-    title: 'Each direction can yield differently.',
-    lead: String.raw`The eigenvectors of $\Gamma$ pick directions and its eigenvalues set each one’s inertia ratio: with $\gamma_2 = 0$ the task can only be pushed along $\gamma_1$. $\Gamma$ scales the arm’s own response $\Lambda^{-1}$, drawn dashed — at most poses the arm is already several times easier to move in one direction than another, and $\Gamma$ alone does not remove that.`
-  },
-  estimation: {
-    tab: 'Estimation error',
-    title: 'Rigid directions pay for estimation error.',
-    lead: String.raw`Compensation relies on an estimated external torque. Its error reaches the task as $\left.(I - \Gamma)\,J M^{-1}\varepsilon_\tau\right.$, so it lands on the directions you declared rigid: the orange spread sits across the blue $\Gamma$, and a fully compliant direction is immune.`
-  },
-  door: {
-    tab: 'Virtual door',
-    title: compact ? 'Push a door that isn’t there.' : String.raw`$\Gamma$ generalized: imitate an object.`,
-    lead: compact ? 'Drag the end of the arm. It moves along an arc with the inertia, weight, and friction you choose, as if it were holding a door handle.' : String.raw`Replace $\Gamma\Lambda^{-1}$ with a chosen inertia and add a virtual wrench, $\ddot{e} = \Lambda_v^{-1}(\hat{F}_e + F_v)$. The arm stays rigid off the arc of a virtual hinge; along it the handle has inertia $I_v$, weight and friction — so it moves like a door.`
-  }
-}
+const arm = `M${bx} ${by}L${ex} ${ey}L${tx} ${ty}`
+const gripAngle = (Math.atan2(ty - ey, tx - ex) * 180) / Math.PI
+const arrows = { up: '↑', down: '↓', left: '←', right: '→' }
 ---
 
-<compliance-lab
-  class:list={['lab', { compact }]}
-  data-modes={modes.join(',')}
-  data-mode={initial}
->
+<compliance-lab class:list={['lab', { compact }]} data-mode={initial}>
   <div class='lab-heading'>
     <span><i></i> Interactive simulation</span>
     <span>Simplified model, illustrative values</span>
   </div>
 
-  <div class='lab-body'>
-    <div class='lab-panel'>
-      {
-        modes.length > 1 && (
-          <div class='lab-tabs' role='tablist' aria-label='Behavior to explore' hidden>
-            {modes.map((m) => (
-              <button
-                type='button'
-                role='tab'
-                id={`${uid}-tab-${m}`}
-                aria-controls={`${uid}-panel-${m}`}
-                aria-selected={m === initial ? 'true' : 'false'}
-                tabindex={m === initial ? 0 : -1}
-                data-tab={m}
-              >
-                {copy[m].tab}
-              </button>
-            ))}
-          </div>
-        )
-      }
+  {
+    tabbed && (
+      <div class='lab-tabs' role='tablist' aria-label='Behavior to explore' data-needs-js data-off>
+        {modes.map((m) => (
+          <button
+            type='button'
+            role='tab'
+            id={`${uid}-tab-${m}`}
+            aria-controls={`${uid}-about-${m} ${uid}-controls-${m}`}
+            aria-selected={m === initial ? 'true' : 'false'}
+            tabindex={m === initial ? 0 : -1}
+            data-tab={m}
+          >
+            {labModes[m].tab}
+          </button>
+        ))}
+      </div>
+    )
+  }
 
+  <div class='lab-body'>
+    <div class='lab-about'>
       {
         modes.map((m) => (
           <section
-            class='lab-mode'
-            role={modes.length > 1 ? 'tabpanel' : undefined}
-            id={`${uid}-panel-${m}`}
-            aria-labelledby={modes.length > 1 ? `${uid}-tab-${m}` : undefined}
-            data-panel={m}
-            hidden={m !== initial}
+            role={tabbed ? 'tabpanel' : undefined}
+            id={`${uid}-about-${m}`}
+            aria-labelledby={tabbed ? `${uid}-tab-${m}` : undefined}
+            data-for={m}
+            data-off={m !== initial || undefined}
           >
-            <h3><Tex text={copy[m].title} /></h3>
-            <p class='lab-lead'><Tex text={copy[m].lead} /></p>
-            <div class='lab-controls' hidden>
-              {m === 'inertia' && (
-                <label>
-                  <span><Tex expr={String.raw`\Gamma = \alpha I`} /></span>
-                  <output data-out='alpha'>0.60</output>
-                  <input type='range' data-param='alpha' min='0' max='2' step='0.01' value='0.6' aria-label='Isotropic compliance alpha' />
-                  <span class='ends'><span>0 · immovable</span><span>1 · own inertia</span><span>2 · lighter</span></span>
-                </label>
-              )}
-              {(m === 'directional' || m === 'estimation') && (
-                <>
-                  <label>
-                    <span>Direction of <Tex expr={String.raw`\gamma_1`} /></span>
-                    <output data-out={`${m}Angle`}>{m === 'estimation' ? '0°' : '30°'}</output>
-                    <input type='range' data-param={`${m}Angle`} min='0' max='180' step='1' value={m === 'estimation' ? '0' : '30'} aria-label='Direction of the first compliance eigenvector in degrees' />
-                  </label>
-                  <label>
-                    <span><Tex expr={String.raw`\gamma_1`} /> along</span>
-                    <output data-out={`${m}G1`}>{m === 'estimation' ? '1.00' : '1.00'}</output>
-                    <input type='range' data-param={`${m}G1`} min='0' max='2' step='0.01' value='1' aria-label='Compliance eigenvalue along the chosen direction' />
-                  </label>
-                  <label>
-                    <span><Tex expr={String.raw`\gamma_2`} /> across</span>
-                    <output data-out={`${m}G2`}>0.00</output>
-                    <input type='range' data-param={`${m}G2`} min='0' max='2' step='0.01' value='0' aria-label='Compliance eigenvalue across the chosen direction' />
-                  </label>
-                </>
-              )}
-              {m === 'estimation' && (
-                <label>
-                  <span>Torque estimation error <Tex expr={String.raw`\varepsilon_\tau`} /></span>
-                  <output data-out='errorMagnitude'>0.6 N·m</output>
-                  <input type='range' data-param='errorMagnitude' min='0' max='1.5' step='0.05' value='0.6' aria-label='Magnitude of the external torque estimation error in newton meters' />
-                </label>
-              )}
-              {m === 'door' && (
-                <>
-                  <label>
-                    <span>Virtual inertia <Tex expr='I_v' /></span>
-                    <output data-out='inertia'>0.40 kg·m²</output>
-                    <input type='range' data-param='inertia' min='0.05' max='1.5' step='0.01' value='0.4' aria-label='Virtual door inertia in kilogram square meters' />
-                  </label>
-                  <label>
-                    <span>Weight <Tex expr='m_v' /></span>
-                    <output data-out='mass'>0.0 kg</output>
-                    <input type='range' data-param='mass' min='0' max='3' step='0.1' value='0' aria-label='Virtual door mass in kilograms' />
-                    <span class='ends'><span>0 · vertical hinge</span><span>hatch · 3</span></span>
-                  </label>
-                  <label>
-                    <span>Viscous friction <Tex expr='b_v' /></span>
-                    <output data-out='viscous'>0.30</output>
-                    <input type='range' data-param='viscous' min='0' max='2' step='0.01' value='0.3' aria-label='Virtual viscous friction coefficient' />
-                  </label>
-                  <label>
-                    <span>Coulomb friction <Tex expr='c_v' /></span>
-                    <output data-out='coulomb'>0.20 N·m</output>
-                    <input type='range' data-param='coulomb' min='0' max='1.5' step='0.01' value='0.2' aria-label='Virtual Coulomb friction in newton meters' />
-                  </label>
-                </>
-              )}
+            <h3>{labModes[m].title}</h3>
+            <p>{labModes[m].lead}</p>
+            {!compact && labModes[m].detail && (
+              <p class='detail'>
+                <Tex text={labModes[m].detail} />
+              </p>
+            )}
+            <div class='presets' role='group' aria-label='Examples to try' data-needs-js data-off>
+              {labModes[m].presets.map(({ name, values, push }) => (
+                <button
+                  type='button'
+                  aria-pressed='false'
+                  data-preset={JSON.stringify(values)}
+                  data-shows={push}
+                >
+                  {name}
+                </button>
+              ))}
             </div>
           </section>
         ))
       }
-
-      <details class='lab-push' hidden>
-        <summary>Push without a pointer</summary>
-        <div>
-          <label>
-            <span>Push direction</span>
-            <output data-out='pushAngle'>90°</output>
-            <input type='range' data-param='pushAngle' min='0' max='355' step='5' value='90' aria-label='Direction of the applied push in degrees, zero is right, ninety is up' />
-          </label>
-          <label>
-            <span>Push force</span>
-            <output data-out='pushForce'>0 N</output>
-            <input type='range' data-param='pushForce' min='0' max='30' step='1' value='0' aria-label='Magnitude of the applied push in newtons' />
-          </label>
-        </div>
-      </details>
-
-      <div class='lab-actions' hidden>
-        <button type='button' data-reset>Reset ↺</button>
-        {
-          compact && (
-            <a href='/research/explicit-compliance#virtual-dynamics'>
-              See how it works →
-            </a>
-          )
-        }
-      </div>
-      <noscript><p class='lab-lead'>The interactive simulation needs JavaScript.</p></noscript>
+      <noscript><p>The interactive simulation needs JavaScript.</p></noscript>
     </div>
 
     <figure class='lab-stage'>
-      <svg class='scene' viewBox='80 60 800 500' role='img' aria-labelledby={`${uid}-title`}>
-        <title id={`${uid}-title`}>
-          Two-link robot arm; drag its end-effector to apply a force and watch the response
-        </title>
+      <svg
+        class='scene'
+        data-scene
+        viewBox={initial === 'door' ? '290 105 696 435' : '55 45 840 525'}
+        role='group'
+        aria-label='Two-link robot arm'
+      >
         <defs>
-          <linearGradient id={`${uid}-metal`} x1='0' x2='1' y1='0' y2='1'
-            ><stop class='metal-light'></stop><stop offset='.5' class='metal-mid'></stop><stop
-              offset='1'
-              class='metal-dark'></stop></linearGradient
+          <linearGradient id={`${uid}-metal`} x1='0' x2='1' y1='0' y2='1'>
+            <stop class='metal-light'></stop>
+            <stop offset='.5' class='metal-mid'></stop>
+            <stop offset='1' class='metal-dark'></stop>
+          </linearGradient>
+          <linearGradient id={`${uid}-blue`} x1='0' x2='1' y1='0' y2='1'>
+            <stop stop-color='#91c6ff'></stop>
+            <stop offset='.5' stop-color='#397cf1'></stop>
+            <stop offset='1' stop-color='#183e9e'></stop>
+          </linearGradient>
+          <pattern id={`${uid}-grid`} width='42' height='42' patternUnits='userSpaceOnUse'>
+            <path d='M42 0H0V42' fill='none' stroke='currentColor' stroke-opacity='.1'></path>
+          </pattern>
+          <marker
+            id={`${uid}-arrow`}
+            viewBox='0 0 10 10'
+            refX='8'
+            refY='5'
+            markerWidth='5'
+            markerHeight='5'
+            orient='auto-start-reverse'
           >
-          <linearGradient id={`${uid}-blue`} x1='0' x2='1' y1='0' y2='1'
-            ><stop stop-color='#91c6ff'></stop><stop offset='.5' stop-color='#397cf1'></stop><stop
-              offset='1'
-              stop-color='#183e9e'></stop></linearGradient
-          >
-          <pattern id={`${uid}-grid`} width='42' height='42' patternUnits='userSpaceOnUse'
-            ><path d='M42 0H0V42' fill='none' stroke='currentColor' stroke-opacity='.1'></path></pattern
-          >
-          <marker id={`${uid}-arrow`} viewBox='0 0 10 10' refX='8' refY='5' markerWidth='6' markerHeight='6' orient='auto-start-reverse'>
             <path class='arrowhead' d='M0 0L10 5L0 10Z'></path>
           </marker>
         </defs>
 
-        <rect class='grid' x='80' y='60' width='800' height='500' fill={`url(#${uid}-grid)`}></rect>
-        <path class='reach' data-reach d=''></path>
+        <rect class='grid' x='0' y='0' width='1050' height='620' fill={`url(#${uid}-grid)`}></rect>
 
-        <g class='door' data-door-layer display={initial !== 'door' ? 'none' : undefined}>
-          <path class='door-range' data-door-range d=''></path>
-          <path class='door-panel' data-door-panel d={`M${hx} ${hy}L${hx - 170} ${hy}`}></path>
-          <path class='door-weight' data-door-weight d='' marker-end={`url(#${uid}-arrow)`}></path>
-          <path class='door-mount' d={`M${hx + 14} ${hy - 70}V${hy + 70}M${hx + 14} ${hy - 60}l14 -14M${hx + 14} ${hy - 30}l14 -14M${hx + 14} ${hy}l14 -14M${hx + 14} ${hy + 30}l14 -14M${hx + 14} ${hy + 60}l14 -14M${hx} ${hy}H${hx + 14}`}></path>
+        <g data-for='inertia directional estimation' data-off={initial === 'door' || undefined}>
+          <path class='reach' data-reach></path>
+          <path class='target' data-target d='M-11 0H11M0-11V11'></path>
+        </g>
+
+        <g class='door' data-for='door' data-off={initial !== 'door' || undefined}>
+          <path class='door-range' data-door-range></path>
+          <path class='door-panel' data-door-panel d={`M${hx} ${hy}L${tx} ${ty}`}></path>
+          <path class='door-line' data-door-panel d={`M${hx} ${hy}L${tx} ${ty}`}></path>
+          <path class='door-weight' data-door-weight marker-end={`url(#${uid}-arrow)`}></path>
+          <path
+            class='door-mount'
+            d={`M${hx + 14} ${hy - 70}v140m0-130l14-14m-14 44l14-14m-14 44l14-14m-14 44l14-14m-14 44l14-14M${hx} ${hy}h14`}
+          ></path>
           <circle class='door-hinge' cx={hx} cy={hy} r='11'></circle>
-          <text class='door-label' data-door-label x={hx - 18} y={hy - 20} text-anchor='end'>θ 180°</text>
         </g>
 
-
-        <g class='reference' data-reference display={initial === 'door' ? 'none' : undefined}>
-          <path d='M-9 0H9M0-9V9'></path>
+        <g aria-hidden='true'>
+          <path
+            d={`M${bx - 45} ${by + 32}Q${bx} ${by + 7} ${bx + 45} ${by + 32}V${by + 54}Q${bx} ${by + 81} ${bx - 45} ${by + 54}Z`}
+            fill={`url(#${uid}-metal)`}
+            stroke='var(--lab-edge)'
+            stroke-width='2'></path>
+          <ellipse cx={bx} cy={by + 32} rx='45' ry='15' fill={`url(#${uid}-blue)`}></ellipse>
+          <g fill='none' stroke-linecap='round' stroke-linejoin='round'>
+            <path data-arm d={arm} stroke='var(--lab-edge)' stroke-width='43'></path>
+            <path data-arm d={arm} stroke={`url(#${uid}-metal)`} stroke-width='38'></path>
+            <path data-arm d={arm} stroke='var(--lab-highlight)' stroke-width='3' opacity='.7'
+            ></path>
+          </g>
+          {
+            [
+              { x: ex, y: ey, r: 29, moving: true },
+              { x: bx, y: by, r: 27, moving: false }
+            ].map(({ x, y, r, moving }) => (
+              <g data-elbow={moving ? '' : undefined} transform={`translate(${x} ${y})`}>
+                <circle
+                  r={r}
+                  fill={`url(#${uid}-blue)`}
+                  stroke='var(--lab-edge)'
+                  stroke-width='2'
+                />
+                <circle r='17' fill={`url(#${uid}-metal)`} />
+                <circle r='6' fill='var(--lab-edge)' />
+              </g>
+            ))
+          }
+          <g data-gripper transform={`translate(${tx} ${ty}) rotate(${gripAngle})`}>
+            <circle r='15' fill={`url(#${uid}-blue)`}></circle>
+            <path class='fingers' d='M12-10L33-10L38-4M12 10L33 10L38 4'></path>
+          </g>
         </g>
 
-        <path class='force' data-force d='' marker-end={`url(#${uid}-arrow)`}></path>
-
-        <path d={`M${bx - 45} ${by + 32}Q${bx} ${by + 7} ${bx + 45} ${by + 32}V${by + 54}Q${bx} ${by + 81} ${bx - 45} ${by + 54}Z`} fill={`url(#${uid}-metal)`} stroke='var(--lab-edge)' stroke-width='2'></path>
-        <ellipse cx={bx} cy={by + 32} rx='45' ry='15' fill={`url(#${uid}-blue)`}></ellipse>
-        <g fill='none' stroke-linecap='round' stroke-linejoin='round'>
-          <path data-arm-outline d={armPath} stroke='var(--lab-edge)' stroke-width='43'></path>
-          <path data-arm d={armPath} stroke={`url(#${uid}-metal)`} stroke-width='38'></path>
-          <path data-arm-highlight d={armPath} stroke='var(--lab-highlight)' stroke-width='3' opacity='.7'></path>
-        </g>
-        <g data-elbow transform={`translate(${ex.toFixed(1)} ${ey.toFixed(1)})`}
-          ><circle r='29' fill={`url(#${uid}-blue)`} stroke='var(--lab-edge)' stroke-width='2'></circle><circle r='18' fill={`url(#${uid}-metal)`}></circle><circle r='6' fill='var(--lab-edge)'></circle></g
-        >
-        <g transform={`translate(${bx} ${by})`}
-          ><circle r='27' fill={`url(#${uid}-blue)`}></circle><circle r='16' fill={`url(#${uid}-metal)`}></circle><circle r='6' fill='var(--lab-edge)'></circle></g
-        >
-        <g data-gripper transform={`translate(${tx.toFixed(1)} ${ty.toFixed(1)}) rotate(${gripAngle.toFixed(1)})`}
-          ><circle r='15' fill={`url(#${uid}-blue)`}></circle><path d='M12-10L33-10L38-4M12 10L33 10L38 4' fill='none' stroke='var(--lab-grip)' stroke-width='7' stroke-linecap='round'></path></g
-        >
-
-        <g class='ellipses' data-ellipse-layer display={initial === 'door' ? 'none' : undefined}>
+        <g data-for='inertia directional estimation' data-off={initial === 'door' || undefined}>
           {
             (['arm', 'gamma', 'error'] as const).map((kind) => (
-              <g class={`shape shape-${kind}`} data-shape={kind}>
-                <ellipse cx={tx} cy={ty} rx='0' ry='0'></ellipse>
-                <path d=''></path>
-                <text x={tx} y={ty} text-anchor='middle'></text>
+              <g class={`ellipse ellipse-${kind}`} data-ellipse={kind} data-off>
+                <ellipse />
+                <path />
               </g>
             ))
           }
         </g>
 
-        <g class='hand' data-hand display='none' aria-hidden='true'>
-          <circle r='6'></circle>
-          <path d='M0 0C-12 4-20 12-25 21M0 0C-10-6-16-14-20-23M11-3C3-13-1-23-2-34'></path>
+        <path class='force' data-force marker-end={`url(#${uid}-arrow)`}></path>
+        <g class='hand' data-hand data-off><circle r='17'></circle><circle r='5'></circle></g>
+        <g
+          class='handle'
+          data-handle
+          transform={`translate(${tx} ${ty})`}
+          role='button'
+          tabindex='0'
+          aria-label='End of the robot arm. Drag it, or use the arrow keys to push it.'
+        >
+          <circle r='52'></circle>
         </g>
-
-        <circle class='handle' data-handle cx={tx.toFixed(1)} cy={ty.toFixed(1)} r='52'></circle>
-
-        <text class='telemetry' data-telemetry x='860' y='545' text-anchor='end'></text>
       </svg>
-      <p class='stage-hint' hidden>Drag the <strong>end-effector</strong> to push it.</p>
 
-      <svg class='chart' viewBox='0 0 600 132' aria-hidden='true'>
-        <path class='chart-grid' d='M0 66H600M0 8H600M0 124H600'></path>
-        <polyline class='series-a' data-series='a' points=''></polyline>
-        <polyline class='series-b' data-series='b' points=''></polyline>
-      </svg>
-      <figcaption class='chart-legend'>
-        <span class='key-a' data-legend='a'></span>
-        <span class='key-b' data-legend='b'></span>
-        <span class='chart-window'>last 4 s</span>
-      </figcaption>
+      <div class='lab-actions' data-needs-js data-off>
+        <p>Drag the arm, or push it:</p>
+        {
+          (['left', 'up', 'down', 'right'] as const).map((d) => {
+            const users = modes.filter((m) => labModes[m].pushes.includes(d))
+            return (
+              <button
+                type='button'
+                class='push'
+                data-push={d}
+                data-for={users.join(' ')}
+                data-off={!users.includes(initial) || undefined}
+                aria-label={`Push ${d}`}
+              >
+                {arrows[d]}
+              </button>
+            )
+          })
+        }
+        <button type='button' data-reset>Reset</button>
+        <span class='status' role='status' data-status>At rest</span>
+      </div>
+
+      {
+        modes.map((m) => (
+          <figcaption
+            class='strips'
+            data-strips
+            data-for={m}
+            data-same-range={labModes[m].sameRange ? '' : undefined}
+            data-off={m !== initial || undefined}
+          >
+            {labModes[m].key.length > 0 && (
+              <ul class='key'>
+                {labModes[m].key.map(({ kind, label }) => (
+                  <li class={`key-${kind}`}>
+                    <Tex text={label} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            {labModes[m].strips.map((strip) => (
+              <div
+                class='strip'
+                data-strip
+                data-floor={strip.floor}
+                data-unit={strip.unit}
+                data-decimals={strip.decimals}
+                data-signed={strip.signed ? '' : undefined}
+              >
+                <p>
+                  {strip.label}
+                  <strong data-value>{`0${strip.unit}`}</strong>
+                </p>
+                <svg viewBox='0 0 600 60' preserveAspectRatio='none' aria-hidden='true'>
+                  <path d={strip.signed ? 'M0 30H600' : 'M0 58H600'} />
+                  <polyline />
+                </svg>
+                <small>
+                  <span>4 s ago</span>
+                  <span data-range />
+                  <span>now</span>
+                </small>
+              </div>
+            ))}
+          </figcaption>
+        ))
+      }
     </figure>
+
+    <div class='lab-controls' data-needs-js data-off>
+      {
+        modes.map((m) => (
+          <section
+            role={tabbed ? 'tabpanel' : undefined}
+            id={`${uid}-controls-${m}`}
+            aria-labelledby={tabbed ? `${uid}-tab-${m}` : undefined}
+            data-for={m}
+            data-off={m !== initial || undefined}
+          >
+            <details open={!compact}>
+              <summary>Set the values yourself</summary>
+              <div class='sliders'>
+                {labModes[m].controls.map((c) => (
+                  <label>
+                    <span>
+                      <Tex text={c.label} />
+                    </span>
+                    <output data-out={c.param}>
+                      {c.value.toFixed(c.decimals)}
+                      {c.unit}
+                    </output>
+                    <input
+                      type='range'
+                      data-param={c.param}
+                      data-decimals={c.decimals}
+                      data-unit={c.unit}
+                      min={c.min}
+                      max={c.max}
+                      step={c.step}
+                      value={c.value}
+                      aria-label={c.spoken}
+                    />
+                    {c.ends && (
+                      <span class='ends'>
+                        <span>{c.ends[0]}</span>
+                        <span>{c.ends[1]}</span>
+                      </span>
+                    )}
+                  </label>
+                ))}
+              </div>
+            </details>
+          </section>
+        ))
+      }
+      {
+        compact && (
+          <a href='/research/explicit-compliance#virtual-dynamics'>
+            See how the controller does this →
+          </a>
+        )
+      }
+    </div>
   </div>
 </compliance-lab>
 
 <script>
-  import {
-    DOOR,
-    REACH,
-    doorHandle,
-    eigenSym,
-    forwardKinematics,
-    fromView,
-    gammaDirectional,
-    gammaIsotropic,
-    handForce,
-    errorSpread,
-    inverseKinematics,
-    mul,
-    stepCompliant,
-    stepDoor,
-    taskInverseInertia,
-    toView,
-    torqueErrorSource
-  } from '../lib/compliance-sim.js'
-
-  type Vec2 = [number, number]
-  type Mat2 = [number, number, number, number]
-  type Mode = 'inertia' | 'directional' | 'estimation' | 'door'
-
-  const HOME: Vec2 = [1.25, 0.75]
-  const DT = 0.001
-  const KP = 10
-  const KD = 6
-  const SAMPLES = 240
-  const deg = (r: number) => (r * 180) / Math.PI
-  const rad = (d: number) => (d * Math.PI) / 180
-
-  class ComplianceLab extends HTMLElement {
-    cleanup?: () => void
-
-    connectedCallback() {
-      const q = <T extends Element>(s: string) => this.querySelector<T>(s)
-      const all = <T extends Element>(s: string) => Array.from(this.querySelectorAll<T>(s))
-      const modes = (this.dataset.modes ?? 'door').split(',') as Mode[]
-      const svg = q<SVGSVGElement>('.scene')!
-      const armPaths = all<SVGPathElement>('[data-arm],[data-arm-outline],[data-arm-highlight]')
-      const elbowEl = q<SVGGElement>('[data-elbow]')!
-      const gripper = q<SVGGElement>('[data-gripper]')!
-      const handle = q<SVGCircleElement>('[data-handle]')!
-      const handEl = q<SVGGElement>('[data-hand]')!
-      const forceEl = q<SVGPathElement>('[data-force]')!
-      const ellipseLayer = q<SVGGElement>('[data-ellipse-layer]')!
-      const shapes = Object.fromEntries(
-        (['arm', 'gamma', 'error'] as const).map((kind) => {
-          const g = q<SVGGElement>(`[data-shape="${kind}"]`)!
-          return [kind, { g, ellipse: g.querySelector('ellipse')!, axes: g.querySelector('path')!, label: g.querySelector('text')! }]
-        })
-      ) as Record<'arm' | 'gamma' | 'error', { g: SVGGElement; ellipse: SVGEllipseElement; axes: SVGPathElement; label: SVGTextElement }>
-      const reference = q<SVGGElement>('[data-reference]')!
-      const doorLayer = q<SVGGElement>('[data-door-layer]')!
-      const doorPanel = q<SVGPathElement>('[data-door-panel]')!
-      const doorWeight = q<SVGPathElement>('[data-door-weight]')!
-      const doorLabel = q<SVGTextElement>('[data-door-label]')!
-      const telemetry = q<SVGTextElement>('[data-telemetry]')!
-      const seriesA = q<SVGPolylineElement>('[data-series="a"]')!
-      const seriesB = q<SVGPolylineElement>('[data-series="b"]')!
-      const legendA = q<HTMLElement>('[data-legend="a"]')!
-      const legendB = q<HTMLElement>('[data-legend="b"]')!
-      const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-
-      const params: Record<string, number> = {}
-      for (const input of all<HTMLInputElement>('input[data-param]')) params[input.dataset.param!] = Number(input.value)
-
-      let mode: Mode = (this.dataset.mode as Mode) ?? modes[0]
-      let compliant = { x: [...HOME] as Vec2, v: [0, 0] as Vec2 }
-      let door = { theta: DOOR.rest, omega: 0 }
-      let hand: Vec2 | null = null
-      let limited = false
-      let atStop = false
-      let lastForce: Vec2 = [0, 0]
-      let lastError: Vec2 = [0, 0]
-      let lastApplied = 0
-      let frame = 0
-      let previous = 0
-      let visible = true
-      let sampleClock = 0
-      let bufA: number[] = []
-      let bufB: number[] = []
-      let noise = torqueErrorSource(7)
-
-      const gamma = (): Mat2 => {
-        if (mode === 'inertia') return gammaIsotropic(params.alpha) as Mat2
-        const prefix = mode === 'estimation' ? 'estimation' : 'directional'
-        return gammaDirectional(rad(params[`${prefix}Angle`]), params[`${prefix}G1`], params[`${prefix}G2`]) as Mat2
-      }
-      const effector = (): Vec2 => (mode === 'door' ? (doorHandle(door.theta) as Vec2) : compliant.x)
-      const effectorVelocity = (): Vec2 =>
-        mode === 'door'
-          ? [-DOOR.radius * door.omega * Math.sin(door.theta), DOOR.radius * door.omega * Math.cos(door.theta)]
-          : compliant.v
-      const pushForce = (): Vec2 => [
-        params.pushForce * Math.cos(rad(params.pushAngle)),
-        params.pushForce * Math.sin(rad(params.pushAngle))
-      ]
-      const currentForce = (): Vec2 =>
-        hand ? (handForce(hand, effector(), effectorVelocity()) as Vec2) : pushForce()
-
-      const step = () => {
-        const force = currentForce()
-        lastForce = force
-        if (mode === 'door') {
-          const r = stepDoor(door, { inertia: params.inertia, mass: params.mass, viscous: params.viscous, coulomb: params.coulomb, force }, DT)
-          door = { theta: r.theta, omega: r.omega }
-          atStop = r.stop
-          lastApplied = r.applied
-          return
-        }
-        const torqueError = (mode === 'estimation' ? noise(DT, params.errorMagnitude) : [0, 0]) as Vec2
-        const r = stepCompliant(compliant, { reference: HOME, gamma: gamma(), force, torqueError, kp: KP, kd: KD }, DT)
-        compliant = { x: r.x as Vec2, v: r.v as Vec2 }
-        limited = r.limited
-        lastError = r.parts.error as Vec2
-      }
-
-      const settled = () => {
-        if (hand || params.pushForce > 0) return false
-        if (mode === 'estimation' && params.errorMagnitude > 0) return false
-        if (mode === 'door') {
-          const accel = Math.abs(stepDoor(door, { inertia: params.inertia, mass: params.mass, viscous: params.viscous, coulomb: params.coulomb, force: [0, 0] }, DT).omega - door.omega) / DT
-          return Math.abs(door.omega) < 1e-3 && (accel < 5e-2 || atStop)
-        }
-        return Math.hypot(...compliant.v) < 1e-4 && Math.hypot(compliant.x[0] - HOME[0], compliant.x[1] - HOME[1]) < 1e-4
-      }
-
-      const setPath = (el: SVGPathElement, d: string) => el.setAttribute('d', d)
-      const show = (el: SVGElement, visible: boolean) =>
-        visible ? el.removeAttribute('display') : el.setAttribute('display', 'none')
-      const fmt = (p: Vec2) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`
-
-      // A must be symmetric; radius = scale · f(eigenvalue), f linear for ratios, sqrt for covariances.
-      const drawShape = (
-        kind: 'arm' | 'gamma' | 'error',
-        center: Vec2,
-        A: Mat2 | null,
-        scale: number,
-        label: string,
-        labelBelow = false,
-        radius = (l: number) => Math.sqrt(l)
-      ) => {
-        const shape = shapes[kind]
-        show(shape.g, !!A)
-        if (!A) return
-        const { major, minor, angle } = eigenSym(A)
-        const rx = Math.min(180, Math.max(2.5, scale * radius(Math.max(major, 0))))
-        const ry = Math.min(180, Math.max(2.5, scale * radius(Math.max(minor, 0))))
-        const [cx, cy] = [center[0].toFixed(1), center[1].toFixed(1)]
-        shape.ellipse.setAttribute('cx', cx)
-        shape.ellipse.setAttribute('cy', cy)
-        shape.ellipse.setAttribute('rx', rx.toFixed(1))
-        shape.ellipse.setAttribute('ry', ry.toFixed(1))
-        shape.ellipse.setAttribute('transform', `rotate(${(-deg(angle)).toFixed(1)} ${cx} ${cy})`)
-        const c = Math.cos(angle),
-          s = Math.sin(angle)
-        setPath(
-          shape.axes,
-          `M${center[0] - rx * c} ${center[1] + rx * s}L${center[0] + rx * c} ${center[1] - rx * s}M${center[0] + ry * s} ${center[1] + ry * c}L${center[0] - ry * s} ${center[1] - ry * c}`
-        )
-        const reach = Math.max(rx, ry)
-        shape.label.setAttribute('x', cx)
-        shape.label.setAttribute('y', (labelBelow ? center[1] + reach + 22 : center[1] - reach - 12).toFixed(1))
-        shape.label.textContent = label
-      }
-
-      const drawChart = () => {
-        const line = (buf: number[]) =>
-          buf.map((v, i) => `${((i / (SAMPLES - 1)) * 600).toFixed(1)},${(66 - Math.max(-1, Math.min(1, v)) * 58).toFixed(1)}`).join(' ')
-        seriesA.setAttribute('points', line(bufA))
-        seriesB.setAttribute('points', line(bufB))
-      }
-
-      const sample = () => {
-        let a = 0,
-          b = 0
-        if (mode === 'door') {
-          a = (door.theta - DOOR.rest) / (Math.PI / 2)
-          b = lastApplied / 20
-          legendA.textContent = `θ ${deg(door.theta).toFixed(0)}°`
-          legendB.textContent = `applied torque ${lastApplied.toFixed(1)} N·m`
-        } else if (mode === 'estimation') {
-          const dev = Math.hypot(compliant.x[0] - HOME[0], compliant.x[1] - HOME[1])
-          a = dev / 0.08
-          b = Math.hypot(...lastError) / 3
-          legendA.textContent = `task drift ${(dev * 100).toFixed(1)} cm`
-          legendB.textContent = `error acceleration ${Math.hypot(...lastError).toFixed(1)} m/s²`
-        } else {
-          const speed = Math.hypot(...compliant.v)
-          a = speed / 2
-          b = Math.hypot(...lastForce) / 30
-          legendA.textContent = `speed ${speed.toFixed(2)} m/s`
-          legendB.textContent = `push ${Math.hypot(...lastForce).toFixed(0)} N`
-        }
-        bufA.push(a)
-        bufB.push(b)
-        if (bufA.length > SAMPLES) bufA.shift()
-        if (bufB.length > SAMPLES) bufB.shift()
-      }
-
-      const render = () => {
-        const p = effector()
-        const joints = inverseKinematics(p)
-        const { elbow, tip } = forwardKinematics(joints)
-        const base = toView([0, 0]) as Vec2
-        const e = toView(elbow) as Vec2
-        const t = toView(tip) as Vec2
-        const d = `M${fmt(base)}L${fmt(e)}L${fmt(t)}`
-        armPaths.forEach((el) => setPath(el, d))
-        elbowEl.setAttribute('transform', `translate(${fmt(e)})`)
-        gripper.setAttribute('transform', `translate(${fmt(t)}) rotate(${deg(Math.atan2(t[1] - e[1], t[0] - e[0])).toFixed(1)})`)
-        handle.setAttribute('cx', t[0].toFixed(1))
-        handle.setAttribute('cy', t[1].toFixed(1))
-
-        const force = lastForce
-        const pushing = Math.hypot(...force) > 0.05
-        if (pushing) {
-          const tipOfArrow = hand ? (toView(hand) as Vec2) : ([t[0] + force[0] * 4, t[1] - force[1] * 4] as Vec2)
-          setPath(forceEl, `M${fmt(t)}L${fmt(tipOfArrow)}`)
-        } else setPath(forceEl, '')
-        show(handEl, !!hand)
-        if (hand) handEl.setAttribute('transform', `translate(${fmt(toView(hand) as Vec2)})`)
-
-        if (mode === 'door') {
-          const h = toView(DOOR.hinge) as Vec2
-          const end = toView([
-            DOOR.hinge[0] + (DOOR.radius + 0.06) * Math.cos(door.theta),
-            DOOR.hinge[1] + (DOOR.radius + 0.06) * Math.sin(door.theta)
-          ]) as Vec2
-          setPath(doorPanel, `M${fmt(h)}L${fmt(end)}`)
-          if (params.mass > 0) {
-            const com = toView([
-              DOOR.hinge[0] + (DOOR.radius / 2) * Math.cos(door.theta),
-              DOOR.hinge[1] + (DOOR.radius / 2) * Math.sin(door.theta)
-            ]) as Vec2
-            setPath(doorWeight, `M${fmt(com)}L${com[0].toFixed(1)} ${(com[1] + 18 + params.mass * 14).toFixed(1)}`)
-          } else setPath(doorWeight, '')
-          doorLabel.textContent = `θ ${deg(door.theta).toFixed(0)}°`
-          telemetry.textContent = `Iᵥ ${params.inertia.toFixed(2)} · mᵥ ${params.mass.toFixed(1)} kg · ${atStop ? 'DOOR STOP' : pushing ? 'PUSHED' : Math.abs(door.omega) > 1e-3 ? 'SWINGING' : 'AT REST'}`
-        } else {
-          const center = t
-          const reachView = toView(HOME) as Vec2
-          reference.setAttribute('transform', `translate(${fmt(reachView)})`)
-          const arm = taskInverseInertia(joints) as Mat2
-          const linear = (l: number) => l
-          if (mode === 'inertia') {
-            drawShape('gamma', center, mul(gammaIsotropic(params.alpha) as Mat2, arm) as Mat2, 75, 'response to a push αΛ⁻¹')
-            drawShape('arm', center, null, 0, '')
-            drawShape('error', center, null, 0, '')
-          } else {
-            drawShape('gamma', center, gamma(), 95, 'Γ', false, linear)
-            if (mode === 'directional') {
-              drawShape('arm', center, arm, 75, 'arm alone Λ⁻¹', true)
-              drawShape('error', center, null, 0, '')
-            } else {
-              drawShape('arm', center, null, 0, '')
-              drawShape('error', center, errorSpread(gamma(), joints) as Mat2, 140 * Math.max(params.errorMagnitude, 0.05), 'estimation error', true)
-            }
-          }
-          const g = gamma()
-          const label =
-            mode === 'inertia'
-              ? `Γ = ${params.alpha.toFixed(2)} I · effective inertia ${params.alpha < 0.005 ? '∞' : `${(1 / params.alpha).toFixed(2)} × Λ`}`
-              : `Γ eigenvalues ${eigenSym(g).major.toFixed(2)} / ${Math.max(0, eigenSym(g).minor).toFixed(2)}`
-          telemetry.textContent = `${label}${limited ? ' · SAFETY LIMITED' : ''}`
-        }
-        drawChart()
-      }
-
-      const loop = (now: number) => {
-        const elapsed = previous ? Math.min(0.05, (now - previous) / 1000) : DT
-        previous = now
-        const steps = Math.max(1, Math.round(elapsed / DT))
-        for (let i = 0; i < steps; i++) step()
-        sampleClock += elapsed
-        while (sampleClock >= 4 / SAMPLES) {
-          sample()
-          sampleClock -= 4 / SAMPLES
-        }
-        render()
-        if (visible && !settled()) frame = requestAnimationFrame(loop)
-        else {
-          frame = 0
-          previous = 0
-        }
-      }
-
-      const fastForward = (seconds: number) => {
-        const n = Math.round(seconds / DT)
-        const every = Math.round(4 / SAMPLES / DT)
-        for (let i = 0; i < n && !settled(); i++) {
-          step()
-          if (i % every === 0) sample()
-        }
-        render()
-      }
-
-      const wake = () => {
-        if (reduced.matches && !hand) {
-          cancelAnimationFrame(frame)
-          frame = 0
-          fastForward(mode === 'estimation' ? 4 : 8)
-          return
-        }
-        if (!frame && visible) frame = requestAnimationFrame(loop)
-      }
-
-      const resetState = () => {
-        compliant = { x: [...HOME] as Vec2, v: [0, 0] }
-        door = { theta: DOOR.rest, omega: 0 }
-        noise = torqueErrorSource(7)
-        bufA = []
-        bufB = []
-        lastForce = [0, 0]
-        lastError = [0, 0]
-        lastApplied = 0
-      }
-
-      const selectMode = (next: Mode, focus = false) => {
-        mode = next
-        this.dataset.mode = next
-        for (const tab of all<HTMLButtonElement>('[data-tab]')) {
-          const on = tab.dataset.tab === next
-          tab.setAttribute('aria-selected', String(on))
-          tab.tabIndex = on ? 0 : -1
-          if (on && focus) tab.focus()
-        }
-        for (const panel of all<HTMLElement>('[data-panel]')) panel.hidden = panel.dataset.panel !== next
-        show(doorLayer, next === 'door')
-        show(ellipseLayer, next !== 'door')
-        show(reference, next !== 'door')
-        resetState()
-        sample()
-        render()
-        wake()
-      }
-
-      const controller = new AbortController()
-      const on = { signal: controller.signal }
-
-      for (const el of all<HTMLElement>('.lab-controls,.lab-tabs,.lab-push,.lab-actions,.stage-hint')) el.hidden = false
-
-      for (const input of all<HTMLInputElement>('input[data-param]')) {
-        input.addEventListener(
-          'input',
-          () => {
-            const key = input.dataset.param!
-            const v = Number(input.value)
-            params[key] = v
-            const out = q<HTMLOutputElement>(`[data-out="${key}"]`)
-            if (out) {
-              const unit =
-                key.endsWith('Angle') ? `${v}°`
-                : key === 'pushForce' ? `${v} N`
-                : key === 'errorMagnitude' ? `${v.toFixed(2)} N·m`
-                : key === 'inertia' ? `${v.toFixed(2)} kg·m²`
-                : key === 'mass' ? `${v.toFixed(1)} kg`
-                : key === 'coulomb' ? `${v.toFixed(2)} N·m`
-                : v.toFixed(2)
-              out.value = unit
-            }
-            render()
-            wake()
-          },
-          on
-        )
-      }
-
-      const tabs = all<HTMLButtonElement>('[data-tab]')
-      tabs.forEach((tab, i) => {
-        tab.addEventListener('click', () => selectMode(tab.dataset.tab as Mode), on)
-        tab.addEventListener(
-          'keydown',
-          (event) => {
-            const delta = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
-            if (event.key === 'Home' || event.key === 'End' || delta) {
-              event.preventDefault()
-              const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (i + delta + tabs.length) % tabs.length
-              selectMode(tabs[next].dataset.tab as Mode, true)
-            }
-          },
-          on
-        )
-      })
-
-      q('[data-reset]')!.addEventListener('click', () => selectMode(mode), on)
-
-      const toModel = (event: PointerEvent): Vec2 | null => {
-        const matrix = svg.getScreenCTM()
-        if (!matrix) return null
-        const pt = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse())
-        return fromView([pt.x, pt.y]) as Vec2
-      }
-      handle.addEventListener(
-        'pointerdown',
-        (event) => {
-          event.preventDefault()
-          handle.setPointerCapture(event.pointerId)
-          hand = toModel(event)
-          this.classList.add('is-dragging')
-          wake()
-        },
-        on
-      )
-      handle.addEventListener(
-        'pointermove',
-        (event) => {
-          if (!hand) return
-          hand = toModel(event) ?? hand
-          if (!frame) wake()
-        },
-        on
-      )
-      const release = () => {
-        if (!hand) return
-        hand = null
-        this.classList.remove('is-dragging')
-        wake()
-      }
-      handle.addEventListener('pointerup', release, on)
-      handle.addEventListener('pointercancel', release, on)
-      handle.addEventListener('lostpointercapture', release, on)
-
-      const observer = new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting
-        if (visible) wake()
-      })
-      observer.observe(this)
-      reduced.addEventListener('change', wake, on)
-
-      const reachPath = () => {
-        const c = toView([0, 0]) as Vec2
-        const r = REACH.max * 210
-        return `M${c[0] - r} ${c[1]}A${r} ${r} 0 0 1 ${c[0] + r} ${c[1]}`
-      }
-      setPath(q<SVGPathElement>('[data-reach]')!, reachPath())
-      const rv = DOOR.radius * 210
-      const a0 = toView(doorHandle(DOOR.minAngle)) as Vec2
-      const a1 = toView(doorHandle(DOOR.maxAngle)) as Vec2
-      setPath(q<SVGPathElement>('[data-door-range]')!, `M${fmt(a0)}A${rv} ${rv} 0 0 0 ${fmt(a1)}`)
-
-      selectMode(mode)
-
-      this.cleanup = () => {
-        controller.abort()
-        observer.disconnect()
-        cancelAnimationFrame(frame)
-      }
-    }
-
-    disconnectedCallback() {
-      this.cleanup?.()
-    }
-  }
-
-  if (!customElements.get('compliance-lab')) customElements.define('compliance-lab', ComplianceLab)
+  import '../lib/compliance-lab-element'
 </script>
 
 <style>
@@ -749,26 +348,25 @@ const copy: Record<Mode, { tab: string; title: string; lead: string }> = {
     --lab-highlight: #fff;
     --lab-grip: #283b5e;
     display: block;
+    overflow: hidden;
     border: 1px solid hsl(var(--border));
     border-radius: 12px;
     background: hsl(var(--card));
     color: hsl(var(--foreground));
-    overflow: hidden;
+    container-type: inline-size;
   }
   :global(html.dark) .lab {
     --lab-edge: #182b50;
     --lab-highlight: #e3edff;
     --lab-grip: #a5c4f7;
   }
-  .metal-light {
-    stop-color: #f7faff;
+  .lab [data-off] {
+    display: none !important;
   }
-  .metal-mid {
-    stop-color: #bac9df;
+  p {
+    margin: 0;
   }
-  .metal-dark {
-    stop-color: #586f98;
-  }
+
   .lab-heading {
     display: flex;
     justify-content: space-between;
@@ -791,69 +389,122 @@ const copy: Record<Mode, { tab: string; title: string; lead: string }> = {
     border-radius: 50%;
     background: hsl(var(--primary));
   }
-  .lab-body {
-    display: grid;
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.4fr);
-  }
-  .lab-panel {
-    padding: 1.8rem 1.6rem;
-    border-right: 1px solid hsl(var(--border));
-    display: flex;
-    flex-direction: column;
-    gap: 1.3rem;
-  }
   .lab-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-bottom: 1px solid hsl(var(--border));
   }
   .lab-tabs button {
-    min-height: 44px;
+    min-height: 48px;
     padding: 0 0.75rem;
-    border: 1px solid hsl(var(--border));
-    border-radius: 999px;
-    background: transparent;
+    border-bottom: 2px solid transparent;
     color: hsl(var(--muted-foreground));
-    font-size: 0.76rem;
+    font-size: 0.9rem;
     cursor: pointer;
   }
   .lab-tabs button[aria-selected='true'] {
     border-color: hsl(var(--primary));
+    background: hsl(var(--primary) / 0.06);
+    color: hsl(var(--primary));
+  }
+
+  .lab-body {
+    display: grid;
+    grid-template:
+      'about stage' auto
+      'controls stage' 1fr / minmax(0, 0.8fr) minmax(0, 1.4fr);
+  }
+  .lab-about {
+    grid-area: about;
+    padding: 1.6rem 1.6rem 0;
+    color: hsl(var(--muted-foreground));
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+  .lab-about h3 {
+    margin: 0 0 0.7rem;
+    color: hsl(var(--foreground));
+    font-size: clamp(1.5rem, 2.2vw, 2rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
+  .detail {
+    margin-top: 0.8rem;
+    font-size: 0.875rem;
+  }
+  .lab-controls {
+    grid-area: controls;
+    display: grid;
+    align-content: start;
+    gap: 1.2rem;
+    padding: 0.8rem 1.6rem 1.6rem;
+  }
+  .lab-controls > a {
+    color: hsl(var(--primary));
+    font-size: 0.875rem;
+  }
+  .presets {
+    display: grid;
+    margin-top: 1.2rem;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  .presets button,
+  .lab-actions button {
+    min-height: 44px;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: 8px;
+    font-size: 0.875rem;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+  .presets button:hover,
+  .lab-actions button:hover {
+    border-color: hsl(var(--primary) / 0.6);
+  }
+  .presets button[aria-pressed='true'] {
+    border-color: hsl(var(--primary));
     background: hsl(var(--primary) / 0.1);
     color: hsl(var(--primary));
   }
-  .lab-mode h3 {
-    margin: 0 0 0.7rem;
-    font-size: clamp(1.5rem, 2.4vw, 2.2rem);
-    font-weight: 500;
-    line-height: 1.05;
-    letter-spacing: -0.035em;
-  }
-  label :global(.katex) {
-    font-size: 1.08em;
-  }
-  .lab-mode h3 :global(.katex) {
-    font-size: 0.95em;
-  }
-  .lab-lead {
-    margin: 0;
-    font-size: 0.92rem;
-    line-height: 1.6;
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
     color: hsl(var(--muted-foreground));
+    font-size: 0.875rem;
+    cursor: pointer;
+    list-style: none;
   }
-  .lab-controls {
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::before {
+    content: '+';
+    width: 0.8em;
+    color: hsl(var(--primary));
+  }
+  [open] > summary::before {
+    content: '−';
+  }
+  .sliders {
     display: grid;
-    gap: 1rem;
-    margin-top: 1.4rem;
+    gap: 0.8rem;
+    padding-top: 0.3rem;
   }
   label {
     display: grid;
     grid-template-columns: 1fr auto;
-    gap: 0.35rem;
-    font: 0.75rem/1.3 monospace;
+    gap: 0.15rem 0.8rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
   }
   output {
     color: hsl(var(--primary));
+    text-align: right;
     font-variant-numeric: tabular-nums;
   }
   input[type='range'] {
@@ -867,292 +518,286 @@ const copy: Record<Mode, { tab: string; title: string; lead: string }> = {
     grid-column: 1 / -1;
     display: flex;
     justify-content: space-between;
-    font-size: 0.75rem;
     color: hsl(var(--muted-foreground));
+    font-size: 0.8125rem;
   }
-  .lab-push {
-    font: 0.75rem/1.3 monospace;
-    border-top: 1px solid hsl(var(--border));
-    padding-top: 0.6rem;
-  }
-  .lab-push summary {
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-    color: hsl(var(--muted-foreground));
-  }
-  .lab-push > div {
-    display: grid;
-    gap: 1rem;
-    padding: 0.4rem 0 0.2rem;
-  }
-  .lab-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem;
-    margin-top: auto;
-  }
-  .lab-actions button {
-    min-height: 44px;
-    padding: 0 1rem;
-    border: 1px solid hsl(var(--border));
-    border-radius: 6px;
-    background: transparent;
-    color: inherit;
-    font-size: 0.8rem;
-    cursor: pointer;
-  }
-  .lab-actions a {
-    font-size: 0.85rem;
-    color: hsl(var(--primary));
-  }
+
   .lab-stage {
-    margin: 0;
-    padding: 1rem 1.2rem 1.2rem;
-    display: flex;
-    flex-direction: column;
+    grid-area: stage;
     min-width: 0;
+    margin: 0;
+    border-left: 1px solid hsl(var(--border));
   }
   .scene {
     display: block;
     width: 100%;
     height: auto;
-    overflow: visible;
+    border-bottom: 1px solid hsl(var(--border));
     color: hsl(var(--primary));
+  }
+  .lab-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1.2rem;
+    border-bottom: 1px solid hsl(var(--border));
+    font-size: 0.875rem;
+  }
+  .lab-actions p {
+    margin-right: 0.3rem;
+    color: hsl(var(--muted-foreground));
+  }
+  .lab-actions .push {
+    width: 44px;
+    padding: 0;
+    border-color: hsl(var(--primary));
+    background: hsl(var(--primary));
+    color: hsl(var(--background));
+    font-size: 1.1rem;
+  }
+  .lab-actions .push:hover {
+    background: hsl(var(--primary) / 0.85);
+  }
+  .status {
+    margin-left: auto;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .strips {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem 1.6rem;
+    padding: 1rem 1.2rem 1.2rem;
+    color: hsl(var(--muted-foreground));
+    font-size: 0.875rem;
+  }
+  .key {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .key li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .key li::before {
+    content: '';
+    width: 20px;
+    height: 12px;
+    border: 2px solid hsl(var(--primary));
+    border-radius: 50%;
+    background: hsl(var(--primary) / 0.12);
+  }
+  .key .key-arm::before {
+    border: 2px dashed hsl(var(--muted-foreground));
+    background: none;
+  }
+  .key .key-error::before {
+    border-color: hsl(var(--signal));
+    background: hsl(var(--signal) / 0.12);
+  }
+  .strip p {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+  .strip strong {
+    color: hsl(var(--foreground));
+    font-weight: 500;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .strip svg {
+    display: block;
+    width: 100%;
+    height: 64px;
+    margin: 0.3rem 0;
+  }
+  .strip path,
+  .strip polyline {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+  .strip path {
+    stroke: hsl(var(--border));
+  }
+  .strip polyline {
+    stroke: hsl(var(--primary));
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  .strip:last-child polyline {
+    stroke: hsl(var(--signal));
+  }
+  [data-for='directional'] .strip:last-child polyline {
+    stroke: hsl(var(--foreground));
+  }
+  .strip small {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+  }
+
+  .metal-light {
+    stop-color: #f7faff;
+  }
+  .metal-mid {
+    stop-color: #bac9df;
+  }
+  .metal-dark {
+    stop-color: #586f98;
   }
   .grid {
     color: hsl(var(--foreground));
   }
-  .reach {
-    fill: none;
-    stroke: hsl(var(--muted-foreground));
-    stroke-opacity: 0.35;
-    stroke-dasharray: 3 7;
-  }
-  .reference path {
-    stroke: hsl(var(--muted-foreground));
-    stroke-width: 2;
-  }
-  .shape ellipse {
-    stroke-width: 2;
-  }
-  .shape {
-    pointer-events: none;
-  }
-  .shape path {
-    stroke-width: 2.5;
-    stroke-linecap: round;
-  }
-  .shape text {
-    font: 16px monospace;
-    paint-order: stroke;
-    stroke: hsl(var(--card));
-    stroke-width: 4px;
-    letter-spacing: 0.04em;
-  }
-  .shape-gamma ellipse {
-    fill: hsl(var(--primary) / 0.1);
-    stroke: hsl(var(--primary));
-  }
-  .shape-gamma path {
-    stroke: hsl(var(--primary));
-  }
-  .shape-gamma text {
-    fill: hsl(var(--primary));
-  }
-  .shape-arm ellipse {
-    fill: none;
-    stroke: hsl(var(--muted-foreground));
-    stroke-opacity: 0.55;
-    stroke-dasharray: 3 5;
-    stroke-width: 1.5;
-  }
-  .shape-arm path {
-    stroke: none;
-  }
-  .shape-arm text {
-    fill: hsl(var(--muted-foreground));
-  }
-  .shape-error ellipse {
-    fill: hsl(var(--signal) / 0.12);
-    stroke: hsl(var(--signal));
-  }
-  .shape-error path {
-    stroke: hsl(var(--signal));
-  }
-  .shape-error text {
-    fill: hsl(var(--signal));
-  }
-  .door-label,
-  .telemetry {
-    fill: hsl(var(--muted-foreground));
-    font: 16px monospace;
-    letter-spacing: 0.04em;
-  }
+  .reach,
   .door-range {
     fill: none;
     stroke: hsl(var(--muted-foreground));
     stroke-opacity: 0.45;
     stroke-dasharray: 4 7;
   }
-  .door-panel {
+  .target {
     stroke: hsl(var(--foreground));
-    stroke-width: 12;
+    stroke-width: 2.5;
+  }
+  .fingers {
+    fill: none;
+    stroke: var(--lab-grip);
+    stroke-width: 7;
     stroke-linecap: round;
-    opacity: 0.85;
+  }
+  /* The door is virtual, so it is drawn as an outline and not as a solid object. */
+  .door-panel {
+    stroke: hsl(var(--primary) / 0.18);
+    stroke-width: 22;
+    stroke-linecap: round;
+  }
+  .door-line {
+    stroke: hsl(var(--primary));
+    stroke-width: 2.5;
+    stroke-dasharray: 7 6;
+  }
+  .door-weight {
+    stroke: hsl(var(--signal));
+    stroke-width: 4;
+  }
+  .door-mount {
+    fill: none;
+    stroke: hsl(var(--muted-foreground));
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+  .door-hinge {
+    fill: hsl(var(--card));
+    stroke: hsl(var(--primary));
+    stroke-width: 4;
+  }
+  .ellipse {
+    pointer-events: none;
+    color: hsl(var(--primary));
+  }
+  .ellipse ellipse,
+  .ellipse path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+  }
+  .ellipse-gamma ellipse,
+  .ellipse-error ellipse {
+    fill: currentColor;
+    fill-opacity: 0.12;
+  }
+  .ellipse-error {
+    color: hsl(var(--signal));
+  }
+  .ellipse-arm {
+    color: hsl(var(--muted-foreground));
+  }
+  .ellipse-arm ellipse {
+    stroke-dasharray: 5 6;
+  }
+  .ellipse-arm path {
+    display: none;
   }
   .arrowhead {
     fill: hsl(var(--signal));
   }
-  .door-weight {
-    stroke: hsl(var(--signal));
-    color: hsl(var(--signal));
-    stroke-width: 3;
-  }
-  .door-mount {
-    fill: none;
-    stroke: hsl(var(--foreground));
-    stroke-width: 2.5;
-    stroke-linecap: round;
-    opacity: 0.6;
-  }
-  .door-hinge {
-    fill: hsl(var(--card));
-    stroke: hsl(var(--foreground));
-    stroke-width: 4;
-  }
   .force {
     fill: none;
+    pointer-events: none;
     stroke: hsl(var(--signal));
-    color: hsl(var(--signal));
-    stroke-width: 3.5;
-    stroke-dasharray: 6 5;
+    stroke-width: 5;
   }
   .hand {
-    color: hsl(var(--signal));
     pointer-events: none;
-  }
-  .hand circle {
-    fill: currentColor;
-  }
-  .hand path {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 4;
-    stroke-linecap: round;
+    fill: hsl(var(--signal) / 0.18);
+    stroke: hsl(var(--signal));
+    stroke-width: 3;
   }
   .handle {
+    cursor: grab;
+    outline: none;
+    touch-action: none;
+  }
+  .handle circle {
     fill: transparent;
     stroke: hsl(var(--primary));
-    stroke-width: 1.5;
-    stroke-dasharray: 3 6;
-    cursor: grab;
-    touch-action: none;
+    stroke-width: 2;
+    stroke-dasharray: 4 6;
+  }
+  .handle:hover circle {
+    fill: hsl(var(--primary) / 0.08);
+  }
+  .handle:focus-visible circle {
+    stroke-width: 5;
+    stroke-dasharray: none;
   }
   .is-dragging .handle {
     cursor: grabbing;
+  }
+  .is-dragging .handle circle {
+    fill: transparent;
     stroke-opacity: 0;
   }
-  .stage-hint {
-    margin: 0.3rem 0 0;
-    font-size: 0.78rem;
-    color: hsl(var(--muted-foreground));
-    text-align: center;
-  }
-  .stage-hint strong {
-    font-weight: 500;
-    color: hsl(var(--primary));
-  }
-  .chart {
-    display: block;
-    width: 100%;
-    height: auto;
-    margin-top: 0.8rem;
-    border-top: 1px solid hsl(var(--border));
-    padding-top: 0.5rem;
-  }
-  .chart-grid {
-    stroke: hsl(var(--border));
-    stroke-dasharray: 2 5;
-  }
-  .chart polyline {
-    fill: none;
-    stroke-width: 2;
-    stroke-linejoin: round;
-  }
-  .series-a {
-    stroke: hsl(var(--primary));
-  }
-  .series-b {
-    stroke: hsl(var(--signal));
-  }
-  .chart-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem 1.2rem;
-    font: 0.75rem/1.3 monospace;
-    color: hsl(var(--muted-foreground));
-  }
-  .chart-legend span::before {
-    content: '';
-    display: inline-block;
-    width: 14px;
-    height: 2px;
-    margin-right: 0.45rem;
-    vertical-align: middle;
-  }
-  .key-a::before {
-    background: hsl(var(--primary));
-  }
-  .key-b::before {
-    background: hsl(var(--signal));
-  }
-  .chart-window {
-    margin-left: auto;
-  }
-  .chart-window::before {
-    display: none !important;
-  }
-  .compact .lab-body {
-    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.5fr);
-  }
-  @media (max-width: 860px) {
-    .lab-body,
-    .compact .lab-body {
-      grid-template-columns: 1fr;
-    }
-    .lab-panel {
-      border-right: 0;
-      border-bottom: 1px solid hsl(var(--border));
-      padding: 1.4rem 1.2rem;
-    }
-    .lab-stage {
-      order: -1;
-      padding: 0.8rem;
-      border-bottom: 1px solid hsl(var(--border));
-    }
+
+  /* One column: say what it is, show it, then offer the settings. */
+  @container (max-width: 800px) {
     .lab-heading span:last-child {
       display: none;
     }
-  }
-  @media (min-width: 861px) and (max-width: 1100px) {
-    .scene text {
-      font-size: 20px;
+    .lab-body {
+      grid-template: 'about' 'stage' 'controls' / minmax(0, 1fr);
+    }
+    .lab-about {
+      padding: 1.3rem 1.2rem;
+    }
+    .lab-stage {
+      border-left: 0;
+      border-block: 1px solid hsl(var(--border));
+    }
+    .lab-controls {
+      padding: 0.8rem 1.2rem 1.3rem;
     }
   }
-  @media (max-width: 560px) {
-    .scene text {
-      font-size: 28px;
+  @container (max-width: 520px) {
+    .lab-tabs {
+      grid-template-columns: 1fr 1fr;
     }
-    /* The long label runs off the edge here; the controls already explain it. */
-    .lab[data-mode='inertia'] .shape text {
-      display: none;
+    .strips {
+      grid-template-columns: 1fr;
     }
-    .scene .telemetry {
-      font-size: 26px;
-      transform: translateY(10px);
+    /* Own lines, so the buttons stay put when the status changes. */
+    .lab-actions p,
+    .status {
+      flex: 0 0 100%;
+      margin: 0;
     }
   }
 </style>

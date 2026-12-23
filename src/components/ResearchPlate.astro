@@ -1,4 +1,6 @@
 ---
+import FlowDiagram, { type FlowStep } from './FlowDiagram.astro'
+
 interface Props {
   mode: 'motion' | 'control' | 'learning' | 'system'
   label?: string
@@ -11,226 +13,119 @@ const titles = {
   learning: 'Learning a role from collaborative interaction',
   system: 'A physical human–robot interaction control system'
 }
-// Shown instead of the drawing where it is too narrow for its labels to be read.
-const steps = {
+
+const flows: Partial<Record<Props['mode'], { steps: FlowStep[]; feedback?: string }>> = {
+  control: {
+    steps: [
+      { title: 'External force', text: 'Measured or estimated', tone: 'input' },
+      {
+        title: 'Optimizer',
+        text: 'Sets how much to yield (Γₖ), within torque, position, velocity, and collision limits',
+        tone: 'main'
+      },
+      { title: 'Inverse dynamics', text: 'Turns the motion into joint torques' },
+      { title: 'Robot', text: 'Moves, and stays in contact' }
+    ]
+  },
+  system: {
+    steps: [
+      { title: 'Sensing', text: 'Force and motion', tone: 'input' },
+      { title: 'Estimation', text: 'Current state and recent history' },
+      { title: 'Control', text: 'A controller or a learned policy', tone: 'main' },
+      { title: 'Robot', text: 'In contact with a person' }
+    ],
+    feedback: 'The contact changes what the robot senses next.'
+  }
+}
+
+// Under the drawing where it is too narrow for its own labels to be read.
+const captions = {
   motion: [
-    'The robot follows a smooth path.',
-    'A person’s push moves it away.',
-    'It returns to the nearest smooth path.'
-  ],
-  control: [
-    'The external force is measured or estimated.',
-    'An optimizer sets how much to yield, within torque, position, velocity, and collision limits.',
-    'Inverse dynamics turns the result into joint torques for the robot.'
+    'The robot follows a smooth path (dashed).',
+    'A person’s push moves it away (orange).',
+    'It returns along the nearest smooth path (blue).'
   ],
   learning: [
     'Partners A and B move an object together.',
     'The robot observes the interaction so far.',
     'It predicts what comes next from its partner.'
-  ],
-  system: [
-    'Sensors measure force and motion.',
-    'The robot estimates its state and keeps a history.',
-    'A controller or learned policy decides how to act.',
-    'The robot moves, and the contact feeds back to the sensors.'
   ]
 }
+const flow = flows[mode]
+const caption = mode === 'motion' || mode === 'learning' ? captions[mode] : null
 ---
 
-<figure class={`research-plate plate-${mode}`}>
-  <figcaption><span>{label ?? titles[mode]}</span></figcaption>
+<figure class='research-plate'>
+  <figcaption>{label ?? titles[mode]}</figcaption>
+  {flow && <FlowDiagram {...flow} />}
   {
     mode === 'motion' && (
-      <svg viewBox='0 0 640 300' role='img' aria-label={titles[mode]}>
+      <svg viewBox='20 16 604 262' role='img' aria-label={titles[mode]}>
         <path
           class='grid'
-          d='M40 50H608M40 100H608M40 150H608M40 200H608M40 250H608M90 30V270M190 30V270M290 30V270M390 30V270M490 30V270M590 30V270'
+          d='M40 50H608M40 100H608M40 150H608M40 200H608M90 30V244M190 30V244M290 30V244M390 30V244M490 30V244M590 30V244'
         />
-        <path class='axis' d='M50 244H603M55 253V43' />
-        <path class='reference' d='M61 225C150 225 171 213 213 165S279 72 369 72H585' />
-        <path
-          class='actual'
-          d='M61 225C151 225 172 213 213 165C248 125 269 109 292 122C314 134 321 181 354 176C389 170 390 74 476 72H585'
-        />
-        <path class='recovery' d='M292 122C326 95 351 75 402 73' />
-        <circle class='event' cx='292' cy='122' r='8' />
-        <path class='force-arrow' d='M292 54V104' />
-        <text x='307' y='60' text-anchor='start'>
-          A push disturbs the motion
+        <path class='axis' d='M50 244H603M50 244V36' />
+        <path class='planned' d='M61 225C150 225 171 213 213 165S279 72 369 72H585' />
+        <path class='actual' d='M61 225C151 225 172 213 213 165C248 125 262 128 285 150' />
+        <path class='recovery' d='M285 150C318 182 352 74 470 72H585' />
+        <path class='push' d='M285 66V132M278 122L285 134L292 122' />
+        <circle class='event' cx='285' cy='150' r='7' />
+        <text x='272' y='84' text-anchor='end'>
+          A push moves the robot away
         </text>
-        <text x='462' y='106' text-anchor='start'>
-          Nearest smooth path
+        <text x='372' y='150'>
+          It returns along the
         </text>
-
-        <text x='590' y='266' text-anchor='end'>
+        <text x='372' y='170'>
+          nearest smooth path
+        </text>
+        <text x='598' y='265' text-anchor='end'>
           time
         </text>
       </svg>
     )
   }
   {
-    mode === 'control' && (
-      <svg viewBox='0 0 640 300' role='img' aria-label={titles[mode]}>
-        <path class='flow' d='M62 150H146M254 150H344M452 150H520' />
-        <g class='block force-block'>
-          <>
-            <rect x='42' y='111' width='105' height='78' rx='5' />
-            <text x='94' y='146' text-anchor='middle'>
-              External
-            </text>
-            <text x='94' y='164' text-anchor='middle'>
-              force
-            </text>
-          </>
-        </g>
-        <g class='block qp-block'>
-          <>
-            <rect x='147' y='91' width='108' height='118' rx='5' />
-            <text x='201' y='136' text-anchor='middle'>
-              Optimizer
-            </text>
-            <text x='201' y='156' text-anchor='middle'>
-              yield (Γₖ)
-            </text>
-            <text x='201' y='176' text-anchor='middle'>
-              + limits
-            </text>
-          </>
-        </g>
-        <g class='block dynamics-block'>
-          <>
-            <rect x='344' y='105' width='109' height='90' rx='5' />
-            <text x='398' y='146' text-anchor='middle'>
-              Inverse
-            </text>
-            <text x='398' y='164' text-anchor='middle'>
-              dynamics
-            </text>
-          </>
-        </g>
-        <g class='arm' transform='translate(535 151) scale(0.72)'>
-          <>
-            <path d='M-4 82V30L43 -2L76 24L111 -24' />
-            <circle cx='-4' cy='30' r='9' />
-            <circle cx='43' cy='-2' r='9' />
-            <circle cx='76' cy='24' r='9' />
-            <circle cx='111' cy='-24' r='9' />
-          </>
-        </g>
-        <path class='constraint' d='M171 69H426' />
-        <text x='298' y='56' text-anchor='middle'>
-          Torque, position, velocity, and collision limits
-        </text>
-        <text x='94' y='234' text-anchor='middle'>
-          measured or estimated
-        </text>
-        <text x='398' y='234' text-anchor='middle'>
-          joint torques
-        </text>
-      </svg>
-    )
-  }
-  {
     mode === 'learning' && (
-      <svg viewBox='0 0 640 300' role='img' aria-label={titles[mode]}>
-        <path
-          class='grid'
-          d='M38 62H602M38 112H602M38 162H602M38 212H602M88 36V258M188 36V258M288 36V258M388 36V258M488 36V258M588 36V258'
-        />
-        <g class='partner partner-a'>
-          <>
-            <circle cx='75' cy='141' r='30' />
-            <text x='75' y='195' text-anchor='middle'>
-              Partner A
-            </text>
-          </>
-        </g>
-        <g class='partner partner-b'>
-          <>
-            <circle cx='565' cy='141' r='30' />
-            <text x='565' y='195' text-anchor='middle'>
-              Partner B
-            </text>
-          </>
-        </g>
+      <svg viewBox='20 40 600 214' role='img' aria-label={titles[mode]}>
         <path class='object' d='M108 141H532' />
-        <path
-          class='signal signal-a'
-          d='M111 126C158 74 195 191 245 126S333 183 378 117S457 164 529 126'
-        />
-        <path
-          class='signal signal-b'
-          d='M111 154C163 107 194 210 250 151S338 194 383 143S459 184 529 154'
-        />
-        <rect class='history-window' x='196' y='83' width='183' height='118' rx='5' />
-        <path class='prediction' d='M379 85L491 61V221L379 199Z' />
-        <text x='287' y='72' text-anchor='middle'>
+        <rect class='history-window' x='111' y='83' width='269' height='116' rx='5' />
+        <path class='prediction' d='M380 91L529 66V216L380 191Z' />
+        <path class='now' d='M380 74V208' />
+        <path class='signal signal-a' d='M111 126C158 74 195 191 245 126S333 183 380 117' />
+        <path class='signal signal-b' d='M111 154C163 107 194 210 250 151S338 194 380 143' />
+        <path class='signal signal-a next' d='M380 117C427 51 457 164 529 126' />
+        <path class='signal signal-b next' d='M380 143C422 92 459 184 529 154' />
+        <circle class='partner-a' cx='75' cy='141' r='30' />
+        <circle class='partner-b' cx='565' cy='141' r='30' />
+        <text x='75' y='195' text-anchor='middle'>
+          Partner A
+        </text>
+        <text x='565' y='195' text-anchor='middle'>
+          Partner B
+        </text>
+        <text x='245' y='72' text-anchor='middle'>
           Interaction so far
         </text>
-        <text x='440' y='246' text-anchor='middle'>
+        <text x='455' y='240' text-anchor='middle'>
           What comes next
+        </text>
+        <text x='380' y='64' text-anchor='middle'>
+          now
         </text>
       </svg>
     )
   }
   {
-    mode === 'system' && (
-      <svg viewBox='0 0 640 300' role='img' aria-label={titles[mode]}>
-        <path class='flow' d='M54 150H137M238 150H326M427 150H511' />
-        <g class='block'>
-          <>
-            <rect x='38' y='111' width='100' height='78' rx='5' />
-            <text x='88' y='146' text-anchor='middle'>
-              Sensing
-            </text>
-            <text x='88' y='164' text-anchor='middle'>
-              force, motion
-            </text>
-          </>
-        </g>
-        <g class='block'>
-          <>
-            <rect x='138' y='96' width='101' height='108' rx='5' />
-            <text x='188' y='146' text-anchor='middle'>
-              Estimation
-            </text>
-            <text x='188' y='164' text-anchor='middle'>
-              + history
-            </text>
-          </>
-        </g>
-        <g class='block'>
-          <>
-            <rect x='326' y='96' width='102' height='108' rx='5' />
-            <text x='377' y='146' text-anchor='middle'>
-              Control
-            </text>
-            <text x='377' y='164' text-anchor='middle'>
-              or policy
-            </text>
-          </>
-        </g>
-        <g class='block'>
-          <>
-            <rect x='511' y='111' width='91' height='78' rx='5' />
-            <text x='556' y='146' text-anchor='middle'>
-              Robot
-            </text>
-            <text x='556' y='164' text-anchor='middle'>
-              in contact
-            </text>
-          </>
-        </g>
-        <path class='feedback' d='M557 190C557 257 88 257 88 190' />
-        <text x='322' y='276' text-anchor='middle'>
-          Physical feedback
-        </text>
-      </svg>
+    caption && (
+      <ol class='caption'>
+        {caption.map((line) => (
+          <li>{line}</li>
+        ))}
+      </ol>
     )
   }
-  <ol class='plate-steps'>
-    {steps[mode].map((step) => <li>{step}</li>)}
-  </ol>
 </figure>
 
 <style>
@@ -240,14 +135,9 @@ const steps = {
     overflow: hidden;
     border: 1px solid hsl(var(--border));
     border-radius: 8px;
-    background:
-      radial-gradient(circle at 70% 40%, hsl(var(--primary) / 0.09), transparent 38%),
-      hsl(var(--card) / 0.55);
+    background: hsl(var(--card) / 0.55);
   }
   figcaption {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
     padding: 0.7rem 0.85rem;
     border-bottom: 1px solid hsl(var(--border));
     color: hsl(var(--muted-foreground));
@@ -260,140 +150,80 @@ const steps = {
     width: 100%;
     color: hsl(var(--primary));
   }
-  svg text {
+  text {
     fill: hsl(var(--muted-foreground));
     font:
       16px var(--font-satoshi),
       sans-serif;
   }
-  .grid,
-  .axis,
-  .reference,
-  .actual,
-  .recovery,
-  .force-arrow,
-  .flow,
-  .constraint,
-  .arm,
-  .feedback,
-  .signal,
-  .object {
+  path,
+  circle {
     fill: none;
     stroke: currentColor;
+    stroke-width: 2;
   }
   .grid {
+    stroke-width: 1;
     opacity: 0.09;
   }
   .axis {
+    stroke-width: 1;
     opacity: 0.35;
   }
-  .reference {
-    stroke-width: 2;
+  .planned {
+    color: hsl(var(--muted-foreground));
     stroke-dasharray: 4 7;
-    opacity: 0.52;
   }
-  .actual {
-    color: hsl(var(--signal));
-    stroke-width: 2.2;
-  }
-  .recovery {
-    stroke-width: 2;
-  }
-  .event {
-    fill: hsl(var(--signal));
-  }
-  .force-arrow {
-    color: hsl(var(--signal));
-    stroke-width: 2;
-  }
-  .flow {
-    stroke-width: 2;
-    stroke-dasharray: 3 6;
-  }
-  .block rect {
-    fill: hsl(var(--background));
-    stroke: currentColor;
-  }
-  .qp-block rect {
-    fill: hsl(var(--primary) / 0.11);
-    stroke-width: 2;
-  }
-  .force-block {
-    color: hsl(var(--signal));
-  }
-  .dynamics-block {
-    color: hsl(var(--foreground));
-  }
-  .constraint {
-    stroke-dasharray: 3 5;
-    opacity: 0.5;
-  }
-  .arm {
-    color: hsl(var(--foreground));
-    stroke-width: 13;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .arm circle {
-    fill: hsl(var(--card));
-    stroke: currentColor;
-    stroke-width: 4;
-  }
-  .feedback {
-    stroke-dasharray: 3 7;
-    opacity: 0.5;
-  }
-  .partner circle {
-    fill: hsl(var(--card));
-    stroke: currentColor;
-    stroke-width: 2;
-  }
+  .actual,
+  .push,
+  .signal-a,
   .partner-a {
     color: hsl(var(--signal));
   }
+  .actual,
+  .recovery {
+    stroke-width: 3;
+  }
+  .event {
+    fill: hsl(var(--signal));
+    stroke: none;
+  }
+  .partner-a,
   .partner-b {
-    color: hsl(var(--primary));
+    fill: hsl(var(--card));
   }
   .object {
-    color: hsl(var(--foreground));
-    stroke-width: 8;
-    stroke-linecap: round;
+    color: hsl(var(--foreground) / 0.18);
+    stroke-width: 14;
   }
-  .signal {
-    stroke-width: 1.7;
-  }
-  .signal-a {
-    color: hsl(var(--signal));
-  }
-  .signal-b {
-    opacity: 0.58;
+  .next {
+    stroke-dasharray: 5 5;
   }
   .history-window {
-    fill: hsl(var(--primary) / 0.06);
-    stroke: hsl(var(--primary));
-    stroke-dasharray: 4 6;
+    fill: hsl(var(--primary) / 0.05);
   }
   .prediction {
     fill: hsl(var(--primary) / 0.12);
     stroke: none;
   }
-  .plate-steps {
+  .now {
+    color: hsl(var(--foreground));
+    stroke-width: 1.5;
+  }
+  .caption {
     display: none;
     margin: 0;
-    padding: 1.25rem 1.25rem 1.25rem 2.5rem;
+    padding: 0 1.25rem 1.25rem 2.5rem;
     list-style: decimal;
     color: hsl(var(--muted-foreground));
     font-size: 0.95rem;
     line-height: 1.6;
   }
-  .plate-steps li + li {
-    margin-top: 0.5rem;
-  }
-  @container (max-width: 440px) {
-    svg {
+  @container (max-width: 460px) {
+    text {
       display: none;
     }
-    .plate-steps {
+    .caption {
       display: block;
     }
   }

@@ -1,0 +1,152 @@
+---
+/** Steps in a row, or in a column where space is short. Real text, so it stays readable at any size. */
+export interface FlowStep {
+  title: string
+  text: string
+  tone?: 'input' | 'main'
+}
+
+interface Props {
+  steps: FlowStep[]
+  /** Closes the loop from the last step to the first. */
+  feedback?: string
+}
+
+const { steps, feedback } = Astro.props
+---
+
+<div class='flow'>
+  <ol style={`--steps: ${steps.length}`}>
+    {
+      steps.map(({ title, text, tone }) => (
+        <li class={tone}>
+          <strong>{title}</strong>
+          <span>{text}</span>
+        </li>
+      ))
+    }
+  </ol>
+  {feedback && <p class='feedback'>{feedback}</p>}
+</div>
+
+<style>
+  .flow {
+    --gap: 2.4rem;
+    --line: hsl(var(--primary) / 0.65);
+    padding: 1.6rem 1.4rem;
+  }
+  ol {
+    display: grid;
+    grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+    gap: var(--gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    position: relative;
+    display: grid;
+    align-content: center;
+    gap: 0.3rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid hsl(var(--border));
+    border-radius: 8px;
+    background: hsl(var(--background));
+    line-height: 1.4;
+  }
+  li strong {
+    color: hsl(var(--foreground));
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  li span {
+    color: hsl(var(--muted-foreground));
+    font-size: 0.875rem;
+  }
+  .input {
+    border-color: hsl(var(--signal));
+  }
+  .main {
+    border-color: hsl(var(--primary));
+    background: hsl(var(--primary) / 0.08);
+  }
+  /* Arrow from each step to the next. */
+  li:not(:last-child)::before,
+  li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 0.35rem);
+  }
+  li:not(:last-child)::before {
+    width: calc(var(--gap) - 0.8rem);
+    border-top: 2px solid var(--line);
+    transform: translateY(-50%);
+  }
+  li:not(:last-child)::after {
+    width: 8px;
+    height: 8px;
+    margin-left: calc(var(--gap) - 0.8rem - 9px);
+    border: solid var(--line);
+    border-width: 2px 2px 0 0;
+    transform: translateY(-50%) rotate(45deg);
+  }
+  .feedback {
+    position: relative;
+    margin: 0.5rem calc((100% - (var(--steps) - 1) * var(--gap)) / var(--steps) / 2) 0;
+    padding: 1.1rem 1rem 0.5rem;
+    border: dashed var(--line);
+    border-width: 0 2px 2px;
+    border-radius: 0 0 8px 8px;
+    color: hsl(var(--muted-foreground));
+    font-size: 0.875rem;
+    line-height: 1.4;
+    text-align: center;
+  }
+  .feedback::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -6px;
+    width: 8px;
+    height: 8px;
+    border: solid var(--line);
+    border-width: 2px 0 0 2px;
+    transform: rotate(45deg);
+  }
+  @container (max-width: 640px) {
+    .flow {
+      --gap: 1.8rem;
+      padding: 1.2rem;
+    }
+    ol {
+      grid-template-columns: 1fr;
+    }
+    li:not(:last-child)::before {
+      top: calc(100% + 0.3rem);
+      left: 50%;
+      width: 0;
+      height: calc(var(--gap) - 0.7rem);
+      border-top: 0;
+      border-left: 2px solid var(--line);
+      transform: translateX(-50%);
+    }
+    li:not(:last-child)::after {
+      top: calc(100% + var(--gap) - 0.4rem - 9px);
+      left: 50%;
+      margin: 0;
+      transform: translateX(-50%) rotate(135deg);
+    }
+    .feedback {
+      margin: 0.8rem 0 0;
+      padding: 0.5rem 0 0;
+      border: 0;
+    }
+    .feedback::before {
+      content: '↻ ';
+      position: static;
+      border: 0;
+      color: hsl(var(--primary));
+    }
+  }
+</style>

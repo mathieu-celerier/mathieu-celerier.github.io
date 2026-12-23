@@ -1,202 +1,109 @@
 ---
-/** Conceptual research diagram: geometry illustrates ideas, not experimental results. */
+import ResearchPlate from './ResearchPlate.astro'
+
+/** The three parts of the research, one diagram at a time. */
+const views = [
+  {
+    mode: 'motion',
+    tab: 'Motion',
+    text: 'Moving smoothly toward a target, even after a disturbance.'
+  },
+  {
+    mode: 'control',
+    tab: 'Control',
+    text: 'Choosing where the robot yields while its safety limits stay active.'
+  },
+  {
+    mode: 'learning',
+    tab: 'Learning',
+    text: 'Taking over one partner’s role from the interaction so far.'
+  }
+] as const
 ---
 
-<figure class='interaction-figure' data-study='motion'>
-  <div class='figure-top'>
-    <span>Research trajectory</span><span data-study-index>01 / Motion</span>
+<research-diagram>
+  <div class='tabs' role='tablist' aria-label='Parts of the research' hidden>
+    {
+      views.map(({ mode, tab }, i) => (
+        <button
+          type='button'
+          role='tab'
+          id={`rd-tab-${mode}`}
+          aria-controls={`rd-${mode}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+        >
+          {tab}
+        </button>
+      ))
+    }
   </div>
-  <svg viewBox='0 0 420 360' role='img' aria-labelledby='diagram-title'>
-    <title id='diagram-title'>
-      Abstract robotic arm reaching toward a shared point of interaction
-    </title>
-    <defs
-      ><pattern id='dots' width='20' height='20' patternUnits='userSpaceOnUse'
-        ><circle cx='1' cy='1' r='.8' fill='currentColor' opacity='.18'></circle></pattern
-      ></defs
-    >
-    <rect width='420' height='360' fill='url(#dots)'></rect>
-    <g class='construction' fill='none' stroke='currentColor' stroke-width='1'>
-      <circle cx='230' cy='147' r='87' stroke-dasharray='3 6'></circle><circle
-        cx='230'
-        cy='147'
-        r='119'
-        opacity='.35'></circle>
-      <path d='M230 15V300M88 147H370' opacity='.25'></path><path
-        d='M60 292H365M60 298H365'
-        opacity='.5'></path>
-    </g>
-    <g
-      class='robot'
-      fill='none'
-      stroke='currentColor'
-      stroke-linecap='round'
-      stroke-linejoin='round'
-    >
-      <path d='M102 275L124 201L173 238L227 157' stroke-width='22'></path>
-      <path class='robot-inset' d='M102 275L124 201L173 238L227 157' stroke-width='15'></path>
-      <path d='M78 290V277H126V290' stroke-width='3'></path>
-      <circle cx='124' cy='201' r='14' stroke-width='3'></circle><circle
-        cx='173'
-        cy='238'
-        r='14'
-        stroke-width='3'></circle>
-      <path d='M220 163L236 145M233 142L242 139L251 148L248 157' stroke-width='3'></path>
-    </g>
-    <g class='interaction' fill='none' stroke='currentColor'>
-      <path d='M349 91C303 85 302 142 258 146' stroke-width='2'></path>
-      <path d='M350 105C310 99 308 157 268 158' stroke-width='1' opacity='.5'></path>
-      <circle cx='249' cy='146' r='7' fill='currentColor' stroke='none'></circle><circle
-        cx='249'
-        cy='146'
-        r='18'
-        opacity='.4'></circle>
-    </g>
-    <g fill='currentColor' class='label'
-      ><text x='276' y='185'>Target</text><text x='62' y='325'>From here to the target</text></g
-    >
-    <g class='control-view' fill='none' stroke='currentColor' stroke-width='2'>
-      <path d='M260 170L270 177L260 184L270 191L260 198L270 205L260 212'></path>
-      <path d='M180 270H315V225' stroke-dasharray='4 4'></path>
-      <path d='M310 231L315 225L320 231'></path>
-      <text x='275' y='207' fill='currentColor' stroke='none' class='label'>Compliance</text>
-    </g>
-    <g class='prediction-view' fill='none' stroke='currentColor' stroke-width='2'>
-      <path d='M260 135C284 105 300 157 322 126S350 144 365 110' stroke-dasharray='4 4'></path>
-      <circle cx='365' cy='110' r='9'></circle>
-      <text x='281' y='91' fill='currentColor' stroke='none' class='label'>xₜ₊₁ · Fₜ₊₁</text>
-    </g>
-  </svg>
-  <figcaption>
-    <div class='study-controls' role='group' aria-label='Explore the research illustration'>
-      <button type='button' data-study-mode='motion' aria-pressed='true'>01 Motion</button>
-      <button type='button' data-study-mode='control' aria-pressed='false'>02 Control</button>
-      <button type='button' data-study-mode='prediction' aria-pressed='false'>03 Prediction</button>
-    </div>
-    <p class='study-caption' aria-live='polite'>
-      Online minimum-jerk reference generation from the current state to a known target.
-    </p>
-  </figcaption>
-</figure>
+  {
+    views.map(({ mode, text }) => (
+      <div role='tabpanel' id={`rd-${mode}`} aria-labelledby={`rd-tab-${mode}`}>
+        <ResearchPlate mode={mode} />
+        <p>{text}</p>
+      </div>
+    ))
+  }
+</research-diagram>
+
 <script>
-  const descriptions = {
-    motion: 'Online minimum-jerk reference generation from the current state to a known target.',
-    control: 'Explicit task compliance and force-aware constraints in a torque-control QP.',
-    prediction: 'Current direction: short-horizon prediction of task state and interaction force.'
-  }
-  const labels = {
-    motion: '01 / Motion',
-    control: '02 / Control',
-    prediction: '03 / Prediction'
-  }
-  document.addEventListener('click', (event) => {
-    const button = (event.target as Element)?.closest<HTMLButtonElement>('[data-study-mode]')
-    const figure = button?.closest<HTMLElement>('.interaction-figure')
-    const mode = button?.dataset.studyMode as keyof typeof descriptions
-    if (!figure || !(mode in descriptions)) return
-    figure.dataset.study = mode
-    figure
-      .querySelectorAll('button')
-      .forEach((item) => item.setAttribute('aria-pressed', String(item === button)))
-    const caption = figure.querySelector('.study-caption')
-    if (caption) caption.textContent = descriptions[mode]
-    const index = figure.querySelector('[data-study-index]')
-    if (index) index.textContent = labels[mode]
-  })
-</script>
-<style>
-  .interaction-figure {
-    margin: 0;
-    padding: 1rem;
-    border: 1px solid hsl(var(--border));
-    border-radius: 4px;
-    background: hsl(var(--muted) / 0.3);
-  }
-  .figure-top {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    color: hsl(var(--muted-foreground));
-    font: 0.8125rem/1.4 monospace;
-  }
-  svg {
-    width: 100%;
-    height: auto;
-    margin: 1rem 0;
-  }
-  .label {
-    font-size: 15px;
-  }
-  @media (max-width: 560px) {
-    .label {
-      font-size: 19px;
+  class ResearchDiagram extends HTMLElement {
+    connectedCallback() {
+      const tabs = Array.from(this.querySelectorAll<HTMLButtonElement>('[role="tab"]'))
+      const panels = Array.from(this.querySelectorAll<HTMLElement>('[role="tabpanel"]'))
+      const open = (n: number) => {
+        tabs.forEach((tab, i) => {
+          tab.setAttribute('aria-selected', String(i === n))
+          tab.tabIndex = i === n ? 0 : -1
+          panels[i].hidden = i !== n
+        })
+      }
+      tabs.forEach((tab, i) => {
+        tab.onclick = () => open(i)
+        tab.onkeydown = (event) => {
+          const step = { ArrowRight: 1, ArrowLeft: tabs.length - 1 }[event.key]
+          if (!step) return
+          const next = (i + step) % tabs.length
+          open(next)
+          tabs[next].focus()
+        }
+      })
+      // Without the script all three diagrams stay visible, one below the other.
+      this.querySelector<HTMLElement>('.tabs')!.hidden = false
+      open(0)
     }
   }
-  .construction {
-    color: hsl(var(--muted-foreground));
+  if (!customElements.get('research-diagram'))
+    customElements.define('research-diagram', ResearchDiagram)
+</script>
+
+<style>
+  research-diagram {
+    display: grid;
+    gap: 0.8rem;
   }
-  .robot {
-    color: hsl(var(--foreground));
-  }
-  .robot-inset {
-    stroke: hsl(var(--background));
-  }
-  .interaction,
-  .control-view {
-    color: hsl(var(--primary));
-  }
-  .prediction-view {
-    color: hsl(var(--signal));
-  }
-  .control-view,
-  .prediction-view {
-    opacity: 0;
-    transition: opacity 0.2s;
-    pointer-events: none;
-  }
-  [data-study='control'] .control-view,
-  [data-study='prediction'] .prediction-view {
-    opacity: 1;
-  }
-  [data-study='control'] .robot {
-    color: hsl(var(--primary));
-  }
-  [data-study='prediction'] .construction {
-    opacity: 0.35;
-  }
-  figcaption {
-    border-top: 1px solid hsl(var(--border));
-    padding-top: 0.6rem;
-  }
-  .study-controls {
+  .tabs:not([hidden]) {
     display: flex;
-    flex-wrap: wrap;
     gap: 0.5rem;
-    justify-content: space-between;
   }
   button {
-    font: inherit;
-    font-size: 0.8125rem;
     min-height: 44px;
+    padding: 0 1rem;
     border-bottom: 2px solid transparent;
-    cursor: pointer;
     color: hsl(var(--muted-foreground));
+    font-size: 0.9rem;
+    cursor: pointer;
   }
-  button[aria-pressed='true'] {
+  button[aria-selected='true'] {
     border-color: hsl(var(--primary));
     color: hsl(var(--primary));
   }
-  .study-caption {
-    font-size: 0.875rem;
+  p {
+    margin: 0.7rem 0 0;
     color: hsl(var(--muted-foreground));
+    font-size: 0.95rem;
     line-height: 1.6;
-    min-height: 4.8em;
-    margin: 0.6rem 0 0;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .control-view,
-    .prediction-view {
-      transition: none;
-    }
   }
 </style>

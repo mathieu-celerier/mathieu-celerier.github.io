@@ -1,6 +1,6 @@
 // @ts-check
 // Planar illustration of the explicit-compliance framework: task dynamics
-// ẍ = ë* + Γ Λ⁻¹ F + (I − Γ) J M⁻¹ ε_τ, and its virtual-dynamics generalisation
+// ẍ = ë* + Γ Λ⁻¹ F + (I − Γ) J M⁻¹ ε_τ, and its virtual-dynamics generalization
 // rendering a hinged door. Model units: links of length 1, SI otherwise.
 
 /** @typedef {[number, number]} Vec2 */
@@ -200,7 +200,7 @@ export function stepDoor(state, p, dt, door = DOOR) {
 export const doorEnergy = (state, p, door = DOOR) =>
   0.5 * p.inertia * state.omega * state.omega + p.mass * G * (door.radius / 2) * Math.sin(state.theta)
 
-/** Spring–damper between the visitor's hand and the end-effector, magnitude-clamped. @param {Vec2} hand @param {Vec2} x @param {Vec2} v */
+/** Spring–damper between the visitor's hand and the end-effector, magnitude-clamped. @param {Vec2} hand @param {Vec2} x @param {Vec2} v @returns {Vec2} */
 export function handForce(hand, x, v, stiffness = 60, damping = 4, limit = 30) {
   /** @type {Vec2} */
   const f = [stiffness * (hand[0] - x[0]) - damping * v[0], stiffness * (hand[1] - x[1]) - damping * v[1]]
