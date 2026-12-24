@@ -1,8 +1,9 @@
 // <arm-stage>: runs the simulated arm behind the homepage chapters, lets visitors push it, and draws
 // the forces and paths as flat graphics over the 3D view.
 import { Behaviour, DT, type Mode } from './behaviour.js'
-import { add, clampNorm, norm, rotate, rotateBack, scale, sub } from './dynamics.js'
+import { add, norm, rotate, rotateBack, scale, sub } from './dynamics.js'
 import type { Vec3 } from './gen3-model'
+import { handForce } from './hand.js'
 import { sample } from './min-jerk.js'
 import type { ArmScene, View } from './scene'
 
@@ -36,6 +37,8 @@ interface Grab {
   local: Vec3
   pointer: [number, number]
   id: number
+  /** Seconds since the grab. */
+  held: number
 }
 interface Shove {
   direction: Vec3
@@ -196,9 +199,13 @@ class ArmStage extends HTMLElement {
       const { link, local, pointer } = this.grab
       const point = this.contact(link, local)
       const goal = this.scene.onPlane(pointer[0], pointer[1], point)
-      const towards = clampNorm(scale(sub(goal, point), 150), 34)
-      // Ease into the full force so that grabbing never jerks the arm.
-      this.hand = add(this.hand, scale(sub(towards, this.hand), 0.06))
+      this.grab.held += DT
+      this.hand = handForce(this.arm.frames, this.arm.dq, {
+        point,
+        link,
+        goal,
+        held: this.grab.held
+      })
       this.grabbed = point
       return [{ point, link, force: this.hand }]
     }
@@ -253,7 +260,7 @@ class ArmStage extends HTMLElement {
     while (this.debt >= DT) {
       this.debt -= DT
       this.demonstrate()
-      this.arm.tick(this.pushes())
+      this.arm.tick(this.pushes(), !!this.grab)
     }
     if (this.arm.plan.started !== this.planStart) {
       this.planStart = this.arm.plan.started
@@ -475,7 +482,8 @@ class ArmStage extends HTMLElement {
           link: hit.link,
           local: rotateBack(frame.R, sub(hit.point, frame.p)),
           pointer,
-          id: event.pointerId
+          id: event.pointerId,
+          held: 0
         }
         this.shove = undefined
         this.touched.add(this.arm.mode)

@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import { Behaviour, HOLE, PEG_LENGTH } from '../src/lib/arm/behaviour.js'
 import {
+  add,
   apply,
   directionalCompliance,
   dot,
@@ -12,12 +13,14 @@ import {
   massMatrix,
   mul,
   norm,
+  rotate,
   rotationError,
   solve,
   step,
   sub
 } from '../src/lib/arm/dynamics.js'
 import { HOME, JOINTS } from '../src/lib/arm/gen3-model.js'
+import { handForce } from '../src/lib/arm/hand.js'
 import { jerk, sample } from '../src/lib/arm/min-jerk.js'
 
 const close = (a, b, tol, msg) => assert.ok(Math.abs(a - b) < tol, `${msg ?? ''} ${a} vs ${b}`)
@@ -249,40 +252,119 @@ test('a visitor pushing down can insert the part, and cannot push it through the
   off.setSolo(true)
   run(off, 3)
   for (let i = 0; i < 480; i++) {
-    const side = [60 * (HOLE.x + 0.06 - off.x[0]), 60 * (HOLE.y + 0.06 - off.x[1]), -14]
-    off.tick([{ point: off.x, link: 6, force: side }])
+    // Firm enough to hold the part beside the hole, against the help pulling it there.
+    const goal = [HOLE.x + 0.06, HOLE.y + 0.06]
+    const side = goal.map((v, k) => 600 * (v - off.x[k]) - 60 * off.velocity[k])
+    off.tick([{ point: off.x, link: 6, force: [...side, -30] }])
   }
+  assert.ok(Math.hypot(off.x[0] - HOLE.x, off.x[1] - HOLE.y) > 0.05, 'held beside the hole')
+  assert.ok(off.x[2] - PEG_LENGTH < HOLE.top + 0.005, 'pressed against the block')
   assert.ok(off.x[2] - PEG_LENGTH > HOLE.top - 0.02, `${off.x[2] - PEG_LENGTH}`)
 })
 
-test('a hand that follows the pointer can insert the part, starting from either side', () => {
-  for (const attempts of [0, 1]) {
+test('a hand that follows the pointer can insert the part, from either side and slightly off', () => {
+  for (const [attempts, off] of [
+    [0, 0],
+    [1, 0],
+    [0, 0.012],
+    [1, -0.012]
+  ]) {
     const b = new Behaviour()
     b.enter('partner')
     b.attempts = attempts
     b.setSolo(true)
     run(b, 3)
-    // As in the page: a spring toward the pointer, limited and eased in, aimed at the hole once the
-    // part is roughly above it, and updated only a few times a second. The hand holds the part
-    // below the tool, so it aims the point it holds.
-    let force = [0, 0, 0]
-    const held = () => [b.x[0] + 0.02, b.x[1], b.x[2] - 0.06]
-    let aim = held()
+    // Aimed at the hole once the part is roughly above it, and updated only a few times a second.
+    // The hand holds the part below the tool, so it aims the point it holds.
+    const grip = () => [b.x[0] + 0.02, b.x[1], b.x[2] - 0.06]
+    let goal = grip()
     let time = 0
     for (; b.inserted < 0.9 && time < 6; time += 1 / 240) {
       if (Math.round(time * 240) % 48 === 0) {
         const over = Math.hypot(b.x[0] - HOLE.x, b.x[1] - HOLE.y) < 0.02
-        aim = [HOLE.x, HOLE.y, over ? 0.12 : b.x[2]]
+        goal = [HOLE.x + off, HOLE.y - off, over ? 0.12 : b.x[2]]
       }
-      const point = held()
-      const pull = aim.map((v, i) => 150 * (v - point[i]))
-      const size = Math.max(1, norm(pull) / 34)
-      force = force.map((f, i) => f + 0.06 * (pull[i] / size - f))
-      b.tick([{ point, link: 6, force }])
+      const point = grip()
+      const force = handForce(b.frames, b.dq, { point, link: 6, goal, held: time })
+      b.tick([{ point, link: 6, force }], true)
     }
     assert.ok(
       b.inserted >= 0.9,
-      `side ${attempts}: ${b.inserted.toFixed(2)} after ${time.toFixed(1)} s`
+      `side ${attempts}, aimed ${off} m off: ${b.inserted.toFixed(2)} after ${time.toFixed(1)} s`
     )
   }
+})
+
+test('the arm comes to rest when someone holds the pointer still, and recovers after', () => {
+  /** @type {Record<string, (b: Behaviour) => void>} */
+  const chapters = {
+    hero: (b) => b.enter('hero'),
+    move: (b) => b.enter('move'),
+    'yield, natural': (b) => b.enter('yield'),
+    'yield, light': (b) => {
+      b.enter('yield')
+      b.amount = 2
+    },
+    line: (b) => {
+      b.enter('yield')
+      b.setCompliance('line')
+      b.amount = 2
+    },
+    door: (b) => {
+      b.enter('yield')
+      b.setCompliance('door')
+      b.amount = 0
+    },
+    'two people': (b) => b.enter('partner'),
+    'you and the robot': (b) => {
+      b.enter('partner')
+      b.setSolo(true)
+    }
+  }
+  const offsets = [
+    [0, 0.1, 0],
+    [0.1, 0, -0.1],
+    [0, 0.4, 0],
+    [0.5, 0, 0.3] // out of reach
+  ]
+  for (const [name, start] of Object.entries(chapters))
+    for (const link of [6, 3])
+      for (const offset of offsets) {
+        const label = `${name}, link ${link}, pulled by ${offset}`
+        const b = new Behaviour()
+        b.autonomous = name === 'two people'
+        start(b)
+        run(b, 3)
+        const local = [0, link === 6 ? 0 : -0.1, link === 6 ? -0.06 : 0]
+        const point = () => add(b.frames[link].p, rotate(b.frames[link].R, local))
+        const from = point()
+        const goal = add(from, offset)
+        let held = 0
+        const hold = () => {
+          held += 1 / 240
+          const p = point()
+          return {
+            point: p,
+            link,
+            force: handForce(b.frames, b.dq, { point: p, link, goal, held })
+          }
+        }
+        for (let i = 0; i < 4 * 240; i++) b.tick([hold()], true)
+        // Back-and-forth travel, as opposed to a slow drift one way.
+        const settled = point()
+        let last = settled
+        let travel = 0
+        for (let i = 0; i < 2 * 240; i++) {
+          b.tick([hold()], true)
+          travel += norm(sub(point(), last))
+          last = point()
+        }
+        const swing = travel - norm(sub(last, settled))
+        assert.ok(swing < 0.003, `${label}: still swinging, ${(swing * 1000).toFixed(1)} mm`)
+        assert.ok(dot(sub(last, from), offset) > -0.003, `${label}: went against the hand`)
+        if (name === 'two people') continue
+        run(b, 5)
+        assert.ok(norm(b.velocity) < 0.02, `${label}: still moving after letting go`)
+        assert.ok(b.x[2] > 0.05, `${label}: through the floor`)
+      }
 })

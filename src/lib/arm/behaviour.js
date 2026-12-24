@@ -56,6 +56,9 @@ const HOVER = 0.42
 const VIRTUAL_MASS = 3
 const RIGID = directionalCompliance([1, 0, 0], 0, 0)
 const SEATED = 0.19
+/** Shoulder to wrist, in metres: the arm is straight at 0.735 and is held back from there on. */
+const REACH = 0.67
+const FLOOR = 0.07
 const DOOR_ARC = {
   hinge: /** @type {[number, number]} */ ([0.46, 0.36]),
   radius: 0.36,
@@ -138,6 +141,11 @@ export class Behaviour {
     return [0, Math.cos(this.lineAngle), Math.sin(this.lineAngle)]
   }
 
+  /** How far down the tool may go: in the last chapter it carries the part. */
+  get lowest() {
+    return this.mode === 'partner' ? PEG_LENGTH + 0.01 : FLOOR
+  }
+
   /** @param {Mode} mode */
   enter(mode) {
     if (mode === this.mode) return
@@ -208,8 +216,48 @@ export class Behaviour {
     return sub(scale(sub(goal, this.x), k), scale(this.velocity, 2 * Math.sqrt(k)))
   }
 
-  /** Advance by DT. @param {Push[]} pushes */
-  tick(pushes) {
+  /**
+   * While someone keeps hold of the arm, lean toward the target without insisting. Replanning
+   * against a hand that does not let go would build up effort and set the arm swinging.
+   * @returns {Vec3}
+   */
+  lean() {
+    this.toGo = Math.max(1.1, 3.4 * norm(sub(this.target, this.x)))
+    const wanted = sub(clampNorm(scale(sub(this.target, this.x), 9), 3), scale(this.velocity, 6))
+    this.a = clampNorm(add(this.a, scale(sub(wanted, this.a), 0.06)), 6)
+    return this.a
+  }
+
+  /**
+   * Keeps the tool off the floor, and the arm short of fully stretched, where it could no longer
+   * move smoothly.
+   * @returns {Vec3}
+   */
+  restrain() {
+    const low = this.lowest - this.x[2]
+    /** @type {Vec3} */
+    const up = low > 0 ? [0, 0, 1500 * low - 70 * this.velocity[2]] : BASE
+    const arm = sub(this.frames[5].p, this.frames[1].p)
+    const length = norm(arm)
+    if (length < REACH) return up
+    const outward = scale(arm, 1 / length)
+    return add(up, scale(outward, -1500 * (length - REACH) - 70 * dot(this.velocity, outward)))
+  }
+
+  /** The floor pushing back on the elbow, wrist and tool. @returns {Push[]} */
+  floor() {
+    return [3, 5, 7].flatMap((i) => {
+      const { p } = this.frames[i]
+      const low = (i === 7 ? this.lowest : FLOOR) - p[2]
+      if (low <= 0) return []
+      const link = Math.min(i, 6)
+      const fall = apply(jacobian(this.frames, p, link), this.dq)[2]
+      return [{ point: p, link, force: /** @type {Vec3} */ ([0, 0, 900 * low - 25 * fall]) }]
+    })
+  }
+
+  /** Advance by DT. @param {Push[]} pushes @param {boolean} [held] by a hand that may not let go */
+  tick(pushes, held = false) {
     this.time += DT
     const pushed = pushes.some((p) => norm(p.force) > 1)
     /** @type {Vec3} */
@@ -218,10 +266,13 @@ export class Behaviour {
     let orientation = FORWARD
     let applied = pushes
     let nullCompliance = 0.5
+    let follow = 0
+    let posture = HOME
+    const byForearm = held && pushes.some((p) => p.link < 5)
 
     if (this.mode === 'hero' || this.mode === 'move') {
       const tour = TOURS[this.mode]
-      acceleration = this.glide(pushed)
+      acceleration = held ? this.lean() : this.glide(pushed)
       const there = norm(sub(this.target, this.x)) < 0.012 && norm(this.velocity) < 0.03
       this.waited = there && !pushed ? this.waited + DT : 0
       if (this.autonomous && this.waited > tour.rest) this.next()
@@ -262,19 +313,41 @@ export class Behaviour {
         acceleration = this.hold(YIELD_AT, 24)
         gamma =
           this.compliance === 'line'
-            ? directionalCompliance(this.line, this.amount, 0)
+            ? directionalCompliance(
+                this.line,
+                byForearm ? Math.min(1, this.amount) : this.amount,
+                0
+              )
             : directionalCompliance([1, 0, 0], this.amount, this.amount)
+        if (byForearm && this.compliance === 'all') follow = Math.min(1, this.amount)
       }
     } else {
       orientation = DOWN
-      ;({ acceleration, gamma, applied } = this.insert(pushes, pushed))
+      ;({ acceleration, gamma, applied } = this.insert(pushes, pushed, held))
       nullCompliance = 0
     }
 
+    // Held by the forearm or upper arm, the arm goes along with the hand instead of steering the
+    // tool: doing both can send the forearm against the hand.
+    if (byForearm) {
+      nullCompliance = 1
+      if (this.mode !== 'yield' && !(this.mode === 'partner' && this.solo)) follow = 1
+      posture = this.q
+      if (follow) applied = [...applied, ...this.floor()]
+    }
+    acceleration = add(acceleration, this.restrain())
     const out = step(
       this.q,
       this.dq,
-      { acceleration, orientation, gamma, pushes: applied, posture: HOME, nullCompliance },
+      {
+        acceleration,
+        orientation,
+        gamma,
+        pushes: applied,
+        posture,
+        nullCompliance,
+        follow
+      },
       DT
     )
     this.q = out.q
@@ -305,9 +378,9 @@ export class Behaviour {
   /**
    * The two-person insertion. In the demonstration both partners are scripted; with a visitor, a
    * simple rule stands in for the partner who guides the arm. Neither is the trained policy.
-   * @param {Push[]} pushes @param {boolean} pushed
+   * @param {Push[]} pushes @param {boolean} pushed @param {boolean} held
    */
-  insert(pushes, pushed) {
+  insert(pushes, pushed, held) {
     /** @type {Vec3} */
     const off = [HOLE.x - this.x[0], HOLE.y - this.x[1], 0]
     const lateral = norm(off)
@@ -321,7 +394,7 @@ export class Behaviour {
     if (starting) {
       const acceleration = this.glide(false)
       const there = norm(sub(this.target, this.x)) < 0.015
-      this.waited = there ? this.waited + DT : 0
+      this.waited = there && !held ? this.waited + DT : 0
       if (this.waited > (this.solo ? 0.05 : 0.7) && (this.autonomous || this.solo)) this.go(1)
       return {
         acceleration,
@@ -332,7 +405,7 @@ export class Behaviour {
 
     if (!this.solo) {
       // Over the hole, down, wait, back up.
-      const acceleration = this.glide(pushed)
+      const acceleration = held ? this.lean() : this.glide(pushed)
       const swing = Math.sin(this.time * 5.2)
       if (this.phase === 1) {
         this.helper = add(scale(off, 120), [0, 0, 3])
@@ -344,7 +417,8 @@ export class Behaviour {
       this.helper = clampNorm(this.helper, 22)
       this.partner = clampNorm(this.partner, 22)
       const arrived = norm(sub(this.target, this.x)) < 0.006
-      this.waited = arrived ? this.waited + DT : 0
+      // The demonstration waits while a visitor holds the arm.
+      this.waited = arrived && !held ? this.waited + DT : 0
       if (this.phase === 1 && this.waited > 0.15) this.go(2)
       else if (this.phase === 2 && this.waited > 1.1) this.go(3)
       else if (this.phase === 3 && this.waited > 0.2) this.restart()
@@ -360,7 +434,7 @@ export class Behaviour {
     // answers like a mass that is equal in every direction: with the arm's own inertia, pressing down
     // would also slide the part sideways, off the hole.
     const inside = depth > 0.002 && lateral < HOLE.clearance * 3
-    const hand = pushes.reduce((sum, p) => add(sum, p.force), BASE)
+    const hand = pushes.reduce((sum, p) => (p.link < 5 ? sum : add(sum, p.force)), BASE)
     this.helper = clampNorm(scale(off, lateral < 0.06 ? 320 : 120), 14)
     /** @type {Vec3} */
     let acceleration = add(
@@ -368,12 +442,15 @@ export class Behaviour {
       scale(this.velocity, -7)
     )
     if (!pushed && !inside) acceleration = add(acceleration, [0, 0, 5 * (HOVER - 0.06 - this.x[2])])
-    // Contact: the block stops the part unless it is over the hole, whose edge then guides it.
+    // Contact: the block stops the part unless it is over the hole. The hole has a bevelled edge that
+    // draws the part in when it lands slightly off, and walls that then guide it down.
     if (depth > 0) {
-      if (lateral < HOLE.clearance || this.seated) {
-        this.seated = true
-        acceleration = add(acceleration, scale(off, 900))
-      } else
+      if (lateral < HOLE.clearance) this.seated = true
+      if (this.seated || lateral < HOLE.clearance * 3) {
+        const [vx, vy] = this.velocity
+        acceleration = add(acceleration, add(scale(off, 2500), [-80 * vx, -80 * vy, 0]))
+      }
+      if (!this.seated)
         acceleration = add(acceleration, [0, 0, 2500 * depth - 60 * Math.min(0, this.velocity[2])])
     } else this.seated = false
     const bottom = SEATED - this.x[2]

@@ -195,8 +195,9 @@ export function directionalCompliance(n, along, across) {
  *   gamma: Mat3,
  *   pushes: Push[],
  *   posture: number[],
- *   nullCompliance?: number
- * }} Command
+ *   nullCompliance?: number,
+ *   follow?: number
+ * }} Command follow: at 0 the tool does its task, at 1 the whole arm just goes along with the push
  */
 
 /**
@@ -243,8 +244,17 @@ export function solve(q, dq, cmd) {
     return a
   })
   const projected = applyT(JMi, apply(Lambda, apply(J, loose)))
+  const follow = cmd.follow ?? 0
   return {
-    ddq: task.map((v, i) => v + loose[i] - projected[i]),
+    ddq: task.map((v, i) => {
+      const steered = v + loose[i] - projected[i]
+      if (!follow) return steered
+      // Only the arm's own mass and friction: no task, so nothing to fight.
+      const over = Math.abs(q[i]) - (JOINTS[i].limit - 0.15)
+      const stop = over > 0 ? Math.sign(q[i]) * over * 400 : 0
+      const loosely = free[i] - 6 * dq[i] - stop
+      return steered + follow * (loosely - steered)
+    }),
     frames,
     velocity: /** @type {Vec3} */ (twist.slice(0, 3)),
     induced,
