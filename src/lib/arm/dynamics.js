@@ -196,8 +196,12 @@ export function directionalCompliance(n, along, across) {
  *   pushes: Push[],
  *   posture: number[],
  *   nullCompliance?: number,
- *   follow?: number
- * }} Command follow: at 0 the tool does its task, at 1 the whole arm just goes along with the push
+ *   follow?: number,
+ *   turnLimit?: number,
+ *   sweep?: number
+ * }} Command follow: at 0 the tool does its task, at 1 the whole arm just goes along
+ *   with the push. turnLimit: largest orientation error acted on, which bounds how fast the tool turns.
+ *   sweep: speed at which the posture itself turns about the base
  */
 
 /**
@@ -225,20 +229,25 @@ export function solve(q, dq, cmd) {
   const ahead = forwardKinematics(q.map((v, i) => v + dq[i] * h))
   const drift = apply(jacobian(ahead, ahead[N].p), dq).map((v, i) => (v - twist[i]) / h)
 
-  const err = rotationError(tool.R, cmd.orientation)
+  const err = clampNorm(rotationError(tool.R, cmd.orientation), cmd.turnLimit ?? Infinity)
   const wanted = [
     ...add(cmd.acceleration, retained),
-    ...[0, 1, 2].map((i) => 60 * err[i] - 16 * twist[i + 3])
+    ...[0, 1, 2].map((i) => 60 * err[i] - 16 * (twist[i + 3] - (i === 2 ? (cmd.sweep ?? 0) : 0)))
   ].map((v, i) => v - drift[i])
 
   const JMi = mul(J, Minv)
   const mobility = mul(JMi, transpose(J))
-  for (let i = 0; i < 6; i++) mobility[i][i] += i < 3 ? 2e-4 : 2e-2
+  // With the wrist straight, joints 5 and 7 turn about the same axis and would race to correct the
+  // smallest tilt. Near there, be less strict about the tool's angle and keep to its position.
+  const straight = Math.max(0, 1 - (q[5] / 0.4) ** 2) ** 2
+  for (let i = 0; i < 6; i++) mobility[i][i] += i < 3 ? 2e-4 : 2e-2 + 10 * straight
   const Lambda = inverse(mobility)
   const task = applyT(JMi, apply(Lambda, wanted))
 
   const loose = q.map((v, i) => {
-    let a = (cmd.nullCompliance ?? 1) * free[i] + 9 * (cmd.posture[i] - v) - 9 * dq[i]
+    // The first joint's axis points down, so it turns the other way.
+    const rate = i === 0 ? -(cmd.sweep ?? 0) : 0
+    let a = (cmd.nullCompliance ?? 1) * free[i] + 9 * (cmd.posture[i] - v) - 9 * (dq[i] - rate)
     const over = Math.abs(v) - (JOINTS[i].limit - 0.15)
     if (over > 0) a -= Math.sign(v) * over * 400
     return a

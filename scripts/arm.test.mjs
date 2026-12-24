@@ -368,3 +368,62 @@ test('the arm comes to rest when someone holds the pointer still, and recovers a
         assert.ok(b.x[2] > 0.05, `${label}: through the floor`)
       }
 })
+
+test('left alone, the arm follows its planned path within its joint speed limits', () => {
+  for (const mode of ['hero', 'move', 'partner']) {
+    const b = new Behaviour()
+    b.enter(mode)
+    run(b, 5)
+    let plan = b.plan
+    let fresh = false
+    let compared = 0
+    for (let i = 0; i < 240 * 20; i++) {
+      b.tick([])
+      if (b.plan !== plan) {
+        plan = b.plan
+        fresh = true
+      }
+      const used = Math.max(...b.dq.map((v, k) => Math.abs(v) / JOINTS[k].speed))
+      assert.ok(used < 0.85, `${mode}: a joint at ${(used * 100).toFixed(0)}% of its speed limit`)
+      const t = b.time - plan.started
+      if (!fresh || t > plan.time) continue
+      const rest = { x: plan.from, v: [0, 0, 0], a: [0, 0, 0] }
+      const off = norm(sub(sample(rest, plan.target, plan.time, t).x, b.x))
+      assert.ok(off < 0.01, `${mode}: ${(off * 1000).toFixed(0)} mm off the planned path`)
+      compared++
+    }
+    assert.ok(compared > 1000, mode)
+  }
+})
+
+test('after a push the arm reaches its target without straining its joints', () => {
+  for (const [side, leg] of [
+    [1, 0],
+    [-1, 0],
+    [1, 1],
+    [-1, 1]
+  ]) {
+    const b = new Behaviour()
+    b.enter('move')
+    let plan = b.plan
+    for (let seen = 0; seen < 2 + leg;) {
+      b.tick([])
+      if (b.plan !== plan) seen++
+      plan = b.plan
+    }
+    const push = (t) => {
+      const size = t > 0.9 && t < 1.9 ? 1.25 * Math.sin(Math.PI * (t - 0.9)) ** 2 : 0
+      return [{ point: b.x, link: 6, force: [6 * side * size, 0, 27 * size] }]
+    }
+    run(b, 1.9, (_, t) => push(t))
+    let strained = 0
+    let time = 0
+    for (; norm(sub(b.target, b.x)) > 0.02 && time < 4; time += 1 / 240) {
+      b.tick([])
+      if (b.dq.some((v, k) => Math.abs(v) >= JOINTS[k].speed * 0.999)) strained += 1 / 240
+    }
+    const label = `pushed ${side > 0 ? 'forward' : 'back'}, leg ${leg}`
+    assert.ok(time < 3.5, `${label}: not back at the target after ${time.toFixed(1)} s`)
+    assert.ok(strained < 0.45, `${label}: at a speed limit for ${strained.toFixed(2)} s`)
+  }
+})

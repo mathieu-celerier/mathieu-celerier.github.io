@@ -10,6 +10,7 @@ import {
   forwardKinematics,
   jacobian,
   norm,
+  rotationError,
   scale,
   step,
   sub
@@ -59,6 +60,8 @@ const SEATED = 0.19
 /** Shoulder to wrist, in metres: the arm is straight at 0.735 and is held back from there on. */
 const REACH = 0.67
 const FLOOR = 0.07
+/** Seconds allowed per radian the tool has to turn between chapters. */
+const TURNING = 1.9
 const DOOR_ARC = {
   hinge: /** @type {[number, number]} */ ([0.46, 0.36]),
   radius: 0.36,
@@ -101,6 +104,8 @@ export class Behaviour {
 
     /** @type {Mode} */
     this.mode = 'hero'
+    /** Seconds left of the move into this chapter. */
+    this.arriving = 0
     /** Let the arm start new movements on its own. Off when reduced motion is requested. */
     this.autonomous = true
 
@@ -136,6 +141,13 @@ export class Behaviour {
     return this.frames[7].p
   }
 
+  /** Which way the tool lies from the base, about the vertical. */
+  get heading() {
+    const [x, y] = this.x
+    // Close to the base the direction means little and changes fast.
+    return Math.atan2(y, Math.max(x, 0.25))
+  }
+
   /** Direction the arm may yield in when only one is allowed. @returns {Vec3} */
   get line() {
     return [0, Math.cos(this.lineAngle), Math.sin(this.lineAngle)]
@@ -156,9 +168,13 @@ export class Behaviour {
     this.door = { theta: 0, omega: 0, engaged: 0 }
     this.phase = 0
     this.inserted = 0
-    if (mode === 'hero' || mode === 'move') this.depart(TOURS[mode].points[0], 1.8)
-    if (mode === 'yield') this.depart(YIELD_AT, 1.6)
-    if (mode === 'partner') this.approach()
+    // Turning the tool takes the wrist time: up to three seconds from facing forward to pointing down.
+    const turn = norm(rotationError(this.frames[7].R, mode === 'partner' ? DOWN : FORWARD))
+    const time = Math.max(1.8, TURNING * turn)
+    if (mode === 'hero' || mode === 'move') this.depart(TOURS[mode].points[0], time)
+    if (mode === 'yield') this.depart(YIELD_AT, time)
+    if (mode === 'partner') this.approach(time)
+    this.arriving = time
   }
 
   /** @param {Vec3} target @param {number} time */
@@ -170,11 +186,11 @@ export class Behaviour {
   }
 
   /** Start from a new offset above the hole. */
-  approach() {
+  approach(time = 1.8) {
     const side = this.attempts % 2 ? 1 : -1
     this.phase = 0
     this.inserted = 0
-    this.depart([HOLE.x - 0.05 * side, HOLE.y + 0.17 * side, HOVER], 1.8)
+    this.depart([HOLE.x - 0.05 * side, HOLE.y + 0.17 * side, HOVER], time)
   }
 
   /** @param {boolean} solo the visitor plays one partner */
@@ -204,7 +220,7 @@ export class Behaviour {
   /** One minimum-jerk step toward the target. @param {boolean} disturbed @returns {Vec3} */
   glide(disturbed) {
     // A push takes time away from the movement: always leave enough to recover without hurrying.
-    const unhurried = disturbed ? Math.max(1.1, 3.4 * norm(sub(this.target, this.x))) : 0.4
+    const unhurried = disturbed ? Math.max(1.1, 4.5 * norm(sub(this.target, this.x))) : 0.4
     this.toGo = Math.max(this.toGo - DT, unhurried)
     const j = jerk({ x: this.x, v: this.velocity, a: this.a }, this.target, this.toGo)
     this.a = clampNorm(add(this.a, scale(clampNorm(j, 60), DT)), 6)
@@ -222,7 +238,7 @@ export class Behaviour {
    * @returns {Vec3}
    */
   lean() {
-    this.toGo = Math.max(1.1, 3.4 * norm(sub(this.target, this.x)))
+    this.toGo = Math.max(1.1, 4.5 * norm(sub(this.target, this.x)))
     const wanted = sub(clampNorm(scale(sub(this.target, this.x), 9), 3), scale(this.velocity, 6))
     this.a = clampNorm(add(this.a, scale(sub(wanted, this.a), 0.06)), 6)
     return this.a
@@ -268,6 +284,10 @@ export class Behaviour {
     let nullCompliance = 0.5
     let follow = 0
     let posture = HOME
+    /** @type {number | undefined} */
+    let sweep // how fast the arm turns about its base, for the wrist and posture to follow
+    this.arriving -= DT
+    const turnLimit = this.arriving > 0 ? 0.15 : Infinity
     const byForearm = held && pushes.some((p) => p.link < 5)
 
     if (this.mode === 'hero' || this.mode === 'move') {
@@ -327,6 +347,16 @@ export class Behaviour {
       nullCompliance = 0
     }
 
+    if (this.mode !== 'yield' || this.arriving > 0) {
+      // The tool turns with the arm. Kept facing one way, the wrist would have to spin faster than
+      // its motors allow, and the arm would leave the planned path with nobody touching it.
+      const [x, y] = this.x
+      const heading = this.heading
+      orientation = turned(orientation, heading)
+      posture = [-heading, ...HOME.slice(1)]
+      if (!held)
+        sweep = (x * this.velocity[1] - y * this.velocity[0]) / Math.max(x * x + y * y, 0.06)
+    }
     // Held by the forearm or upper arm, the arm goes along with the hand instead of steering the
     // tool: doing both can send the forearm against the hand.
     if (byForearm) {
@@ -346,7 +376,9 @@ export class Behaviour {
         pushes: applied,
         posture,
         nullCompliance,
-        follow
+        follow,
+        sweep,
+        turnLimit
       },
       DT
     )
