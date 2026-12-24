@@ -527,6 +527,18 @@ class ArmStage extends HTMLElement {
     this.addEventListener(
       'click',
       (event) => {
+        const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]')
+        const chapter = link && this.querySelector<HTMLElement>(link.hash)
+        if (chapter && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+          // Travel there, so that the visitor sees where the demos are.
+          event.preventDefault()
+          const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+          chapter.scrollIntoView({ behavior: calm ? 'instant' : 'smooth' })
+          const title = chapter.querySelector<HTMLElement>('h2')!
+          title.tabIndex = -1
+          title.focus({ preventScroll: true })
+          return
+        }
         const button = (event.target as Element).closest<HTMLElement>('button')
         if (!button) return
         if (button.matches('[data-push]')) {
