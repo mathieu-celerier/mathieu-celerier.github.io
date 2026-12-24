@@ -10,7 +10,7 @@ export const theme: ThemeUserConfig = {
   description:
     'Mathieu Celerier — research in physical human–robot interaction at CNRS-AIST JRL, Tsukuba, Japan.',
   /** The default favicon for your site which should be a path to an image in the `public/` directory. */
-  favicon: '/favicon/favicon.ico',
+  favicon: '/favicon/icon.svg',
   /** The default social card image for your site which should be a path to an image in the `public/` directory. */
   socialCard: '/og/default.png',
   /** Specify the default language for this site. */
